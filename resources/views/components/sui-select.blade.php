@@ -1,0 +1,40 @@
+@props([
+    'label' => null,
+    'name' => null,
+    'help' => null,
+    'error' => null,
+    'invalid' => false,
+    'fieldClass' => null,
+])
+
+@php
+    $id = $attributes->get('id') ?? 'sui-select-'.Illuminate\Support\Str::lower(Illuminate\Support\Str::random(8));
+    $isInvalid = filter_var($invalid, FILTER_VALIDATE_BOOLEAN) || filled($error);
+    $describedBy = collect([
+        filled($help) ? $id.'-help' : null,
+        filled($error) ? $id.'-error' : null,
+    ])->filter()->implode(' ') ?: null;
+@endphp
+
+<div @class(['ui-field', $fieldClass])>
+    @if (filled($label))
+        <label class="ui-label" for="{{ $id }}">{{ $label }}</label>
+    @endif
+
+    <select {{ $attributes->class(['ui-select', 'ui-select--invalid' => $isInvalid])->merge([
+        'id' => $id,
+        'name' => $name,
+        'aria-describedby' => $describedBy,
+        'aria-invalid' => $isInvalid ? 'true' : null,
+    ]) }}>
+        {{ $slot }}
+    </select>
+
+    @if (filled($help))
+        <p class="ui-help" id="{{ $id }}-help">{{ $help }}</p>
+    @endif
+
+    @if (filled($error))
+        <p class="ui-error" id="{{ $id }}-error">{{ $error }}</p>
+    @endif
+</div>

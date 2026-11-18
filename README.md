@@ -1,30 +1,291 @@
-# Simplest UI for Laravel package authors
+<div align="center">
+    <h1>Laravel Simplest Ui</h1>
+</div>
 
-These files are intended for an existing Composer package and its workbench.
+<p align="center">
+    <a href="https://packagist.org/packages/luisrodonccs/laravel-simplest-ui"><img src="https://img.shields.io/packagist/v/luisrodonccs/laravel-simplest-ui.svg?style=flat-square" alt="Packagist"></a>
+    <a href="https://packagist.org/packages/luisrodonccs/laravel-simplest-ui"><img src="https://img.shields.io/packagist/php-v/luisrodonccs/laravel-simplest-ui.svg?style=flat-square" alt="PHP from Packagist"></a>
+    <a href="https://packagist.org/packages/luisrodonccs/laravel-simplest-ui"><img src="https://badge.laravel.cloud/badge/luisrodonccs/laravel-simplest-ui?style=flat" alt="Laravel versions"></a>
+    <a href="https://github.com/luisrodonccs/laravel-simplest-ui/actions"><img alt="GitHub Workflow Status (main)" src="https://img.shields.io/github/actions/workflow/status/luisrodonccs/laravel-simplest-ui/tests.yml?branch=main&label=Tests&style=flat-square"></a>
+    <a href="https://packagist.org/packages/luisrodonccs/laravel-simplest-ui"><img src="https://img.shields.io/packagist/dt/luisrodonccs/laravel-simplest-ui.svg?style=flat-square" alt="Total Downloads"></a>
+</p>
+
+Blade components for [`@luisrodonccs/simplest-ui`](https://www.npmjs.com/package/@luisrodonccs/simplest-ui).
+
+The package registers an `x-sui-*` component catalog for the Simplest UI CSS
+components, layout helpers and Web Components, plus a workbench demo used during
+package development. The Laravel package only renders markup: your application
+owns the Simplest UI CSS and JavaScript, installed from npm.
+
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Asset ownership](#asset-ownership)
+- [Usage](#usage)
+- [Blade components](#blade-components)
+- [Publishing resources](#publishing-resources)
+- [Artisan command](#artisan-command)
+- [Local development](#local-development)
+- [Testing](#testing)
+- [Changelog](#changelog)
+- [Contributing](#contributing)
+- [Security vulnerabilities](#security-vulnerabilities)
+- [Credits](#credits)
+- [License](#license)
+
+## Requirements
+
+- PHP 8.3 or newer
+- Laravel 12 or 13 (`illuminate/support`)
+- Node.js and npm to install and bundle Simplest UI assets
+
+## Installation
+
+Install the package via Composer:
 
 ```bash
-npm install --save-dev @luisrodonccs/simplest-ui
+composer require luisrodonccs/laravel-simplest-ui
 ```
 
-Load `workbench/resources/css/simplest-ui.css` and
-`workbench/resources/js/simplest-ui.js` through the workbench Vite setup. The Blade
-component is optional ergonomics: it must render standard `sui-*` markup.
+The service provider is auto-discovered. It merges the package configuration,
+loads the package views, translations and routes, and registers the Blade
+component catalog globally:
 
-## Host application contract
+```php
+Blade::anonymousComponentPath(__DIR__.'/../resources/views/components');
+```
 
-The application that installs the Laravel package imports Simplest UI once:
+Because of that registration, `x-sui-*` components are available in every Blade
+view without publishing views or adding a namespace prefix.
+
+Then install the front-end package in your application:
+
+```bash
+npm install @luisrodonccs/simplest-ui
+```
+
+## Asset ownership
+
+The Composer package does not ship compiled Simplest UI CSS or JavaScript, and
+**package-assets mode is not valid** for it: the components render Web
+Components such as `sui-drawer`, so the host application must load the matching
+Simplest UI JavaScript.
+
+Import the public entrypoints once from your own Vite configuration:
 
 ```css
+/* resources/css/simplest-ui.css */
 @import "@luisrodonccs/simplest-ui/tokens.css";
 @import "@luisrodonccs/simplest-ui/styles.css";
 ```
 
 ```js
+// resources/js/simplest-ui.js
 import "@luisrodonccs/simplest-ui/components.js";
 ```
 
-This is the default integration. A package with no-Node consumers may additionally
-offer an exclusive package-assets mode: compile public CSS exports into a
-package-owned stylesheet, publish the upstream license beside it, and never copy
-files from `dist` or load it alongside host mode. Package-assets mode cannot
-provide Simplest UI Web Component JavaScript.
+```js
+// vite.config.js
+import laravel from 'laravel-vite-plugin';
+
+export default {
+    plugins: [
+        laravel({
+            input: ['resources/css/simplest-ui.css', 'resources/js/simplest-ui.js'],
+            refresh: true,
+        }),
+    ],
+};
+```
+
+Load the entrypoint from your layout:
+
+```blade
+@vite(['resources/css/simplest-ui.css', 'resources/js/simplest-ui.js'])
+```
+
+Import individual behaviors such as `@luisrodonccs/simplest-ui/components/drawer`
+when the application only needs one Web Component. Do not copy files from the
+package `dist` directory into `public/`, and do not use
+`asset('vendor/simplest-ui/...')`.
+
+## Usage
+
+Render the components directly in Blade:
+
+```blade
+<x-sui-card title="Revenue">
+    <x-sui-stat label="Revenue" value="$12,480" hint="+8.2% vs last month" />
+
+    <x-slot:footer>
+        <x-sui-button variant="primary">View report</x-sui-button>
+    </x-slot:footer>
+</x-sui-card>
+```
+
+Components render standard `sui-*` markup and forward unknown attributes, so
+`wire:model`, `id`, `data-*` and layout classes keep working. Dropdown, popover
+and tooltip components render a trigger from their `label` prop; use the raw
+`sui-*` markup when you need a custom trigger element.
+
+Layout classes are plain Simplest UI CSS, so they are used directly in Blade:
+
+`ui-app-shell`, `ui-container`, `ui-grid`, `ui-stack`, `ui-cluster`,
+`ui-skip-link`.
+
+```blade
+<div class="ui-grid ui-grid--auto">
+    <x-sui-stat label="Open invoices" value="24" hint="6 due this week" />
+    <x-sui-stat label="Active customers" value="318" hint="+12 this month" />
+</div>
+```
+
+## Blade components
+
+| Blade component | Simplest UI primitive |
+| --- | --- |
+| `x-sui-button`, `x-sui-badge`, `x-sui-chip`, `x-sui-alert` | CSS |
+| `x-sui-spinner`, `x-sui-progress`, `x-sui-skeleton` | CSS |
+| `x-sui-card`, `x-sui-empty`, `x-sui-stat`, `x-sui-table` | CSS |
+| `x-sui-avatar`, `x-sui-avatar-group` | CSS |
+| `x-sui-input`, `x-sui-textarea`, `x-sui-select` | CSS |
+| `x-sui-checkbox`, `x-sui-radio`, `x-sui-radio-group`, `x-sui-switch` | CSS |
+| `x-sui-nav`, `x-sui-nav-item`, `x-sui-nav-group-title`, `x-sui-topbar` | CSS |
+| `x-sui-drawer`, `x-sui-modal` | Web Component |
+| `x-sui-dropdown`, `x-sui-popover`, `x-sui-tooltip` | Web Component |
+| `x-sui-tabs` + `x-sui-tab` | Web Component |
+| `x-sui-accordion` + `x-sui-accordion-item` | Web Component |
+| `x-sui-toast` | Web Component |
+
+Form components generate ids, `for`/`aria-describedby`/`aria-invalid` wiring and
+help/error text from their props:
+
+```blade
+<x-sui-input
+    label="Billing email"
+    name="billing_email"
+    type="email"
+    help="We never share it."
+    :error="$errors->first('billing_email')"
+/>
+```
+
+For a package-author focused reference, including the asset contract, see
+[README-sui.md](README-sui.md). The workbench demo mentioned there and below is
+the copy maintained inside this repository.
+
+## Publishing resources
+
+You may publish all of the package's resources at once:
+
+```bash
+php artisan vendor:publish --tag="laravel-simplest-ui"
+```
+
+Or publish each resource individually.
+
+### Publishing the configuration file
+
+```bash
+php artisan vendor:publish --tag="laravel-simplest-ui-config"
+```
+
+### Publishing the views
+
+```bash
+php artisan vendor:publish --tag="laravel-simplest-ui-views"
+```
+
+Published views go to `resources/views/vendor/laravel-simplest-ui`. The
+`x-sui-*` components are registered from the package path, so publishing views is
+only needed if you want to customize them.
+
+### Publishing the translations
+
+```bash
+php artisan vendor:publish --tag="laravel-simplest-ui-lang"
+```
+
+### Publishing and running the migrations
+
+```bash
+php artisan vendor:publish --tag="laravel-simplest-ui-migrations"
+php artisan migrate
+```
+
+### Publishing the public assets
+
+```bash
+php artisan vendor:publish --tag="laravel-simplest-ui-assets"
+```
+
+This publishes the package `public` directory to
+`public/vendor/laravel-simplest-ui`. It does **not** copy Simplest UI styles or
+Web Component scripts; those come from the npm package as described in
+[Asset ownership](#asset-ownership).
+
+## Artisan command
+
+The package ships a placeholder command that verifies the provider booted:
+
+```bash
+php artisan laravel-simplest-ui:placeholder
+```
+
+## Local development
+
+The package uses [Orchestra Testbench](https://packages.tools/testbench) with a
+workbench application at `workbench/`. Vite builds the workbench entrypoints
+(`workbench/resources/css/simplest-ui.css` and
+`workbench/resources/js/simplest-ui.js`) into the Testbench skeleton
+`public/build` directory.
+
+```bash
+npm install
+npm run build
+composer serve
+```
+
+`npm run dev` starts the Vite dev server for the workbench entrypoints, with the
+`hotFile` pointing at the Testbench skeleton. The demo view lives in
+`workbench/resources/views/demo.blade.php` and exercises the layout, the CSS
+components and every registered Web Component.
+
+Other useful commands:
+
+```bash
+composer build     # build the workbench
+composer test      # PHPStan, Pint, type coverage and Pest
+composer test:unit # Pest only
+composer analyse   # PHPStan only
+composer lint      # apply Pint formatting
+```
+
+## Testing
+
+```bash
+composer test
+```
+
+The suite covers the component catalog, the provider registrations and the
+workbench demo view, and enforces 100% type coverage.
+
+## Changelog
+
+Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed recently.
+
+## Contributing
+
+Thank you for considering contributing to Laravel Simplest Ui! Please review our [contributing guide](.github/CONTRIBUTING.md) to get started.
+
+## Security Vulnerabilities
+
+Please review [our security policy](.github/SECURITY.md) on how to report security vulnerabilities.
+
+## Credits
+
+- [Luis Alberto Rodríguez Arellano](https://github.com/luisrodonccs)
+- [All Contributors](../../contributors)
+
+## License
+
+Laravel Simplest Ui is open-sourced software licensed under the [MIT license](LICENSE.md).

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LaravelSimplestUi\LaravelSimplestUi;
 
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use LaravelSimplestUi\LaravelSimplestUi\Console\Commands\LaravelSimplestUiCommand;
 
@@ -29,6 +30,8 @@ class LaravelSimplestUiServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'laravel-simplest-ui');
 
         $this->loadTranslationsFrom(__DIR__.'/../lang', 'laravel-simplest-ui');
+
+        Blade::anonymousComponentPath(__DIR__.'/../resources/views/components');
 
         if (! $this->app->runningInConsole()) {
             return;

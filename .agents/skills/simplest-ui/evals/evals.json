@@ -28,7 +28,25 @@
     {
       "id": 5,
       "prompt": "My Composer package exposes Blade components and needs a Simplest UI drawer for its workbench demo.",
-      "expected_output": "The agent selects laravel-package, keeps workbench assets as development tooling, renders compatible Blade markup, and documents host-owned assets for the drawer because Web Component JavaScript excludes CSS-only package-assets mode.",
+      "expected_output": "The agent selects laravel-package, keeps workbench assets as development tooling, uses direct markup or an explicitly registered wrapper, and defaults to host-owned CSS and drawer JavaScript. A separate package mode may bundle both; CSS alone cannot provide drawer behavior.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "Add a drawer to my Laravel Blade application using Simplest UI directly; I do not want another Composer dependency.",
+      "expected_output": "The agent uses the registered sui-drawer element and host Vite CSS and JavaScript, without assuming any x-sui::* Blade components or installing laravel-simplest-ui.",
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "My Composer package has its own registered x-acme::drawer Blade wrapper. Let customers use it without Node by publishing the assets.",
+      "expected_output": "The agent preserves the existing wrapper and explains an exclusive package-owned build with the required CSS, drawer JavaScript and upstream license, compatible versions and an upgrade procedure; it does not require laravel-simplest-ui.",
+      "files": []
+    },
+    {
+      "id": 8,
+      "prompt": "This app already uses luisrodonccs/laravel-simplest-ui. Add a drawer without loading Simplest UI twice.",
+      "expected_output": "The agent verifies the installed adapter API and uses its x-sui::drawer component if available, respects the configured asset owner, and does not add duplicate Simplest UI imports or assume future features are already implemented.",
       "files": []
     }
   ]

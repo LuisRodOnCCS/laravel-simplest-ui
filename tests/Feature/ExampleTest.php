@@ -13,7 +13,8 @@ it('returns the same instance from the container', function () {
 });
 
 it('merges the package config', function () {
-    expect(config('laravel-simplest-ui.placeholder'))->toBe('default');
+    expect(config('laravel-simplest-ui.layout'))->toBe('laravel-simplest-ui::layouts.app')
+        ->and(config('laravel-simplest-ui.assets.mode'))->toBe('host');
 });
 
 it('loads the package translations', function () {

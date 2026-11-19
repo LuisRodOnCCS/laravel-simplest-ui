@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 it('renders cards with title, body and footer slots', function () {
     $this->blade(<<<'BLADE'
-        <x-sui-card raised title="Revenue">
+        <x-sui::card raised title="Revenue">
             Body content
             <x-slot:footer>Footer content</x-slot:footer>
-        </x-sui-card>
+        </x-sui::card>
         BLADE)
         ->assertSee('class="ui-card ui-card--raised"', false)
         ->assertSee('ui-card__header', false)
@@ -21,10 +21,10 @@ it('renders cards with title, body and footer slots', function () {
 
 it('renders a custom card header instead of the title', function () {
     $this->blade(<<<'BLADE'
-        <x-sui-card>
+        <x-sui::card>
             <x-slot:header>Custom header</x-slot:header>
             Body content
-        </x-sui-card>
+        </x-sui::card>
         BLADE)
         ->assertSee('Custom header')
         ->assertSee('ui-card__header', false)
@@ -33,10 +33,10 @@ it('renders a custom card header instead of the title', function () {
 
 it('renders empty states with title, body and action', function () {
     $this->blade(<<<'BLADE'
-        <x-sui-empty title="No records">
+        <x-sui::empty title="No records">
             Create your first record.
             <x-slot:action><button type="button">Create</button></x-slot:action>
-        </x-sui-empty>
+        </x-sui::empty>
         BLADE)
         ->assertSee('class="ui-empty"', false)
         ->assertSee('ui-empty__title', false)
@@ -47,7 +47,7 @@ it('renders empty states with title, body and action', function () {
 });
 
 it('renders stat blocks', function () {
-    $this->blade('<x-sui-stat label="Revenue" value="$12,400" hint="+8% this month" />')
+    $this->blade('<x-sui::stat label="Revenue" value="$12,400" hint="+8% this month" />')
         ->assertSee('class="ui-stat"', false)
         ->assertSee('ui-stat__label', false)
         ->assertSee('Revenue')
@@ -58,17 +58,17 @@ it('renders stat blocks', function () {
 });
 
 it('renders avatars from an image', function () {
-    $this->blade('<x-sui-avatar src="/avatar.png" alt="Jane Doe" size="lg" />')
+    $this->blade('<x-sui::avatar src="/avatar.png" alt="Jane Doe" size="lg" />')
         ->assertSee('class="ui-avatar ui-avatar--lg"', false)
         ->assertSee('<img src="/avatar.png" alt="Jane Doe">', false);
 });
 
 it('renders avatars with fallback initials inside a group', function () {
     $this->blade(<<<'BLADE'
-        <x-sui-avatar-group>
-            <x-sui-avatar initials="JD" />
-            <x-sui-avatar initials="AR" size="sm" />
-        </x-sui-avatar-group>
+        <x-sui::avatar-group>
+            <x-sui::avatar initials="JD" />
+            <x-sui::avatar initials="AR" size="sm" />
+        </x-sui::avatar-group>
         BLADE)
         ->assertSee('class="ui-avatar-group"', false)
         ->assertSee('JD')
@@ -78,10 +78,10 @@ it('renders avatars with fallback initials inside a group', function () {
 
 it('renders tables inside a scrollable wrapper with a caption', function () {
     $this->blade(<<<'BLADE'
-        <x-sui-table caption="Invoices">
+        <x-sui::table caption="Invoices">
             <thead><tr><th>Total</th></tr></thead>
             <tbody><tr><td>$10</td></tr></tbody>
-        </x-sui-table>
+        </x-sui::table>
         BLADE)
         ->assertSee('class="ui-table-wrap"', false)
         ->assertSee('<table class="ui-table">', false)

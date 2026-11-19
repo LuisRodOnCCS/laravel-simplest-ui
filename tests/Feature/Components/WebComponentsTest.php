@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 it('renders drawers with slots and attributes', function () {
     $this->blade(<<<'BLADE'
-        <x-sui-drawer label="Filters" close-label="Close filters" open>
+        <x-sui::drawer label="Filters" close-label="Close filters" open>
             <x-slot:title>Filters</x-slot:title>
             Body
             <x-slot:footer>Footer</x-slot:footer>
-        </x-sui-drawer>
+        </x-sui::drawer>
         BLADE)
         ->assertSee('<sui-drawer', false)
         ->assertSee('label="Filters"', false)
@@ -20,11 +20,11 @@ it('renders drawers with slots and attributes', function () {
 
 it('renders modals with slots and attributes', function () {
     $this->blade(<<<'BLADE'
-        <x-sui-modal label="Confirm" close-label="Dismiss" disable-backdrop-close>
+        <x-sui::modal label="Confirm" close-label="Dismiss" disable-backdrop-close>
             <x-slot:title>Confirm</x-slot:title>
             Body
             <x-slot:footer>Footer</x-slot:footer>
-        </x-sui-modal>
+        </x-sui::modal>
         BLADE)
         ->assertSee('<sui-modal', false)
         ->assertSee('label="Confirm"', false)
@@ -36,9 +36,9 @@ it('renders modals with slots and attributes', function () {
 
 it('renders dropdowns with a trigger label and items', function () {
     $this->blade(<<<'BLADE'
-        <x-sui-dropdown label="Actions">
+        <x-sui::dropdown label="Actions">
             <button type="button">Edit</button>
-        </x-sui-dropdown>
+        </x-sui::dropdown>
         BLADE)
         ->assertSee('<sui-dropdown', false)
         ->assertSee('<span slot="trigger">Actions</span>', false)
@@ -47,10 +47,10 @@ it('renders dropdowns with a trigger label and items', function () {
 
 it('renders tabs with panels', function () {
     $this->blade(<<<'BLADE'
-        <x-sui-tabs value="general" variant="box">
-            <x-sui-tab name="general" label="General">General panel</x-sui-tab>
-            <x-sui-tab name="billing" label="Billing">Billing panel</x-sui-tab>
-        </x-sui-tabs>
+        <x-sui::tabs value="general" variant="box">
+            <x-sui::tab name="general" label="General">General panel</x-sui::tab>
+            <x-sui::tab name="billing" label="Billing">Billing panel</x-sui::tab>
+        </x-sui::tabs>
         BLADE)
         ->assertSee('<sui-tabs', false)
         ->assertSee('value="general"', false)
@@ -61,17 +61,17 @@ it('renders tabs with panels', function () {
 });
 
 it('ignores unknown tab variants', function () {
-    $this->blade('<x-sui-tabs variant="neon"><x-sui-tab name="one" label="One">Panel</x-sui-tab></x-sui-tabs>')
+    $this->blade('<x-sui::tabs variant="neon"><x-sui::tab name="one" label="One">Panel</x-sui::tab></x-sui::tabs>')
         ->assertDontSee('variant="neon"', false);
 });
 
 it('renders accordions and accordion items', function () {
     $this->blade(<<<'BLADE'
-        <x-sui-accordion multiple>
-            <x-sui-accordion-item id="shipping" title="Shipping" open>
+        <x-sui::accordion multiple>
+            <x-sui::accordion-item id="shipping" title="Shipping" open>
                 Shipping details
-            </x-sui-accordion-item>
-        </x-sui-accordion>
+            </x-sui::accordion-item>
+        </x-sui::accordion>
         BLADE)
         ->assertSee('<sui-accordion', false)
         ->assertSee('multiple', false)
@@ -83,7 +83,7 @@ it('renders accordions and accordion items', function () {
 });
 
 it('renders popovers with trigger and content slots', function () {
-    $this->blade('<x-sui-popover label="Details">Panel content</x-sui-popover>')
+    $this->blade('<x-sui::popover label="Details">Panel content</x-sui::popover>')
         ->assertSee('<sui-popover', false)
         ->assertSee('label="Details"', false)
         ->assertSee('<button slot="trigger" type="button" class="ui-button">Details</button>', false)
@@ -91,14 +91,14 @@ it('renders popovers with trigger and content slots', function () {
 });
 
 it('renders tooltips with content and a trigger', function () {
-    $this->blade('<x-sui-tooltip content="More information" label="Info" />')
+    $this->blade('<x-sui::tooltip content="More information" label="Info" />')
         ->assertSee('<sui-tooltip', false)
         ->assertSee('content="More information"', false)
         ->assertSee('<button type="button" class="ui-button ui-button--sm">Info</button>', false);
 });
 
 it('renders toasts with content attributes', function () {
-    $this->blade('<x-sui-toast title="Saved" message="Your changes were saved." variant="success" :duration="4000" />')
+    $this->blade('<x-sui::toast title="Saved" message="Your changes were saved." variant="success" :duration="4000" />')
         ->assertSee('<sui-toast', false)
         ->assertSee('title="Saved"', false)
         ->assertSee('message="Your changes were saved."', false)

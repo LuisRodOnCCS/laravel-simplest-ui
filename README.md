@@ -12,7 +12,7 @@
 
 Blade components for [`@luisrodonccs/simplest-ui`](https://www.npmjs.com/package/@luisrodonccs/simplest-ui).
 
-The package registers an `x-sui-*` component catalog for the Simplest UI CSS
+The package registers an `x-sui::*` component catalog for the Simplest UI CSS
 components, layout helpers and Web Components, plus a workbench demo used during
 package development. The Laravel package only renders markup: your application
 owns the Simplest UI CSS and JavaScript, installed from npm.
@@ -48,14 +48,18 @@ composer require luisrodonccs/laravel-simplest-ui
 
 The service provider is auto-discovered. It merges the package configuration,
 loads the package views, translations and routes, and registers the Blade
-component catalog globally:
+component catalog under the `sui` prefix:
 
 ```php
-Blade::anonymousComponentPath(__DIR__.'/../resources/views/components');
+Blade::anonymousComponentPath(
+    app(\LaravelSimplestUi\LaravelSimplestUi\LaravelSimplestUi::class)->componentsPath(),
+    'sui',
+);
 ```
 
-Because of that registration, `x-sui-*` components are available in every Blade
-view without publishing views or adding a namespace prefix.
+Because of that registration, `x-sui::*` components are available in every Blade
+view. The prefix avoids collisions with unprefixed component names; applications
+can still deliberately override published component views.
 
 Then install the front-end package in your application:
 
@@ -65,10 +69,13 @@ npm install @luisrodonccs/simplest-ui
 
 ## Asset ownership
 
-The Composer package does not ship compiled Simplest UI CSS or JavaScript, and
-**package-assets mode is not valid** for it: the components render Web
-Components such as `sui-drawer`, so the host application must load the matching
-Simplest UI JavaScript.
+The Composer package does not currently ship compiled Simplest UI CSS or
+JavaScript. The host application must load compatible styles and the JavaScript
+needed by the Web Components it uses, such as `sui-drawer`.
+
+A package-owned asset mode is planned for Phase 4 of the [roadmap](ROADMAP.md),
+but is not implemented yet. Bundling Web Component JavaScript with package
+assets is possible; a CSS-only bundle would not supply interactive behavior.
 
 Import the public entrypoints once from your own Vite configuration:
 
@@ -113,13 +120,13 @@ package `dist` directory into `public/`, and do not use
 Render the components directly in Blade:
 
 ```blade
-<x-sui-card title="Revenue">
-    <x-sui-stat label="Revenue" value="$12,480" hint="+8.2% vs last month" />
+<x-sui::card title="Revenue">
+    <x-sui::stat label="Revenue" value="$12,480" hint="+8.2% vs last month" />
 
     <x-slot:footer>
-        <x-sui-button variant="primary">View report</x-sui-button>
+        <x-sui::button variant="primary">View report</x-sui::button>
     </x-slot:footer>
-</x-sui-card>
+</x-sui::card>
 ```
 
 Components render standard `sui-*` markup and forward unknown attributes, so
@@ -134,8 +141,8 @@ Layout classes are plain Simplest UI CSS, so they are used directly in Blade:
 
 ```blade
 <div class="ui-grid ui-grid--auto">
-    <x-sui-stat label="Open invoices" value="24" hint="6 due this week" />
-    <x-sui-stat label="Active customers" value="318" hint="+12 this month" />
+    <x-sui::stat label="Open invoices" value="24" hint="6 due this week" />
+    <x-sui::stat label="Active customers" value="318" hint="+12 this month" />
 </div>
 ```
 
@@ -143,24 +150,24 @@ Layout classes are plain Simplest UI CSS, so they are used directly in Blade:
 
 | Blade component | Simplest UI primitive |
 | --- | --- |
-| `x-sui-button`, `x-sui-badge`, `x-sui-chip`, `x-sui-alert` | CSS |
-| `x-sui-spinner`, `x-sui-progress`, `x-sui-skeleton` | CSS |
-| `x-sui-card`, `x-sui-empty`, `x-sui-stat`, `x-sui-table` | CSS |
-| `x-sui-avatar`, `x-sui-avatar-group` | CSS |
-| `x-sui-input`, `x-sui-textarea`, `x-sui-select` | CSS |
-| `x-sui-checkbox`, `x-sui-radio`, `x-sui-radio-group`, `x-sui-switch` | CSS |
-| `x-sui-nav`, `x-sui-nav-item`, `x-sui-nav-group-title`, `x-sui-topbar` | CSS |
-| `x-sui-drawer`, `x-sui-modal` | Web Component |
-| `x-sui-dropdown`, `x-sui-popover`, `x-sui-tooltip` | Web Component |
-| `x-sui-tabs` + `x-sui-tab` | Web Component |
-| `x-sui-accordion` + `x-sui-accordion-item` | Web Component |
-| `x-sui-toast` | Web Component |
+| `x-sui::button`, `x-sui::badge`, `x-sui::chip`, `x-sui::alert` | CSS |
+| `x-sui::spinner`, `x-sui::progress`, `x-sui::skeleton` | CSS |
+| `x-sui::card`, `x-sui::empty`, `x-sui::stat`, `x-sui::table` | CSS |
+| `x-sui::avatar`, `x-sui::avatar-group` | CSS |
+| `x-sui::input`, `x-sui::textarea`, `x-sui::select` | CSS |
+| `x-sui::checkbox`, `x-sui::radio`, `x-sui::radio-group`, `x-sui::switch` | CSS |
+| `x-sui::nav`, `x-sui::nav-item`, `x-sui::nav-group-title`, `x-sui::topbar` | CSS |
+| `x-sui::drawer`, `x-sui::modal` | Web Component |
+| `x-sui::dropdown`, `x-sui::popover`, `x-sui::tooltip` | Web Component |
+| `x-sui::tabs` + `x-sui::tab` | Web Component |
+| `x-sui::accordion` + `x-sui::accordion-item` | Web Component |
+| `x-sui::toast` | Web Component |
 
 Form components generate ids, `for`/`aria-describedby`/`aria-invalid` wiring and
 help/error text from their props:
 
 ```blade
-<x-sui-input
+<x-sui::input
     label="Billing email"
     name="billing_email"
     type="email"
@@ -195,9 +202,9 @@ php artisan vendor:publish --tag="laravel-simplest-ui-config"
 php artisan vendor:publish --tag="laravel-simplest-ui-views"
 ```
 
-Published views go to `resources/views/vendor/laravel-simplest-ui`. The
-`x-sui-*` components are registered from the package path, so publishing views is
-only needed if you want to customize them.
+Published views go to `resources/views/vendor/laravel-simplest-ui`. Copy a single
+component file into its `components` folder to override it; components that are
+not present there continue to resolve from the package.
 
 ### Publishing the translations
 
@@ -238,6 +245,17 @@ workbench application at `workbench/`. Vite builds the workbench entrypoints
 (`workbench/resources/css/simplest-ui.css` and
 `workbench/resources/js/simplest-ui.js`) into the Testbench skeleton
 `public/build` directory.
+
+The current development dependency points to a local snapshot at
+`../simplest-ui/luisrodonccs-simplest-ui-0.2.1.tgz`. To recreate it, run
+`npm pack` in the sibling `simplest-ui` checkout before installing dependencies
+here. This tarball is a snapshot: repack and reinstall after upstream changes.
+It is not available to a clean checkout or CI unless explicitly supplied; replace
+the local dependency and refresh the lockfile with a published version before
+expecting independent installs.
+The tarball contains the core package and its skill, not the separate
+`@luisrodonccs/create-simplest-ui` generator: `npx ...@latest` uses the published
+generator unless a local generator package is explicitly selected.
 
 ```bash
 npm install

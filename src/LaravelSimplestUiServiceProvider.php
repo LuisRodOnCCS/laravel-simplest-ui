@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LaravelSimplestUi\LaravelSimplestUi;
 
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use LaravelSimplestUi\LaravelSimplestUi\Console\Commands\LaravelSimplestUiCommand;
 
@@ -31,7 +32,7 @@ class LaravelSimplestUiServiceProvider extends ServiceProvider
 
         $this->loadTranslationsFrom(__DIR__.'/../lang', 'laravel-simplest-ui');
 
-        Blade::anonymousComponentPath(__DIR__.'/../resources/views/components');
+        $this->registerComponents();
 
         if (! $this->app->runningInConsole()) {
             return;
@@ -60,5 +61,39 @@ class LaravelSimplestUiServiceProvider extends ServiceProvider
         $this->commands([
             LaravelSimplestUiCommand::class,
         ]);
+    }
+
+    /**
+     * Register the `sui::` component catalog once, even if the provider boots
+     * twice (host application plus an intermediate package).
+     */
+    protected function registerComponents(): void
+    {
+        /** @var array<int, array{path?: string, prefix?: string|null, prefixHash?: string, namespaces?: array<string, string>}> $paths */
+        $paths = Blade::getAnonymousComponentPaths();
+
+        foreach ($paths as $componentPath) {
+            if (($componentPath['prefix'] ?? null) === 'sui') {
+                return;
+            }
+        }
+
+        $path = $this->app->make(LaravelSimplestUi::class)->componentsPath();
+        $packagePath = dirname(__DIR__).'/resources/views/components';
+
+        Blade::anonymousComponentPath($path, 'sui');
+
+        if ($path !== $packagePath) {
+            /** @var array<int, array{prefix?: string|null, prefixHash: string}> $registeredPaths */
+            $registeredPaths = Blade::getAnonymousComponentPaths();
+
+            foreach ($registeredPaths as $registeredPath) {
+                if (($registeredPath['prefix'] ?? null) === 'sui') {
+                    View::addNamespace($registeredPath['prefixHash'], $packagePath);
+
+                    break;
+                }
+            }
+        }
     }
 }

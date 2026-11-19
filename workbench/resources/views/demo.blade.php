@@ -13,40 +13,40 @@
     <aside class="ui-app-shell__sidebar">
         <p class="ui-app-shell__brand">Simplest UI</p>
 
-        <x-sui-nav label="Workbench sections">
-            <x-sui-nav-group-title>Overview</x-sui-nav-group-title>
-            <x-sui-nav-item href="#stats" active>Dashboard</x-sui-nav-item>
-            <x-sui-nav-item href="#forms">Forms</x-sui-nav-item>
-            <x-sui-nav-item href="#interactions">Interactions</x-sui-nav-item>
-            <x-sui-nav-item href="#overlays">Overlays</x-sui-nav-item>
+        <x-sui::nav label="Workbench sections">
+            <x-sui::nav-group-title>Overview</x-sui::nav-group-title>
+            <x-sui::nav-item href="#stats" active>Dashboard</x-sui::nav-item>
+            <x-sui::nav-item href="#forms">Forms</x-sui::nav-item>
+            <x-sui::nav-item href="#interactions">Interactions</x-sui::nav-item>
+            <x-sui::nav-item href="#overlays">Overlays</x-sui::nav-item>
 
-            <x-sui-nav-group-title>Disabled</x-sui-nav-group-title>
-            <x-sui-nav-item href="#billing" disabled>Billing</x-sui-nav-item>
-        </x-sui-nav>
+            <x-sui::nav-group-title>Disabled</x-sui::nav-group-title>
+            <x-sui::nav-item href="#billing" disabled>Billing</x-sui::nav-item>
+        </x-sui::nav>
     </aside>
 
     <div class="ui-app-shell__content">
-        <x-sui-topbar brand="Package workbench" mark="W" glass>
+        <x-sui::topbar brand="Package workbench" mark="W" glass>
             <x-slot:controls>
-                <x-sui-button size="sm" data-theme-toggle>Toggle theme</x-sui-button>
-                <x-sui-button size="sm" variant="primary" data-open="filters">Open filters</x-sui-button>
+                <x-sui::button size="sm" data-theme-toggle>Toggle theme</x-sui::button>
+                <x-sui::button size="sm" variant="primary" data-open="filters">Open filters</x-sui::button>
             </x-slot:controls>
-        </x-sui-topbar>
+        </x-sui::topbar>
 
         <main id="main" class="ui-app-shell__main">
-            <x-sui-alert variant="success" title="Simplest UI is wired up">
+            <x-sui::alert variant="success" title="Simplest UI is wired up">
                 The workbench loads the public CSS and JavaScript entrypoints. The host
                 application owns these imports in production.
-            </x-sui-alert>
+            </x-sui::alert>
 
             <section id="stats" class="ui-grid ui-grid--auto">
-                <x-sui-stat label="Revenue" value="$12,480" hint="+8.2% vs last month" />
-                <x-sui-stat label="Open invoices" value="24" hint="6 due this week" />
-                <x-sui-stat label="Active customers" value="318" hint="+12 this month" />
+                <x-sui::stat label="Revenue" value="$12,480" hint="+8.2% vs last month" />
+                <x-sui::stat label="Open invoices" value="24" hint="6 due this week" />
+                <x-sui::stat label="Active customers" value="318" hint="+12 this month" />
             </section>
 
-            <x-sui-card title="Recent invoices">
-                <x-sui-table caption="Invoices with customer, status and total">
+            <x-sui::card title="Recent invoices">
+                <x-sui::table caption="Invoices with customer, status and total">
                     <thead>
                         <tr>
                             <th scope="col">Invoice</th>
@@ -59,160 +59,159 @@
                         <tr>
                             <td>INV-1042</td>
                             <td>Acme</td>
-                            <td><x-sui-badge variant="success">Paid</x-sui-badge></td>
+                            <td><x-sui::badge variant="success">Paid</x-sui::badge></td>
                             <td>$1,200</td>
                         </tr>
                         <tr>
                             <td>INV-1041</td>
                             <td>Globex</td>
-                            <td><x-sui-badge variant="warning">Pending</x-sui-badge></td>
+                            <td><x-sui::badge variant="warning">Pending</x-sui::badge></td>
                             <td>$860</td>
                         </tr>
                         <tr>
                             <td>INV-1040</td>
                             <td>Initech</td>
-                            <td><x-sui-badge variant="danger">Overdue</x-sui-badge></td>
+                            <td><x-sui::badge variant="danger">Overdue</x-sui::badge></td>
                             <td>$2,410</td>
                         </tr>
                     </tbody>
-                </x-sui-table>
+                </x-sui::table>
 
                 <x-slot:footer>
-                    <x-sui-button size="sm" variant="ghost">Export</x-sui-button>
-                    <x-sui-button size="sm" variant="primary">New invoice</x-sui-button>
+                    <x-sui::button size="sm" variant="ghost">Export</x-sui::button>
+                    <x-sui::button size="sm" variant="primary">New invoice</x-sui::button>
                 </x-slot:footer>
-            </x-sui-card>
+            </x-sui::card>
 
             <div id="forms" class="ui-grid" style="--ui-grid-cols: 2">
-                <x-sui-card title="Settings">
+                <x-sui::card title="Settings">
                     <div class="ui-stack">
-                        <x-sui-input label="Workspace name" name="workspace" value="Acme" help="Visible to your team." />
-                        <x-sui-input label="Billing email" name="billing_email" type="email" error="Use a company address." />
-                        <x-sui-select label="Plan" name="plan">
+                        <x-sui::input label="Workspace name" name="workspace" value="Acme" help="Visible to your team." />
+                        <x-sui::input label="Billing email" name="billing_email" type="email" error="Use a company address." />
+                        <x-sui::select label="Plan" name="plan">
                             <option value="starter">Starter</option>
                             <option value="growth" selected>Growth</option>
                             <option value="scale">Scale</option>
-                        </x-sui-select>
-                        <x-sui-textarea label="Notes" name="notes" rows="3">Renews on the first of each month.</x-sui-textarea>
-                        <x-sui-checkbox label="Email me about invoices" name="invoice_emails" checked />
-                        <x-sui-switch label="Enable beta features" name="beta" />
-                        <x-sui-radio-group label="Billing cycle">
-                            <x-sui-radio name="cycle" value="monthly" label="Monthly" checked />
-                            <x-sui-radio name="cycle" value="yearly" label="Yearly" />
-                        </x-sui-radio-group>
+                        </x-sui::select>
+                        <x-sui::textarea label="Notes" name="notes" rows="3">Renews on the first of each month.</x-sui::textarea>
+                        <x-sui::checkbox label="Email me about invoices" name="invoice_emails" checked />
+                        <x-sui::switch label="Enable beta features" name="beta" />
+                        <x-sui::radio-group label="Billing cycle">
+                            <x-sui::radio name="cycle" value="monthly" label="Monthly" checked />
+                            <x-sui::radio name="cycle" value="yearly" label="Yearly" />
+                        </x-sui::radio-group>
                     </div>
 
                     <x-slot:footer>
-                        <x-sui-button variant="primary">Save changes</x-sui-button>
+                        <x-sui::button variant="primary">Save changes</x-sui::button>
                     </x-slot:footer>
-                </x-sui-card>
+                </x-sui::card>
 
                 <div id="interactions" class="ui-stack">
-                    <x-sui-card title="Interactions">
+                    <x-sui::card title="Interactions">
                         <div class="ui-stack">
-                            <x-sui-tabs value="overview">
-                                <x-sui-tab name="overview" label="Overview">
+                            <x-sui::tabs value="overview">
+                                <x-sui::tab name="overview" label="Overview">
                                     Panels are plain elements marked with <code>data-tab</code>.
-                                </x-sui-tab>
-                                <x-sui-tab name="activity" label="Activity">
+                                </x-sui::tab>
+                                <x-sui::tab name="activity" label="Activity">
                                     The tablist, focus handling and ARIA wiring come from the
                                     registered <code>sui-tabs</code> element.
-                                </x-sui-tab>
-                            </x-sui-tabs>
+                                </x-sui::tab>
+                            </x-sui::tabs>
 
-                            <x-sui-accordion>
-                                <x-sui-accordion-item title="How are assets loaded?" open>
+                            <x-sui::accordion>
+                                <x-sui::accordion-item title="How are assets loaded?" open>
                                     The workbench owns Vite during development. A host application
                                     imports the same public entrypoints once in production.
-                                </x-sui-accordion-item>
-                                <x-sui-accordion-item title="Can I use package-assets mode?">
-                                    Not while the package renders a Web Component such as
-                                    <code>sui-drawer</code>. The host must import the matching
-                                    JavaScript.
-                                </x-sui-accordion-item>
-                            </x-sui-accordion>
+                                </x-sui::accordion-item>
+                                <x-sui::accordion-item title="Can I use package-assets mode?">
+                                    Not yet in this package. The host currently loads the CSS and
+                                    JavaScript; a future package build can provide both.
+                                </x-sui::accordion-item>
+                            </x-sui::accordion>
 
                             <div class="ui-cluster">
-                                <x-sui-dropdown label="Actions">
+                                <x-sui::dropdown label="Actions">
                                     <button type="button">Edit</button>
                                     <button type="button">Duplicate</button>
                                     <button type="button" aria-disabled="true">Archive</button>
-                                </x-sui-dropdown>
+                                </x-sui::dropdown>
 
-                                <x-sui-popover label="Details">
+                                <x-sui::popover label="Details">
                                     <p>Popover content uses the documented content slot.</p>
-                                </x-sui-popover>
+                                </x-sui::popover>
 
-                                <x-sui-tooltip content="Rendered with the content attribute" label="Hover me" />
+                                <x-sui::tooltip content="Rendered with the content attribute" label="Hover me" />
 
-                                <x-sui-button size="sm" data-toast>Show toast</x-sui-button>
+                                <x-sui::button size="sm" data-toast>Show toast</x-sui::button>
                             </div>
 
-                            <x-sui-toast title="Static toast" message="Duration 0 keeps it visible." :duration="0" />
+                            <x-sui::toast title="Static toast" message="Duration 0 keeps it visible." :duration="0" />
                         </div>
-                    </x-sui-card>
+                    </x-sui::card>
 
-                    <x-sui-card title="Loading states">
+                    <x-sui::card title="Loading states">
                         <div class="ui-stack">
-                            <x-sui-progress :value="64" label="Storage used" />
+                            <x-sui::progress :value="64" label="Storage used" />
                             <div class="ui-cluster">
-                                <x-sui-spinner label="Loading records" />
-                                <x-sui-spinner size="sm" label="Loading" />
-                                <x-sui-chip>Syncing</x-sui-chip>
+                                <x-sui::spinner label="Loading records" />
+                                <x-sui::spinner size="sm" label="Loading" />
+                                <x-sui::chip>Syncing</x-sui::chip>
                             </div>
-                            <x-sui-skeleton variant="title" />
-                            <x-sui-skeleton variant="text" />
-                            <x-sui-skeleton variant="block" />
+                            <x-sui::skeleton variant="title" />
+                            <x-sui::skeleton variant="text" />
+                            <x-sui::skeleton variant="block" />
                             <div class="ui-cluster">
-                                <x-sui-avatar initials="JD" />
-                                <x-sui-avatar initials="AR" size="sm" />
-                                <x-sui-avatar-group>
-                                    <x-sui-avatar initials="LM" size="sm" />
-                                    <x-sui-avatar initials="KP" size="sm" />
-                                </x-sui-avatar-group>
+                                <x-sui::avatar initials="JD" />
+                                <x-sui::avatar initials="AR" size="sm" />
+                                <x-sui::avatar-group>
+                                    <x-sui::avatar initials="LM" size="sm" />
+                                    <x-sui::avatar initials="KP" size="sm" />
+                                </x-sui::avatar-group>
                             </div>
                         </div>
-                    </x-sui-card>
+                    </x-sui::card>
                 </div>
             </div>
 
-            <x-sui-empty id="overlays" title="No archived invoices">
+            <x-sui::empty id="overlays" title="No archived invoices">
                 Archived invoices will appear here once you archive one.
 
                 <x-slot:action>
-                    <x-sui-button size="sm" data-open="confirm">Delete an invoice</x-sui-button>
+                    <x-sui::button size="sm" data-open="confirm">Delete an invoice</x-sui::button>
                 </x-slot:action>
-            </x-sui-empty>
+            </x-sui::empty>
         </main>
     </div>
 </div>
 
-<x-sui-drawer id="filters" label="Filters" close-label="Close filters">
+<x-sui::drawer id="filters" label="Filters" close-label="Close filters">
     <x-slot:title>Filters</x-slot:title>
 
     <div class="ui-stack">
-        <x-sui-input label="Customer" name="customer" />
-        <x-sui-select label="Status" name="status">
+        <x-sui::input label="Customer" name="customer" />
+        <x-sui::select label="Status" name="status">
             <option value="">Any</option>
             <option value="paid">Paid</option>
             <option value="pending">Pending</option>
             <option value="overdue">Overdue</option>
-        </x-sui-select>
+        </x-sui::select>
     </div>
 
     <x-slot:footer>
-        <x-sui-button variant="primary">Apply filters</x-sui-button>
+        <x-sui::button variant="primary">Apply filters</x-sui::button>
     </x-slot:footer>
-</x-sui-drawer>
+</x-sui::drawer>
 
-<x-sui-modal id="confirm" label="Delete invoice" close-label="Close dialog">
+<x-sui::modal id="confirm" label="Delete invoice" close-label="Close dialog">
     <x-slot:title>Delete invoice</x-slot:title>
 
     <p>This action cannot be undone.</p>
 
     <x-slot:footer>
-        <x-sui-button variant="danger">Delete</x-sui-button>
+        <x-sui::button variant="danger">Delete</x-sui::button>
     </x-slot:footer>
-</x-sui-modal>
+</x-sui::modal>
 </body>
 </html>

@@ -1,5 +1,8 @@
 # OpenCode evaluation results
 
+These are historical results for earlier skill guidance, not evaluations of the
+current asset contract or the newer Laravel integration prompts.
+
 Evaluated on 2026-11-05 with OpenCode v2.2.5 and `openai/gpt-5.6-terra`.
 
 ## Fixture

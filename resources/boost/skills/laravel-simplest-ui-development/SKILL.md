@@ -47,27 +47,29 @@ when the app only needs one Web Component.
 
 ### 3. Render package components
 
-The package registers its Blade components globally:
+The package registers its Blade components under the `sui` prefix. Published
+components may intentionally override individual package components:
 
 ```blade
-<x-sui-card title="Revenue">
-    <x-sui-stat label="Revenue" value="$12,480" hint="+8.2% vs last month" />
+<x-sui::card title="Revenue">
+    <x-sui::stat label="Revenue" value="$12,480" hint="+8.2% vs last month" />
 
     <x-slot:footer>
-        <x-sui-button variant="primary">View report</x-sui-button>
+        <x-sui::button variant="primary">View report</x-sui::button>
     </x-slot:footer>
-</x-sui-card>
+</x-sui::card>
 ```
 
-- `x-sui-*` components cover the documented Simplest UI CSS components and Web Components.
+- `x-sui::*` components cover the documented Simplest UI CSS components and Web Components.
 - Unknown attributes are forwarded, so `wire:model`, `id`, `data-*` and layout classes work.
 - Use the layout classes directly: `ui-app-shell`, `ui-container`, `ui-stack`, `ui-cluster`, `ui-grid`, `ui-skip-link`.
-- `x-sui-dropdown`, `x-sui-popover` and `x-sui-tooltip` render a trigger from their `label` prop; use raw `sui-*` markup for a custom trigger.
+- `x-sui::dropdown`, `x-sui::popover` and `x-sui::tooltip` render a trigger from their `label` prop; use raw `sui-*` markup for a custom trigger.
 
 ## Rules, References, and Templates
 
-- **Package-assets mode is not valid.** The package renders Web Components such as
-  `sui-drawer`, so the host must load the matching Simplest UI JavaScript.
+- Package-owned assets are not implemented yet; the host must load compatible
+  CSS and the JavaScript required by the Web Components in use. A future package
+  build could include both; CSS alone cannot provide interactive behavior.
 - Do not copy files from the Simplest UI `dist` directory into `public/`.
 - Do not use `asset('vendor/simplest-ui/...')`.
 - Do not add new `<sui-*>` elements locally; the catalog is owned by Simplest UI.
@@ -79,11 +81,11 @@ The package registers its Blade components globally:
 
 ## Examples
 
-- A settings page using `x-sui-card`, `x-sui-input`, `x-sui-select`,
-  `x-sui-checkbox` and `x-sui-switch`.
-- A list page using `x-sui-table`, `x-sui-badge` and `x-sui-empty`.
+- A settings page using `x-sui::card`, `x-sui::input`, `x-sui::select`,
+  `x-sui::checkbox` and `x-sui::switch`.
+- A list page using `x-sui::table`, `x-sui::badge` and `x-sui::empty`.
 - A filters drawer opened programmatically with `element.open = true`.
-- A confirmation flow using `x-sui-modal` and `SuiToast.show({ title, message })`.
+- A confirmation flow using `x-sui::modal` and `SuiToast.show({ title, message })`.
 
 ## Anti-patterns
 

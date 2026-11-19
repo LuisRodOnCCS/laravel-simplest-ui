@@ -16,31 +16,31 @@ The service provider registers the package components, so they are available in
 any Blade view without extra wiring:
 
 ```blade
-<x-sui-card title="Revenue">
-    <x-sui-stat label="Revenue" value="$12,480" hint="+8.2% vs last month" />
+<x-sui::card title="Revenue">
+    <x-sui::stat label="Revenue" value="$12,480" hint="+8.2% vs last month" />
 
     <x-slot:footer>
-        <x-sui-button variant="primary">View report</x-sui-button>
+        <x-sui::button variant="primary">View report</x-sui::button>
     </x-slot:footer>
-</x-sui-card>
+</x-sui::card>
 ```
 
 Available components:
 
 | Blade component | Simplest UI primitive |
 | --- | --- |
-| `x-sui-button`, `x-sui-badge`, `x-sui-chip`, `x-sui-alert` | CSS |
-| `x-sui-spinner`, `x-sui-progress`, `x-sui-skeleton` | CSS |
-| `x-sui-card`, `x-sui-empty`, `x-sui-stat`, `x-sui-table` | CSS |
-| `x-sui-avatar`, `x-sui-avatar-group` | CSS |
-| `x-sui-input`, `x-sui-textarea`, `x-sui-select` | CSS |
-| `x-sui-checkbox`, `x-sui-radio`, `x-sui-radio-group`, `x-sui-switch` | CSS |
-| `x-sui-nav`, `x-sui-nav-item`, `x-sui-nav-group-title`, `x-sui-topbar` | CSS |
-| `x-sui-drawer`, `x-sui-modal` | Web Component |
-| `x-sui-dropdown`, `x-sui-popover`, `x-sui-tooltip` | Web Component |
-| `x-sui-tabs` + `x-sui-tab` | Web Component |
-| `x-sui-accordion` + `x-sui-accordion-item` | Web Component |
-| `x-sui-toast` | Web Component |
+| `x-sui::button`, `x-sui::badge`, `x-sui::chip`, `x-sui::alert` | CSS |
+| `x-sui::spinner`, `x-sui::progress`, `x-sui::skeleton` | CSS |
+| `x-sui::card`, `x-sui::empty`, `x-sui::stat`, `x-sui::table` | CSS |
+| `x-sui::avatar`, `x-sui::avatar-group` | CSS |
+| `x-sui::input`, `x-sui::textarea`, `x-sui::select` | CSS |
+| `x-sui::checkbox`, `x-sui::radio`, `x-sui::radio-group`, `x-sui::switch` | CSS |
+| `x-sui::nav`, `x-sui::nav-item`, `x-sui::nav-group-title`, `x-sui::topbar` | CSS |
+| `x-sui::drawer`, `x-sui::modal` | Web Component |
+| `x-sui::dropdown`, `x-sui::popover`, `x-sui::tooltip` | Web Component |
+| `x-sui::tabs` + `x-sui::tab` | Web Component |
+| `x-sui::accordion` + `x-sui::accordion-item` | Web Component |
+| `x-sui::toast` | Web Component |
 
 Components render standard `sui-*` markup and forward unknown attributes, so
 `wire:model`, `id`, `data-*` and layout classes keep working. The dropdown,
@@ -58,8 +58,11 @@ workbench demo.
   `workbench/resources/js/simplest-ui.js`.
 - **Installed package (production):** the host application owns the imports.
 
-Because the package renders Web Components, **package-assets mode is not
-valid** for it. The host must load the matching JavaScript.
+The host must load compatible JavaScript for the Web Components in use. A
+package-owned asset mode, including the required CSS and JavaScript, is planned
+for Phase 4 of the [roadmap](ROADMAP.md) but is not implemented yet. Web
+Components do not prevent package-owned assets; a CSS-only bundle simply cannot
+provide their interactive behavior.
 
 ```css
 /* resources/css/simplest-ui.css */

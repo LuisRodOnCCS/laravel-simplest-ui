@@ -106,8 +106,9 @@ it('renders toasts with content attributes', function () {
         ->assertSee('duration="4000"', false);
 });
 
-it('renders the shipped example view', function () {
-    $rendered = view('laravel-simplest-ui::examples.simplest-ui')->render();
+it('renders the drawer example in the workbench', function () {
+    $this->withoutVite();
+    $rendered = view()->file(__DIR__.'/../../../workbench/resources/views/demo.blade.php')->render();
 
     expect($rendered)
         ->toContain('<sui-drawer')

@@ -1,18 +1,8 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Simplest UI · Laravel package workbench</title>
-    @vite(['workbench/resources/css/simplest-ui.css', 'workbench/resources/js/simplest-ui.js'])
-</head>
-<body>
-<a class="ui-skip-link" href="#main">Skip to content</a>
-
-<div class="ui-app-shell">
-    <aside class="ui-app-shell__sidebar">
-        <p class="ui-app-shell__brand">Simplest UI</p>
-
+<x-sui::layout title="Simplest UI · Package workbench" brand="Simplest UI" mark="W" theme="dark">
+    <x-slot:head>
+        @vite(['workbench/resources/css/simplest-ui.css', 'workbench/resources/js/simplest-ui.js'])
+    </x-slot:head>
+    <x-slot:sidebar>
         <x-sui::nav label="Workbench sections">
             <x-sui::nav-group-title>Overview</x-sui::nav-group-title>
             <x-sui::nav-item href="#stats" active>Dashboard</x-sui::nav-item>
@@ -23,17 +13,11 @@
             <x-sui::nav-group-title>Disabled</x-sui::nav-group-title>
             <x-sui::nav-item href="#billing" disabled>Billing</x-sui::nav-item>
         </x-sui::nav>
-    </aside>
-
-    <div class="ui-app-shell__content">
-        <x-sui::topbar brand="Package workbench" mark="W" glass>
-            <x-slot:controls>
-                <x-sui::button size="sm" data-theme-toggle>Toggle theme</x-sui::button>
-                <x-sui::button size="sm" variant="primary" data-open="filters">Open filters</x-sui::button>
-            </x-slot:controls>
-        </x-sui::topbar>
-
-        <main id="main" class="ui-app-shell__main">
+    </x-slot:sidebar>
+    <x-slot:controls>
+        <x-sui::button size="sm" data-theme-toggle>Toggle theme</x-sui::button>
+        <x-sui::button size="sm" variant="primary" data-open="filters">Open filters</x-sui::button>
+    </x-slot:controls>
             <x-sui::alert variant="success" title="Simplest UI is wired up">
                 The workbench loads the public CSS and JavaScript entrypoints. The host
                 application owns these imports in production.
@@ -182,10 +166,6 @@
                     <x-sui::button size="sm" data-open="confirm">Delete an invoice</x-sui::button>
                 </x-slot:action>
             </x-sui::empty>
-        </main>
-    </div>
-</div>
-
 <x-sui::drawer id="filters" label="Filters" close-label="Close filters">
     <x-slot:title>Filters</x-slot:title>
 
@@ -213,5 +193,4 @@
         <x-sui::button variant="danger">Delete</x-sui::button>
     </x-slot:footer>
 </x-sui::modal>
-</body>
-</html>
+</x-sui::layout>

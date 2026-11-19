@@ -68,6 +68,10 @@ components may intentionally override individual package components:
   asset tags. Its default `landmark="div"` avoids nested main landmarks; use
   `landmark="main"` only if the host does not supply one. Pass labeled navigation
   through the `sidebar` slot, or set `:sidebar="false"`.
+- `x-sui::layout` provides a complete document, skip link and main landmark.
+  Supply host assets through its `head` slot or the `sui-styles` / `sui-scripts`
+  stacks. Section-based views can extend `laravel-simplest-ui::layouts.app`.
+  Asset directives and package-owned builds are not implemented yet.
 
 ## Rules, References, and Templates
 

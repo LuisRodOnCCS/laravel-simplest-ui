@@ -171,13 +171,37 @@ navigation element in the sidebar slot; `x-sui::nav` and `x-sui::nav-item`
 provide the navigation label and active-page semantics. Set `:sidebar="false"`
 to omit it. The `variant="auth"` shell omits the sidebar and topbar and accepts
 `logo` and `footer` slots. The `title`, `brand` and `mark` attributes customize
-the app variant. The full-document layout remains planned, not yet available.
+the app variant.
+
+### Full-document layout
+
+`x-sui::layout` wraps the same shell in an HTML document with a skip link and a
+single `main` landmark. It derives `lang` and `dir` from the application locale;
+the `lang`, `dir` and `theme` attributes can override those values. A `head`
+slot accepts document metadata and host-managed Vite entrypoints, while a
+`scripts` slot accepts additional scripts.
+
+```blade
+<x-sui::layout title="Accounts" brand="Acme">
+    <x-slot:head>
+        @vite(['resources/css/simplest-ui.css', 'resources/js/simplest-ui.js'])
+    </x-slot:head>
+
+    Account content
+</x-sui::layout>
+```
+
+For section-based templates, extend `laravel-simplest-ui::layouts.app` and
+provide `title`, `content`, and optional `head`, `brand`, `sidebar`, `controls`,
+`footer`, or `scripts` sections. The layout also renders the `sui-styles` and
+`sui-scripts` stacks. Asset directives and package-owned assets remain planned
+for Phase 4; the host must supply assets until then.
 
 ## Blade components
 
 | Blade component | Simplest UI primitive |
 | --- | --- |
-| `x-sui::app-shell` | Layout |
+| `x-sui::layout`, `x-sui::app-shell` | Layout |
 | `x-sui::button`, `x-sui::badge`, `x-sui::chip`, `x-sui::alert` | CSS |
 | `x-sui::spinner`, `x-sui::progress`, `x-sui::skeleton` | CSS |
 | `x-sui::card`, `x-sui::empty`, `x-sui::stat`, `x-sui::table` | CSS |

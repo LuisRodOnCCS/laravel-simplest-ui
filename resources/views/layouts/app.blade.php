@@ -1,0 +1,21 @@
+<x-sui::layout :title="trim($__env->yieldContent('title', config('app.name')))">
+    @hasSection('head')
+        <x-slot:head>@yield('head')</x-slot:head>
+    @endif
+    @hasSection('brand')
+        <x-slot:brand>@yield('brand')</x-slot:brand>
+    @endif
+    @hasSection('sidebar')
+        <x-slot:sidebar>@yield('sidebar')</x-slot:sidebar>
+    @endif
+    @hasSection('controls')
+        <x-slot:controls>@yield('controls')</x-slot:controls>
+    @endif
+    @hasSection('footer')
+        <x-slot:footer>@yield('footer')</x-slot:footer>
+    @endif
+    @hasSection('scripts')
+        <x-slot:scripts>@yield('scripts')</x-slot:scripts>
+    @endif
+    @yield('content')
+</x-sui::layout>

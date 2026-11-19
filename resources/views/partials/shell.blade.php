@@ -1,6 +1,6 @@
 @if ($variant === 'auth')
     <div {{ $shellAttributes->class('ui-container') }}>
-        <{{ $landmark }} class="ui-stack">
+        <{{ $landmark }} class="ui-stack" @if ($mainId) id="{{ $mainId }}" tabindex="-1" @endif>
             @isset($logo)
                 {{ $logo }}
             @endisset
@@ -33,7 +33,7 @@
                 @endisset
             </x-sui::topbar>
 
-            <{{ $landmark }} class="ui-app-shell__main">
+            <{{ $landmark }} class="ui-app-shell__main" @if ($mainId) id="{{ $mainId }}" tabindex="-1" @endif>
                 {{ $slot }}
             </{{ $landmark }}>
 

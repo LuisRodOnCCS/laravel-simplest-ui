@@ -3,6 +3,7 @@
     'title' => config('app.name'),
     'mark' => null,
     'landmark' => 'div',
+    'mainId' => null,
 ])
 
 @php

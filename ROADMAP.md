@@ -4,7 +4,8 @@ Working roadmap for turning the package from "Blade wrappers + workbench demo" i
 a distribution-safe UI layer that can be consumed by Laravel applications **and**
 by other Laravel packages.
 
-Status: **in progress** — Phases 1 and 2 are complete; Phase 3 is next.
+Status: **in progress** — Phases 1 and 2 are complete. Phase 3's layouts are
+implemented; its asset directives depend on Phase 4.
 
 ---
 
@@ -25,23 +26,21 @@ with zero naming collisions against host or third-party packages.
 
 ## 2. Current state (baseline)
 
-- 35 anonymous Blade components in `resources/views/components/*.blade.php`
-  (including the app shell, with no prefix in the filenames).
+- 36 anonymous Blade components in `resources/views/components/*.blade.php`
+  (including the layout and app shell, with no prefix in the filenames).
 - Registered under the `sui` prefix in `LaravelSimplestUiServiceProvider::boot()`
   via `Blade::anonymousComponentPath($path, 'sui')`, so the public form is
   `x-sui::*`. Registration is idempotent and honours published components.
 - Package views live under the `laravel-simplest-ui::` namespace
   (`loadViewsFrom`); published components take precedence over the package
   catalog, which remains the fallback for files that have not been overridden.
-- `resources/views/examples/simplest-ui.blade.php` is only a 9-line drawer
-  snippet, **not** a layout. The real shell lives inline in
-  `workbench/resources/views/demo.blade.php`.
-- The embeddable app shell is available; the full-document layout, asset
-  abstraction and version contract remain planned.
+- The workbench demo uses the full-document layout and shared app shell.
+- The embeddable shell and full-document layout are available; asset directives,
+  the package build and the version contract remain planned.
 - Public API today: `componentsPath()`, `layout()`, `assetMode()`.
 - Workbench: Testbench + Vite (`workbench/resources/{css,js}/simplest-ui.*`),
   provider manually registered in `testbench.yaml`, demo served at `/`.
-- Test suite: 72 tests / 237 assertions (PHPStan, Pint, 100% type coverage, Pest).
+- Test suite: 77 tests / 271 assertions (PHPStan, Pint, 100% type coverage, Pest).
 - Package constraints: PHP `^8.3`, `illuminate/support ^12.0||^13.0`.
 - Simplest UI npm: a locally packed `@luisrodonccs/simplest-ui` 0.2.1 tarball
   (dev dependency); see the local development instructions in README.
@@ -272,13 +271,15 @@ An intermediate package:
 
 ### Phase 3 — Layout
 
-- [ ] `sui::layout` (full document, `lang`/`dir`/`theme`, skip link, `head` and
-      `scripts` slots, `@suiStyles`/`@suiScripts`).
-- [ ] `laravel-simplest-ui::layouts.app` for `@extends`, sharing the same partial.
-- [ ] Rewrite `workbench/resources/views/demo.blade.php` on top of `sui::layout`.
-- [ ] Delete `resources/views/examples/simplest-ui.blade.php`.
-- **Done when:** the workbench demo renders through `sui::layout` with no inline
-      shell markup left.
+- [x] `sui::layout` (full document, `lang`/`dir`/`theme`, skip link, `head` and
+      `scripts` slots; host-managed asset stacks).
+- [x] `laravel-simplest-ui::layouts.app` for `@extends`, sharing the same shell.
+- [x] Rewrite `workbench/resources/views/demo.blade.php` on top of `sui::layout`.
+- [x] Delete `resources/views/examples/simplest-ui.blade.php`.
+- [ ] Integrate `@suiStyles`/`@suiScripts` when implemented in Phase 4. Until
+      then, the host supplies assets through slots or stacks.
+- **Done when:** the workbench renders through `sui::layout` with no inline
+      shell markup, and the Phase 4 asset directives are integrated.
 
 ### Phase 4 — Assets and version contract
 

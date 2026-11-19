@@ -64,6 +64,10 @@ components may intentionally override individual package components:
 - Unknown attributes are forwarded, so `wire:model`, `id`, `data-*` and layout classes work.
 - Use the layout classes directly: `ui-app-shell`, `ui-container`, `ui-stack`, `ui-cluster`, `ui-grid`, `ui-skip-link`.
 - `x-sui::dropdown`, `x-sui::popover` and `x-sui::tooltip` render a trigger from their `label` prop; use raw `sui-*` markup for a custom trigger.
+- `x-sui::app-shell` embeds an app or `variant="auth"` shell without document or
+  asset tags. Its default `landmark="div"` avoids nested main landmarks; use
+  `landmark="main"` only if the host does not supply one. Pass labeled navigation
+  through the `sidebar` slot, or set `:sidebar="false"`.
 
 ## Rules, References, and Templates
 

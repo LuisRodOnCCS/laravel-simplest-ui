@@ -4,8 +4,7 @@ Working roadmap for turning the package from "Blade wrappers + workbench demo" i
 a distribution-safe UI layer that can be consumed by Laravel applications **and**
 by other Laravel packages.
 
-Status: **in progress** — Phase 1 (component catalog and namespace) is complete;
-Phase 2 is next.
+Status: **in progress** — Phases 1 and 2 are complete; Phase 3 is next.
 
 ---
 
@@ -26,8 +25,8 @@ with zero naming collisions against host or third-party packages.
 
 ## 2. Current state (baseline)
 
-- 34 anonymous Blade components in `resources/views/components/*.blade.php`
-  (no prefix in the filenames).
+- 35 anonymous Blade components in `resources/views/components/*.blade.php`
+  (including the app shell, with no prefix in the filenames).
 - Registered under the `sui` prefix in `LaravelSimplestUiServiceProvider::boot()`
   via `Blade::anonymousComponentPath($path, 'sui')`, so the public form is
   `x-sui::*`. Registration is idempotent and honours published components.
@@ -37,11 +36,12 @@ with zero naming collisions against host or third-party packages.
 - `resources/views/examples/simplest-ui.blade.php` is only a 9-line drawer
   snippet, **not** a layout. The real shell lives inline in
   `workbench/resources/views/demo.blade.php`.
-- No layout, no shared shell, no asset abstraction, no version contract.
+- The embeddable app shell is available; the full-document layout, asset
+  abstraction and version contract remain planned.
 - Public API today: `componentsPath()`, `layout()`, `assetMode()`.
 - Workbench: Testbench + Vite (`workbench/resources/{css,js}/simplest-ui.*`),
   provider manually registered in `testbench.yaml`, demo served at `/`.
-- Test suite: 65 tests / 210 assertions (PHPStan, Pint, 100% type coverage, Pest).
+- Test suite: 72 tests / 237 assertions (PHPStan, Pint, 100% type coverage, Pest).
 - Package constraints: PHP `^8.3`, `illuminate/support ^12.0||^13.0`.
 - Simplest UI npm: a locally packed `@luisrodonccs/simplest-ui` 0.2.1 tarball
   (dev dependency); see the local development instructions in README.
@@ -96,7 +96,7 @@ Common layout props:
 | `mark` | first letter of `brand` | brand glyph |
 | `theme` | `config('laravel-simplest-ui.theme')` | `light` / `dark`, sets `data-theme` |
 | `sidebar` | `true` | `false` for auth and content-only pages |
-| `landmark` | `main` | `main` \| `div`; `div` prevents duplicated landmarks when embedded |
+| `landmark` | `div` for `app-shell` | `main` \| `div`; `div` prevents duplicated landmarks when embedded |
 | `lang` / `dir` | `app()->getLocale()` | `dir` derived from locale (`ar`, `fa`, `he`, `ur` → `rtl`) |
 
 Slots:
@@ -262,10 +262,11 @@ An intermediate package:
 
 ### Phase 2 — Shell
 
-- [ ] `partials/shell.blade.php` with the shared markup extracted from the demo.
-- [ ] `sui::app-shell` with `variant`, `sidebar`, `landmark`, slots, no document
+- [x] `partials/shell.blade.php` with shared shell markup based on the demo.
+- [x] `sui::app-shell` with `variant`, `sidebar`, `landmark`, slots, no document
       tags.
-- [ ] Accessibility: sidebar `<nav>` label, `aria-current`, topbar controls.
+- [x] Accessibility: sidebar accepts a labeled `<nav>`, active navigation keeps
+      `aria-current`, and topbar controls are available as a slot.
 - **Done when:** `app-shell` renders zero `html`/`head`/`body`/`@vite` output and
       both variants render correctly.
 

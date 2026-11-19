@@ -146,10 +146,38 @@ Layout classes are plain Simplest UI CSS, so they are used directly in Blade:
 </div>
 ```
 
+### Embeddable app shell
+
+Use `x-sui::app-shell` inside an existing document. It emits neither document
+tags nor asset tags: the host remains responsible for loading compatible
+Simplest UI CSS and JavaScript once.
+
+```blade
+<x-sui::app-shell title="Accounts" brand="Acme" landmark="main">
+    <x-slot:sidebar>
+        <x-sui::nav label="Account navigation">
+            <x-sui::nav-item href="/accounts" active>Accounts</x-sui::nav-item>
+        </x-sui::nav>
+    </x-slot:sidebar>
+
+    Account content
+</x-sui::app-shell>
+```
+
+The default `landmark="div"` is safe inside an existing `<main>`; use `main`
+only when the host does not already provide one. The optional `brand`,
+`sidebar`, `controls` and `footer` slots customize the shell. Supply a labeled
+navigation element in the sidebar slot; `x-sui::nav` and `x-sui::nav-item`
+provide the navigation label and active-page semantics. Set `:sidebar="false"`
+to omit it. The `variant="auth"` shell omits the sidebar and topbar and accepts
+`logo` and `footer` slots. The `title`, `brand` and `mark` attributes customize
+the app variant. The full-document layout remains planned, not yet available.
+
 ## Blade components
 
 | Blade component | Simplest UI primitive |
 | --- | --- |
+| `x-sui::app-shell` | Layout |
 | `x-sui::button`, `x-sui::badge`, `x-sui::chip`, `x-sui::alert` | CSS |
 | `x-sui::spinner`, `x-sui::progress`, `x-sui::skeleton` | CSS |
 | `x-sui::card`, `x-sui::empty`, `x-sui::stat`, `x-sui::table` | CSS |

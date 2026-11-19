@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace LaravelSimplestUi\LaravelSimplestUi;
 
+use InvalidArgumentException;
+use RuntimeException;
+
 class LaravelSimplestUi
 {
     /**
@@ -38,6 +41,21 @@ class LaravelSimplestUi
     {
         $mode = (string) config('laravel-simplest-ui.assets.mode', 'host');
 
-        return $mode === 'package' ? 'package' : 'host';
+        if (! in_array($mode, ['host', 'package'], true)) {
+            throw new InvalidArgumentException('Invalid Laravel Simplest UI asset mode. Choose host or package.');
+        }
+
+        return $mode;
+    }
+
+    public function bundledVersion(): string
+    {
+        $path = dirname(__DIR__).'/public/build/sui.version';
+
+        if (! is_file($path) || ($version = file_get_contents($path)) === false || trim($version) === '') {
+            throw new RuntimeException('The bundled Simplest UI version is missing.');
+        }
+
+        return trim($version);
     }
 }

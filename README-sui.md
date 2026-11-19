@@ -56,13 +56,9 @@ workbench demo.
 - **Workbench (this package):** Vite loads
   `workbench/resources/css/simplest-ui.css` and
   `workbench/resources/js/simplest-ui.js`.
-- **Installed package (production):** the host application owns the imports.
-
-The host must load compatible JavaScript for the Web Components in use. A
-package-owned asset mode, including the required CSS and JavaScript, is planned
-for Phase 4 of the [roadmap](ROADMAP.md) but is not implemented yet. Web
-Components do not prevent package-owned assets; a CSS-only bundle simply cannot
-provide their interactive behavior.
+- **Installed package (production):** `host` mode uses the application's Vite
+  imports; `package` mode uses the published CSS and JavaScript build. The two
+  modes must not be loaded together.
 
 ```css
 /* resources/css/simplest-ui.css */
@@ -75,7 +71,9 @@ provide their interactive behavior.
 import "@luisrodonccs/simplest-ui/components.js";
 ```
 
-The application imports these files once from its own Vite entrypoint. Do not
+In host mode, the application imports these files once from its own Vite entrypoint.
+In package mode, publish `laravel-simplest-ui-assets` and republish with `--force`
+after upgrades. Do not
 copy files from the package `dist` directory into `public/` and do not use
 `asset('vendor/simplest-ui/...')`.
 

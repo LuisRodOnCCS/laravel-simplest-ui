@@ -97,8 +97,8 @@ it('exposes the configured layout and asset mode', function () {
         ->and($package->assetMode())->toBe('package');
 });
 
-it('falls back to host for an unknown asset mode', function () {
+it('rejects an unknown asset mode', function () {
     config()->set('laravel-simplest-ui.assets.mode', 'bogus');
 
-    expect(app(LaravelSimplestUi::class)->assetMode())->toBe('host');
+    expect(fn () => app(LaravelSimplestUi::class)->assetMode())->toThrow(InvalidArgumentException::class);
 });

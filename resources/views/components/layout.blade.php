@@ -23,6 +23,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }}</title>
+    @suiStyles
     @stack('sui-styles')
     {{ $head ?? '' }}
 </head>
@@ -46,6 +47,7 @@
         @endisset
         {{ $slot }}
     </x-sui::app-shell>
+    @suiScripts
     @stack('sui-scripts')
     {{ $scripts ?? '' }}
 </body>

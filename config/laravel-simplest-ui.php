@@ -29,7 +29,9 @@ return [
 
     'assets' => [
         'mode' => 'host',
-        'vite' => [],
+        'vite' => ['resources/css/simplest-ui.css', 'resources/js/simplest-ui.js'],
     ],
+
+    'theme' => 'light',
 
 ];

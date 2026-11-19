@@ -2,7 +2,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "build:package": "vite build --config vite.config.package.js"
   },
   "devDependencies": {
     "@luisrodonccs/simplest-ui": "file:../simplest-ui/luisrodonccs-simplest-ui-0.2.1.tgz",

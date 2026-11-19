@@ -14,8 +14,8 @@ Blade components for [`@luisrodonccs/simplest-ui`](https://www.npmjs.com/package
 
 The package registers an `x-sui::*` component catalog for the Simplest UI CSS
 components, layout helpers and Web Components, plus a workbench demo used during
-package development. The Laravel package only renders markup: your application
-owns the Simplest UI CSS and JavaScript, installed from npm.
+package development. Load assets through the host's Vite build or the package's
+published CSS and JavaScript.
 
 - [Requirements](#requirements)
 - [Installation](#installation)
@@ -61,7 +61,7 @@ Because of that registration, `x-sui::*` components are available in every Blade
 view. The prefix avoids collisions with unprefixed component names; applications
 can still deliberately override published component views.
 
-Then install the front-end package in your application:
+For the default host asset mode, install the front-end package in your application:
 
 ```bash
 npm install @luisrodonccs/simplest-ui
@@ -69,13 +69,26 @@ npm install @luisrodonccs/simplest-ui
 
 ## Asset ownership
 
-The Composer package does not currently ship compiled Simplest UI CSS or
-JavaScript. The host application must load compatible styles and the JavaScript
-needed by the Web Components it uses, such as `sui-drawer`.
+Choose one asset owner per document:
 
-A package-owned asset mode is planned for Phase 4 of the [roadmap](ROADMAP.md),
-but is not implemented yet. Bundling Web Component JavaScript with package
-assets is possible; a CSS-only bundle would not supply interactive behavior.
+- **`host` (default):** the host installs Simplest UI and builds its own Vite
+  entrypoints. Configure `laravel-simplest-ui.assets.vite` to match those entries.
+- **`package`:** set `laravel-simplest-ui.assets.mode` to `package` in the
+  published config, then run:
+
+  ```bash
+  php artisan vendor:publish --tag=laravel-simplest-ui-assets
+  ```
+
+  This loads the package's precompiled CSS and Web Component JavaScript without
+  requiring Node in the host. After upgrading the package, republish with
+  `--force` to update its manifest; existing hashed files are retained.
+
+`x-sui::layout` calls `@suiStyles` and `@suiScripts` automatically.
+In host mode Laravel's Vite renderer emits both CSS and JavaScript from
+`@suiStyles` (module scripts are deferred); `@suiScripts` emits nothing.
+Set `assets.vite` to `[]` if the document loads its own tags instead.
+`x-sui::app-shell` never emits assets.
 
 Import the public entrypoints once from your own Vite configuration:
 
@@ -104,10 +117,12 @@ export default {
 };
 ```
 
-Load the entrypoint from your layout:
+When not using `x-sui::layout`, load the configured assets from your layout:
 
 ```blade
-@vite(['resources/css/simplest-ui.css', 'resources/js/simplest-ui.js'])
+@suiStyles
+{{-- Before the closing body tag: --}}
+@suiScripts
 ```
 
 Import individual behaviors such as `@luisrodonccs/simplest-ui/components/drawer`
@@ -178,15 +193,11 @@ the app variant.
 `x-sui::layout` wraps the same shell in an HTML document with a skip link and a
 single `main` landmark. It derives `lang` and `dir` from the application locale;
 the `lang`, `dir` and `theme` attributes can override those values. A `head`
-slot accepts document metadata and host-managed Vite entrypoints, while a
+slot accepts document metadata, while a
 `scripts` slot accepts additional scripts.
 
 ```blade
 <x-sui::layout title="Accounts" brand="Acme">
-    <x-slot:head>
-        @vite(['resources/css/simplest-ui.css', 'resources/js/simplest-ui.js'])
-    </x-slot:head>
-
     Account content
 </x-sui::layout>
 ```
@@ -194,8 +205,7 @@ slot accepts document metadata and host-managed Vite entrypoints, while a
 For section-based templates, extend `laravel-simplest-ui::layouts.app` and
 provide `title`, `content`, and optional `head`, `brand`, `sidebar`, `controls`,
 `footer`, or `scripts` sections. The layout also renders the `sui-styles` and
-`sui-scripts` stacks. Asset directives and package-owned assets remain planned
-for Phase 4; the host must supply assets until then.
+`sui-scripts` stacks for additional assets; avoid loading Simplest UI twice.
 
 ## Blade components
 
@@ -277,10 +287,9 @@ php artisan migrate
 php artisan vendor:publish --tag="laravel-simplest-ui-assets"
 ```
 
-This publishes the package `public` directory to
-`public/vendor/laravel-simplest-ui`. It does **not** copy Simplest UI styles or
-Web Component scripts; those come from the npm package as described in
-[Asset ownership](#asset-ownership).
+This publishes the compiled CSS, JavaScript, manifest and upstream licence to
+`public/vendor/laravel-simplest-ui/build`. See [Asset ownership](#asset-ownership)
+for mode selection and upgrades.
 
 ## Artisan command
 

@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+beforeEach(function () {
+    $this->withoutVite();
+});
+
 it('renders a document with a linked main landmark and customizable slots', function () {
     $html = (string) $this->blade(<<<'BLADE'
         <x-sui::layout title="Accounts" brand="Acme" theme="dark" lang="es" dir="ltr">

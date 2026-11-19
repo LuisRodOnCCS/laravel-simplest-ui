@@ -19,6 +19,9 @@ class WorkbenchServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        config()->set('laravel-simplest-ui.assets.vite', [
+            'workbench/resources/css/simplest-ui.css',
+            'workbench/resources/js/simplest-ui.js',
+        ]);
     }
 }

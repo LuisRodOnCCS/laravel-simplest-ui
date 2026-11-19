@@ -4,6 +4,7 @@
 
 - Add an embeddable `x-sui::app-shell` with app and auth variants and configurable landmarks.
 - Add `x-sui::layout` and a section-based layout with a skip link and shared shell.
+- Add host Vite and published package asset modes, asset directives, and a versioned CSS/JavaScript build.
 - Register the package's Blade components under the `sui` prefix (`x-sui::*`), with published components taking precedence over the package copy.
 - Add `x-sui::*` components for the documented Simplest UI CSS components, layouts helpers and Web Components.
 - Add a workbench demo with a Vite entrypoint that loads the public Simplest UI CSS and JavaScript exports.

@@ -25,11 +25,8 @@ Use this skill when a Laravel application needs to integrate the Laravel Simples
 
 ### 2. Install and load Simplest UI
 
-```bash
-npm install @luisrodonccs/simplest-ui
-```
-
-The host application owns the assets. Import them once:
+In the default `host` mode, install `@luisrodonccs/simplest-ui` and import
+compatible assets once through the configured host Vite entrypoints:
 
 ```css
 /* resources/css/simplest-ui.css */
@@ -44,6 +41,10 @@ import "@luisrodonccs/simplest-ui/components.js";
 
 Import individual behavior such as `@luisrodonccs/simplest-ui/components/drawer`
 when the app only needs one Web Component.
+
+Alternatively, set `laravel-simplest-ui.assets.mode` to `package` and run
+`php artisan vendor:publish --tag=laravel-simplest-ui-assets`. Republish with
+`--force` after upgrades. This mode includes CSS and JavaScript without Node.
 
 ### 3. Render package components
 
@@ -68,16 +69,14 @@ components may intentionally override individual package components:
   asset tags. Its default `landmark="div"` avoids nested main landmarks; use
   `landmark="main"` only if the host does not supply one. Pass labeled navigation
   through the `sidebar` slot, or set `:sidebar="false"`.
-- `x-sui::layout` provides a complete document, skip link and main landmark.
-  Supply host assets through its `head` slot or the `sui-styles` / `sui-scripts`
-  stacks. Section-based views can extend `laravel-simplest-ui::layouts.app`.
-  Asset directives and package-owned builds are not implemented yet.
+- `x-sui::layout` provides a complete document, skip link and main landmark;
+  it invokes `@suiStyles` and `@suiScripts` automatically. Section-based views
+  can extend `laravel-simplest-ui::layouts.app`.
 
 ## Rules, References, and Templates
 
-- Package-owned assets are not implemented yet; the host must load compatible
-  CSS and the JavaScript required by the Web Components in use. A future package
-  build could include both; CSS alone cannot provide interactive behavior.
+- Load Simplest UI once per document. Do not combine host and package assets.
+  For externally managed tags, use host mode with `assets.vite = []`.
 - Do not copy files from the Simplest UI `dist` directory into `public/`.
 - Do not use `asset('vendor/simplest-ui/...')`.
 - Do not add new `<sui-*>` elements locally; the catalog is owned by Simplest UI.

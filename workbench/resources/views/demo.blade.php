@@ -1,7 +1,4 @@
 <x-sui::layout title="Simplest UI · Package workbench" brand="Simplest UI" mark="W" theme="dark">
-    <x-slot:head>
-        @vite(['workbench/resources/css/simplest-ui.css', 'workbench/resources/js/simplest-ui.js'])
-    </x-slot:head>
     <x-slot:sidebar>
         <x-sui::nav label="Workbench sections">
             <x-sui::nav-group-title>Overview</x-sui::nav-group-title>
@@ -110,8 +107,8 @@
                                     imports the same public entrypoints once in production.
                                 </x-sui::accordion-item>
                                 <x-sui::accordion-item title="Can I use package-assets mode?">
-                                    Not yet in this package. The host currently loads the CSS and
-                                    JavaScript; a future package build can provide both.
+                                    Yes. Publish the package assets and choose package mode to
+                                    load the bundled CSS and JavaScript without a host build.
                                 </x-sui::accordion-item>
                             </x-sui::accordion>
 

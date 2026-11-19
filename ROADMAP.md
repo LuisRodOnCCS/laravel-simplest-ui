@@ -4,8 +4,8 @@ Working roadmap for turning the package from "Blade wrappers + workbench demo" i
 a distribution-safe UI layer that can be consumed by Laravel applications **and**
 by other Laravel packages.
 
-Status: **in progress** — Phases 1 and 2 are complete. Phase 3's layouts are
-implemented; its asset directives depend on Phase 4.
+Status: **in progress** — Phases 1–3 are complete. Phase 4's asset modes and
+build are implemented; the clean-checkout build verification remains pending.
 
 ---
 
@@ -35,12 +35,12 @@ with zero naming collisions against host or third-party packages.
   (`loadViewsFrom`); published components take precedence over the package
   catalog, which remains the fallback for files that have not been overridden.
 - The workbench demo uses the full-document layout and shared app shell.
-- The embeddable shell and full-document layout are available; asset directives,
-  the package build and the version contract remain planned.
+- The shell, full-document layout, asset directives and package build are
+  available. CI reproduction of the local upstream snapshot remains pending.
 - Public API today: `componentsPath()`, `layout()`, `assetMode()`.
 - Workbench: Testbench + Vite (`workbench/resources/{css,js}/simplest-ui.*`),
   provider manually registered in `testbench.yaml`, demo served at `/`.
-- Test suite: 77 tests / 271 assertions (PHPStan, Pint, 100% type coverage, Pest).
+- Test suite: 82 tests / 301 assertions (PHPStan, Pint, 100% type coverage, Pest).
 - Package constraints: PHP `^8.3`, `illuminate/support ^12.0||^13.0`.
 - Simplest UI npm: a locally packed `@luisrodonccs/simplest-ui` 0.2.1 tarball
   (dev dependency); see the local development instructions in README.
@@ -276,28 +276,28 @@ An intermediate package:
 - [x] `laravel-simplest-ui::layouts.app` for `@extends`, sharing the same shell.
 - [x] Rewrite `workbench/resources/views/demo.blade.php` on top of `sui::layout`.
 - [x] Delete `resources/views/examples/simplest-ui.blade.php`.
-- [ ] Integrate `@suiStyles`/`@suiScripts` when implemented in Phase 4. Until
-      then, the host supplies assets through slots or stacks.
+- [x] Integrate `@suiStyles`/`@suiScripts` from Phase 4.
 - **Done when:** the workbench renders through `sui::layout` with no inline
       shell markup, and the Phase 4 asset directives are integrated.
 
 ### Phase 4 — Assets and version contract
 
-- [ ] Package Vite config (`vite.config.package.mjs` or a `--mode package` branch):
+- [x] Package Vite config (`vite.config.package.js`):
       `outDir: public/build`, `base: './'`, `publicDir: false`,
       `manifest: 'manifest.json'`, CSS **and** JS entrypoints.
-- [ ] Emit `public/build/simplest-ui.LICENSE` and `public/build/sui.version`.
-- [ ] Commit `public/build/` and add the CI check (`npm run build` +
-      `git diff --exit-code public/build`).
-- [ ] Config: `assets.mode` (`host` default), `assets.vite`, `layout`, `theme`.
-- [ ] `@suiStyles` / `@suiScripts` for `host` and `package` modes, with manifest
+- [x] Emit `public/build/simplest-ui.LICENSE` and `public/build/sui.version`.
+- [ ] Commit `public/build/` after review and add a CI rebuild check once the
+      upstream snapshot is published or otherwise available in clean checkouts.
+      The current local tarball path cannot be reproduced by CI.
+- [x] Config: `assets.mode` (`host` default), `assets.vite`, `layout`, `theme`.
+- [x] `@suiStyles` / `@suiScripts` for `host` and `package` modes, with manifest
       validation and an actionable `RuntimeException` pointing at
       `vendor:publish --tag="laravel-simplest-ui-assets"`.
-- [ ] `LaravelSimplestUi::bundledVersion()`.
-- [ ] Additive publish semantics: `--force` replaces the manifest and new hashed
+- [x] `LaravelSimplestUi::bundledVersion()`.
+- [x] Additive publish semantics: `--force` replaces the manifest and new hashed
       assets while keeping the previous hashed files.
-- [ ] Tests: manifest contract, package/host rendering, additive publish with
-      `app()->usePublicPath()`, version drift against `package.json`.
+- [x] Tests: manifest contract, package/host rendering, additive publish with
+      `app()->usePublicPath()`, version drift against the lockfile.
 - **Done when:** the workbench runs in `host` mode and `package` mode is covered
       by tests, including the publish/upgrade cycle.
 

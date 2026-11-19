@@ -34,6 +34,9 @@ class LaravelSimplestUiServiceProvider extends ServiceProvider
 
         $this->registerComponents();
 
+        Blade::directive('suiStyles', fn (): string => '<?php echo app(\\LaravelSimplestUi\\LaravelSimplestUi\\Assets::class)->styles(); ?>');
+        Blade::directive('suiScripts', fn (): string => '<?php echo app(\\LaravelSimplestUi\\LaravelSimplestUi\\Assets::class)->scripts(); ?>');
+
         if (! $this->app->runningInConsole()) {
             return;
         }

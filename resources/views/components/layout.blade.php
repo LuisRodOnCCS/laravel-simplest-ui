@@ -28,7 +28,7 @@
     {{ $head ?? '' }}
 </head>
 <body>
-    <a class="ui-skip-link" href="#sui-main-content">Skip to content</a>
+    <a class="ui-skip-link" href="#sui-main-content" tabindex="0">Skip to content</a>
     <x-sui::app-shell :variant="$variant" :title="$title" :brand="$brandText" :mark="$mark" :sidebar="$showSidebar" landmark="main" main-id="sui-main-content">
         @isset($brandSlot)
             <x-slot:brand>{{ $brandSlot }}</x-slot:brand>

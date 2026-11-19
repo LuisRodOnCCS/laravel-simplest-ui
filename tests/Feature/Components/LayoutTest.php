@@ -18,7 +18,7 @@ it('renders a document with a linked main landmark and customizable slots', func
         BLADE);
 
     expect($html)->toContain('<html lang="es" dir="ltr" data-theme="dark">', '<title>Accounts</title>',
-        'custom-head', 'href="#sui-main-content"', '<main', 'id="sui-main-content"', 'tabindex="-1"',
+        'custom-head', 'href="#sui-main-content" tabindex="0"', '<main', 'id="sui-main-content"', 'tabindex="-1"',
         'aria-label="Accounts"', 'aria-current="page"', 'Settings', 'Page content', '/custom.js')
         ->and(substr_count($html, '<main'))->toBe(1);
 });

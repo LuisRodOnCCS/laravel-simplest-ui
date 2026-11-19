@@ -73,7 +73,8 @@ import "@luisrodonccs/simplest-ui/components.js";
 
 In host mode, the application imports these files once from its own Vite entrypoint.
 In package mode, publish `laravel-simplest-ui-assets` and republish with `--force`
-after upgrades. Do not
+after upgrades. The build includes the upstream licence and third-party notices
+for its bundled JavaScript dependencies. Do not
 copy files from the package `dist` directory into `public/` and do not use
 `asset('vendor/simplest-ui/...')`.
 

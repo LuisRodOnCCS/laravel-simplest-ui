@@ -84,7 +84,16 @@ it('renders tables inside a scrollable wrapper with a caption', function () {
         </x-sui::table>
         BLADE)
         ->assertSee('class="ui-table-wrap"', false)
+        ->assertSee('tabindex="0"', false)
+        ->assertSee('role="region"', false)
+        ->assertSee('aria-label="Invoices"', false)
         ->assertSee('<table class="ui-table">', false)
         ->assertSee('<caption>Invoices</caption>', false)
         ->assertSee('<th>Total</th>', false);
+});
+
+it('allows a custom accessible table region label', function () {
+    $this->blade('<x-sui::table caption="Invoices" aria-label="Recent invoices" tabindex="0" />')
+        ->assertSee('aria-label="Recent invoices"', false)
+        ->assertSee('tabindex="0"', false);
 });

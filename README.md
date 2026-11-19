@@ -225,6 +225,9 @@ provide `title`, `content`, and optional `head`, `brand`, `sidebar`, `controls`,
 | `x-sui::accordion` + `x-sui::accordion-item` | Web Component |
 | `x-sui::toast` | Web Component |
 
+Table wrappers are keyboard-focusable. A table's `caption` also labels its
+scrollable region; pass `aria-label` to override that label.
+
 Form components generate ids, `for`/`aria-describedby`/`aria-invalid` wiring and
 help/error text from their props:
 
@@ -287,7 +290,8 @@ php artisan migrate
 php artisan vendor:publish --tag="laravel-simplest-ui-assets"
 ```
 
-This publishes the compiled CSS, JavaScript, manifest and upstream licence to
+This publishes the compiled CSS, JavaScript, manifest, upstream licence and
+bundled-dependency notices to
 `public/vendor/laravel-simplest-ui/build`. See [Asset ownership](#asset-ownership)
 for mode selection and upgrades.
 

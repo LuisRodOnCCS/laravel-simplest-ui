@@ -15,7 +15,29 @@ it('renders the workbench demo view', function () {
         ->toContain('<sui-drawer')
         ->toContain('<sui-modal')
         ->toContain('data-open="filters"')
+        ->toContain('href="/demo/auth/sign-in"', 'href="/demo/auth/register"', 'href="/demo/no-sidebar"')
         ->toContain('ui-table-wrap', 'href="#sui-main-content"', 'id="sui-main-content"')
         ->and(substr_count($rendered, '<html'))->toBe(1)
+        ->and(substr_count($rendered, '<main'))->toBe(1);
+});
+
+it('renders the auth workbench examples with navigation back to the demo', function (string $view, string $heading) {
+    $this->withoutVite();
+    $rendered = view()->file(__DIR__.'/../../workbench/resources/views/'.$view.'.blade.php')->render();
+
+    expect($rendered)->toContain($heading, 'href="/"', 'href="#sui-main-content"', 'id="sui-main-content"')
+        ->not->toContain('ui-app-shell__sidebar', '<header')
+        ->and(substr_count($rendered, '<main'))->toBe(1);
+})->with([
+    ['auth-sign-in', 'Sign in'],
+    ['auth-register', 'Create account'],
+]);
+
+it('renders the no-sidebar workbench example', function () {
+    $this->withoutVite();
+    $rendered = view()->file(__DIR__.'/../../workbench/resources/views/no-sidebar.blade.php')->render();
+
+    expect($rendered)->toContain('No sidebar', 'href="/"', 'ui-app-shell__header')
+        ->not->toContain('ui-app-shell__sidebar')
         ->and(substr_count($rendered, '<main'))->toBe(1);
 });

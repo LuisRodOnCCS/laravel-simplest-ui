@@ -5,7 +5,8 @@ a distribution-safe UI layer that can be consumed by Laravel applications **and*
 by other Laravel packages.
 
 Status: **in progress** — Phases 1–3 are complete. Phase 4's asset modes and
-build are implemented; the clean-checkout build verification remains pending.
+build are implemented; clean-checkout build verification remains pending.
+Phase 5 integration, browser and accessibility checks are complete.
 
 ---
 
@@ -37,15 +38,13 @@ with zero naming collisions against host or third-party packages.
 - The workbench demo uses the full-document layout and shared app shell.
 - The shell, full-document layout, asset directives and package build are
   available. CI reproduction of the local upstream snapshot remains pending.
-- Public API today: `componentsPath()`, `layout()`, `assetMode()`.
+- Public API today: `componentsPath()`, `layout()`, `assetMode()`, `bundledVersion()`.
 - Workbench: Testbench + Vite (`workbench/resources/{css,js}/simplest-ui.*`),
   provider manually registered in `testbench.yaml`, demo served at `/`.
-- Test suite: 82 tests / 301 assertions (PHPStan, Pint, 100% type coverage, Pest).
+- Test suite: 91 tests / 357 assertions (PHPStan, Pint, 100% type coverage, Pest).
 - Package constraints: PHP `^8.3`, `illuminate/support ^12.0||^13.0`.
 - Simplest UI npm: a locally packed `@luisrodonccs/simplest-ui` 0.2.1 tarball
   (dev dependency); see the local development instructions in README.
-- README/README-sui/CHANGELOG/SKILL were updated in a previous step; that work is
-  **uncommitted** along with all the components.
 - Reference implementation for `package` assets, additive publishing and the
   configurable layout: `R:\Laragon\www\laravel-folios` (see Phase 7).
 
@@ -184,8 +183,9 @@ LaravelSimplestUi::assetMode(): string
 - Pre-1.0: consumers must pin `^0.x`; minor releases may break.
 - The bundled build emits `public/build/sui.version` with the npm version it was
   compiled from. `LaravelSimplestUi::bundledVersion()` reads it, and a test
-  compares it against `package.json`, so the pin is verifiable instead of a
-  hand-written config value.
+  compares it against the installed version recorded in `package-lock.json`.
+  This checks the version number, not whether the build matches changed source
+  content bearing the same version.
 
 ### D9 — Examples
 
@@ -203,7 +203,7 @@ An intermediate package:
    for local development/testing.
 4. Does **not** independently load or republish Simplest UI assets; the host
    document loads them once, either through its own Vite bundle or this package's
-   published assets when `package` mode is implemented.
+   published assets in `package` mode.
 
 ---
 
@@ -217,10 +217,15 @@ An intermediate package:
 2. **`package` mode needs a committed build.** `public/build/` (manifest, hashed
    assets, upstream licence and `sui.version`) is committed to the repository and
    shipped by Composer. The risk is a stale build at release time, mitigated by a
-   CI check: `npm run build` followed by `git diff --exit-code public/build`.
+   CI rebuild check remains pending until the local upstream tarball is available
+   in clean checkouts. It must run `npm run build:package` and detect modified
+   and untracked build files.
 3. **Version drift.** The catalog is hand-written against npm 0.2.1. The bundled
    build records the exact version in `public/build/sui.version`, and a test
-   compares it against `package.json` so a stale build fails the suite.
+   compares its version against `package-lock.json`; identical version numbers
+   do not prove that the build matches the exact source content.
+10. **Third-party licences.** Audit and distribute notices for dependencies
+    bundled in JavaScript (including Lit), not only Simplest UI's own licence.
 4. **Landmarks.** `app-shell` inside a host that already renders `<main>` would
    duplicate the landmark; hence the `landmark` prop. Default for `app-shell`
    should be `div`.
@@ -286,9 +291,13 @@ An intermediate package:
       `outDir: public/build`, `base: './'`, `publicDir: false`,
       `manifest: 'manifest.json'`, CSS **and** JS entrypoints.
 - [x] Emit `public/build/simplest-ui.LICENSE` and `public/build/sui.version`.
-- [ ] Commit `public/build/` after review and add a CI rebuild check once the
-      upstream snapshot is published or otherwise available in clean checkouts.
-      The current local tarball path cannot be reproduced by CI.
+- [x] Commit `public/build/`.
+- [ ] Replace the local tarball with the definitive published release or another
+      reproducible source; add a clean-checkout CI rebuild check that catches
+      modified and untracked build files.
+- [x] Generate third-party licence notices from the actual bundled dependency
+      modules and publish them with the assets; fail the build on missing
+      dependency metadata or licences.
 - [x] Config: `assets.mode` (`host` default), `assets.vite`, `layout`, `theme`.
 - [x] `@suiStyles` / `@suiScripts` for `host` and `package` modes, with manifest
       validation and an actionable `RuntimeException` pointing at
@@ -303,14 +312,26 @@ An intermediate package:
 
 ### Phase 5 — Tests
 
-- [ ] Layout variants (app/auth), `lang`/`dir` (including `rtl`), theme.
-- [ ] `app-shell`: no document tags, `landmark` behaviour, `sidebar=false`.
+- [x] Layout variants (app/auth), `lang`/`dir` (including `rtl`), theme.
+- [x] `app-shell`: no document tags, `landmark` behaviour, `sidebar=false`.
 - [x] Published component override and fallback end to end with a fresh
       application and a partial published catalog fixture.
-- [ ] `@suiStyles`/`@suiScripts` in each mode.
-- [ ] Fake consumer package fixture: its own views + provider in Testbench,
+- [x] `@suiStyles`/`@suiScripts` in each mode.
+- [x] Fake consumer package fixture: its own views + provider in Testbench,
       rendering `sui::app-shell` inside a fake host app.
-- [ ] Fake host app test: `sui::layout` end to end.
+- [x] Fake host app test: `sui::layout` end to end.
+- [x] Test consumer navigation and active state, custom host layout, published
+      overrides, both asset modes and a single asset source per document.
+- [x] Validate workbench visually on mobile and desktop, keyboard navigation,
+      skip link, themes, auth layout, no-sidebar layout and Web Components.
+      Record browser and accessibility results.
+      Chromium, Firefox and WebKit: dashboard, sign-in, registration and
+      no-sidebar examples at 1440px and 375px, both themes, Axe WCAG 2.0/2.1
+      A/AA checks (no detected violations), one CSS and JS source, one main
+      landmark, no horizontal page overflow, skip-link keyboard focus and drawer
+      keyboard open/Escape/focus restoration. Auth views are visual examples and
+      do not authenticate. Automated checks do not replace manual accessibility
+      testing with assistive technologies.
 - **Done when:** `composer test` is green with the new coverage and 100% type
       coverage is preserved.
 
@@ -326,6 +347,8 @@ An intermediate package:
       rules for consumers, `x-sui::*`, asset contract, anti-patterns.
 - [ ] CHANGELOG: breaking rename + layout.
 - [ ] Consider a short `UPGRADING.md` note for `x-sui-*` → `x-sui::*`.
+- [ ] Explain that avoiding duplicate asset sources is the integrator's
+      responsibility, and document version compatibility and RTL limitations.
 - **Done when:** docs mention only `x-sui::*`, and the cross-package contract is
       explicit.
 
@@ -335,13 +358,16 @@ Runs last, as the real-world integration test of the whole package.
 
 - [ ] Add `luisrodonccs/laravel-simplest-ui` to `require` in
       `R:\Laragon\www\laravel-folios`.
-- [ ] Remove from folios: `resources/css/`, `vite.config.mjs`, `package.json`,
-      `public/build/`, `resources/views/partials/assets.blade.php` and the shell
-      markup in `resources/views/layout.blade.php`.
-- [ ] Migrate its views from hand-written `ui-*` markup to `x-sui::*`.
+- [ ] Audit folios' CSS, build, asset configuration and layout; remove only
+      responsibilities genuinely replaced by this package.
+- [ ] Adopt `x-sui::*` where useful; direct `ui-*` markup remains valid.
 - [ ] Keep `ui.layout` as the host override, defaulting to
       `laravel-simplest-ui::layouts.app`.
-- [ ] Delete `ui.assets.*` and document `laravel-simplest-ui.assets.mode` instead.
+- [ ] Reconcile `ui.assets.*` with `laravel-simplest-ui.assets.mode`, preserving
+      or explicitly documenting the change from folios' `package` default to
+      this package's `host` default.
+- [ ] Preserve folios navigation through an adapter or named sections as needed;
+      test the host's configurable layout and published views.
 - [ ] Reduce its asset tests to "the layout renders and honours the mode"; the
       build contract lives in this package.
 - **Done when:** folios renders the same interface with one Simplest UI copy and

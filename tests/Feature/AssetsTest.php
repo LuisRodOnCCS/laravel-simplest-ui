@@ -55,6 +55,7 @@ it('ships a manifest, CSS, JavaScript, licence and exact upstream version', func
         ->and(file_get_contents($build.'/'.$manifest['resources/css/simplest-ui.css']['file']))->not->toContain('@import')
         ->and(file_get_contents($build.'/'.$manifest['resources/js/simplest-ui.js']['file']))->toContain('sui-drawer')
         ->and(file_get_contents($build.'/simplest-ui.LICENSE'))->toContain('MIT License')
+        ->and(file_get_contents($build.'/THIRD_PARTY_NOTICES.txt'))->toContain('lit-html', '@lit/reactive-element', 'BSD 3-Clause License', 'Google LLC')
         ->and(app(LaravelSimplestUi::class)->bundledVersion())->toBe($lock['packages']['node_modules/@luisrodonccs/simplest-ui']['version']);
 });
 
@@ -74,6 +75,7 @@ it('loads and updates published assets without deleting older hashes', function 
         $this->artisan('vendor:publish', ['--tag' => 'laravel-simplest-ui-assets'])->assertSuccessful();
         $build = $directory.'/vendor/laravel-simplest-ui/build';
         $manifest = file_get_contents($build.'/manifest.json');
+        expect(file_get_contents($build.'/THIRD_PARTY_NOTICES.txt'))->toContain('BSD 3-Clause License');
         $html = (string) $this->blade('@suiStyles @suiScripts');
 
         expect($html)->toContain('<link', '.css', '<script', '.js', 'type="module"');

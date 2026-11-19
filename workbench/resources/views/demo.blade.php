@@ -7,6 +7,11 @@
             <x-sui::nav-item href="#interactions">Interactions</x-sui::nav-item>
             <x-sui::nav-item href="#overlays">Overlays</x-sui::nav-item>
 
+            <x-sui::nav-group-title>Layout examples</x-sui::nav-group-title>
+            <x-sui::nav-item href="/demo/auth/sign-in">Sign in</x-sui::nav-item>
+            <x-sui::nav-item href="/demo/auth/register">Create account</x-sui::nav-item>
+            <x-sui::nav-item href="/demo/no-sidebar">No sidebar</x-sui::nav-item>
+
             <x-sui::nav-group-title>Disabled</x-sui::nav-group-title>
             <x-sui::nav-item href="#billing" disabled>Billing</x-sui::nav-item>
         </x-sui::nav>
@@ -64,7 +69,7 @@
                 </x-slot:footer>
             </x-sui::card>
 
-            <div id="forms" class="ui-grid" style="--ui-grid-cols: 2">
+            <div id="forms" class="ui-grid ui-grid--auto">
                 <x-sui::card title="Settings">
                     <div class="ui-stack">
                         <x-sui::input label="Workspace name" name="workspace" value="Acme" help="Visible to your team." />

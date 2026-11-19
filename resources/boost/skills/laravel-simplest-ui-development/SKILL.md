@@ -75,6 +75,20 @@ components may intentionally override individual package components:
   it invokes `@suiStyles` and `@suiScripts` automatically. Section-based views
   can extend `laravel-simplest-ui::layouts.app`.
 
+### 4. Compose with other packages
+
+Use `x-sui::app-shell` when the host owns the document, and `x-sui::layout` when
+the package owns the full response. Never render both for one response and never
+add `@suiStyles`/`@suiScripts` around an embedded shell. Verify one stylesheet,
+one module script and one `<main>` in the rendered HTML.
+
+### 5. Align versions
+
+Read `LaravelSimplestUi::bundledVersion()` and keep a `host`-mode
+`@luisrodonccs/simplest-ui` dependency compatible with it. In `package` mode the
+published build is authoritative. The package does not compare versions at
+runtime.
+
 ## Rules, References, and Templates
 
 - Load Simplest UI once per document. Do not combine host and package assets.
@@ -84,6 +98,16 @@ components may intentionally override individual package components:
 - Do not add new `<sui-*>` elements locally; the catalog is owned by Simplest UI.
 - Use `--sui-*` tokens and `ui-*` classes instead of parallel color, spacing or radius values.
 - Keep native semantics: `<button>`, `<a>`, `<label>`, `<table>`, `<table>` captions and accessible names.
+- Override a component by publishing views and editing only the file under
+  `resources/views/vendor/laravel-simplest-ui/components`; missing files fall
+  back to the package catalog. Use `laravel-simplest-ui.layout` for a custom
+  `@extends` layout.
+- Treat `dir="rtl"` as a layout switch, not full RTL support: Simplest UI does
+  not ship complete RTL styles. Verify RTL locales instead of assuming them.
+- `x-sui::progress` uses an inline width style; strict CSP policies need a nonce,
+  hash or custom markup. Module scripts must be allowed by `script-src`.
+- Livewire attributes are forwarded, but the single asset load still applies,
+  including with `wire:navigate`.
 - For local package development, the workbench owns
   `workbench/resources/css/simplest-ui.css` and
   `workbench/resources/js/simplest-ui.js` through Vite.
@@ -101,3 +125,6 @@ components may intentionally override individual package components:
 - do not document package internals here; keep the skill focused on adoption in Laravel apps
 - do not invent `sui-*` tags, `ui-*` classes or `--sui-*` tokens that the catalog does not list
 - do not duplicate the Web Component focus, Escape or ARIA behavior in application code
+- do not load both asset modes, load assets twice, or wrap an embedded `app-shell` in another `@suiStyles`/`@suiScripts`
+- do not mix an incompatible `@luisrodonccs/simplest-ui` version with the package's bundled version in host mode
+- do not claim complete RTL support or CSP compatibility without verifying the specific component

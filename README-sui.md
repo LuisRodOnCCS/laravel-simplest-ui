@@ -1,13 +1,13 @@
 # Simplest UI for Laravel package authors
 
-> This is the package-author reference for the asset contract and component
-> catalog. The main installation and usage guide is [README.md](README.md).
+> This is the package-author reference for the asset contract, layout and
+> component catalog. The main installation and usage guide is [README.md](README.md).
 
-Blade components and a workbench demo for
+Blade components, a shared layout and a workbench demo for
 [`@luisrodonccs/simplest-ui`](https://www.npmjs.com/package/@luisrodonccs/simplest-ui).
 
 ```bash
-npm install --save-dev @luisrodonccs/simplest-ui
+composer require luisrodonccs/laravel-simplest-ui
 ```
 
 ## Blade components
@@ -29,6 +29,7 @@ Available components:
 
 | Blade component | Simplest UI primitive |
 | --- | --- |
+| `x-sui::layout`, `x-sui::app-shell` | Layout |
 | `x-sui::button`, `x-sui::badge`, `x-sui::chip`, `x-sui::alert` | CSS |
 | `x-sui::spinner`, `x-sui::progress`, `x-sui::skeleton` | CSS |
 | `x-sui::card`, `x-sui::empty`, `x-sui::stat`, `x-sui::table` | CSS |
@@ -51,14 +52,34 @@ Layout classes (`ui-app-shell`, `ui-grid`, `ui-stack`, `ui-cluster`,
 `ui-container`, `ui-skip-link`) are used directly in Blade, as shown in the
 workbench demo.
 
+## Choosing a layout entrypoint
+
+| Entrypoint | Emits a document | Emits assets | Use when |
+| --- | --- | --- | --- |
+| `x-sui::layout` | Yes | Yes | The package or app owns the whole response |
+| `x-sui::app-shell` | No | No | Embedding inside a host document |
+| `laravel-simplest-ui::layouts.app` | Yes | Yes | `@extends` templates |
+
+`x-sui::app-shell` keeps `landmark="div"` by default so it never creates a second
+`<main>`. Use `landmark="main"` only when the surrounding document has none.
+Published component views take precedence over the package catalog; components
+that are not published continue to resolve from the package.
+
+For two packages in the same application, exactly one layer must own the
+document and the asset directives. A package that returns an embedded view
+should render `x-sui::app-shell` without `@suiStyles` or `@suiScripts`.
+
 ## Asset ownership
 
-- **Workbench (this package):** Vite loads
+- **Workbench (this repository):** Vite loads
   `workbench/resources/css/simplest-ui.css` and
   `workbench/resources/js/simplest-ui.js`.
-- **Installed package (production):** `host` mode uses the application's Vite
-  imports; `package` mode uses the published CSS and JavaScript build. The two
-  modes must not be loaded together.
+- **Installed package (`host`):** the application's Vite imports own the assets.
+  Node.js is required in the host.
+- **Installed package (`package`):** the published CSS and JavaScript build owns
+  the assets. Node.js is not required in the host.
+
+The two modes must not be loaded together.
 
 ```css
 /* resources/css/simplest-ui.css */
@@ -71,12 +92,20 @@ workbench demo.
 import "@luisrodonccs/simplest-ui/components.js";
 ```
 
-In host mode, the application imports these files once from its own Vite entrypoint.
-In package mode, publish `laravel-simplest-ui-assets` and republish with `--force`
-after upgrades. The build includes the upstream licence and third-party notices
-for its bundled JavaScript dependencies. Do not
-copy files from the package `dist` directory into `public/` and do not use
-`asset('vendor/simplest-ui/...')`.
+In `host` mode, import these files once from the host Vite entrypoint and keep
+`laravel-simplest-ui.assets.vite` aligned with that input list. In `package`
+mode, publish `laravel-simplest-ui-assets` and republish with `--force` after
+upgrades. The build includes the upstream licence and third-party notices for
+its bundled JavaScript dependencies. Do not copy files from the package `dist`
+directory into `public/` and do not use `asset('vendor/simplest-ui/...')`.
+
+## Version alignment
+
+The committed build records its upstream version; read it with
+`LaravelSimplestUi::bundledVersion()`. In `host` mode, install a compatible
+`@luisrodonccs/simplest-ui` version and upgrade both sides together. In `package`
+mode, the published build is the source of truth. The package does not enforce
+the match at runtime.
 
 ## Workbench demo
 
@@ -88,4 +117,6 @@ composer serve
 
 `npm run dev` starts the Vite dev server for the workbench entrypoints. The demo
 view lives in `workbench/resources/views/demo.blade.php` and exercises the layout,
-CSS components and every registered Web Component.
+CSS components and every registered Web Component. The navigation also links to
+the auth (sign-in and registration) and no-sidebar layout examples; those are
+visual examples and do not authenticate users.

@@ -2,12 +2,29 @@
 
 ## [Unreleased](https://github.com/luisrodonccs/laravel-simplest-ui/compare/v0.1.0...1.x)
 
-- Add an embeddable `x-sui::app-shell` with app and auth variants and configurable landmarks.
-- Add `x-sui::layout` and a section-based layout with a skip link and shared shell.
-- Add host Vite and published package asset modes, asset directives, and a versioned CSS/JavaScript build.
-- Include licence notices for third-party dependencies bundled in package JavaScript.
+### Breaking changes
+
+- Register the component catalog under the `sui` prefix (`x-sui::*`) and remove
+  the unprefixed `x-sui-*` names. Published component overrides keep working.
+- Replace the example layout with `x-sui::layout`, `x-sui::app-shell` and the
+  section-based `laravel-simplest-ui::layouts.app`.
+- Add `host`/`package` asset modes, `@suiStyles`/`@suiScripts` and the
+  `laravel-simplest-ui.assets.vite` configuration. An invalid mode now throws
+  `InvalidArgumentException` instead of falling back to `host`.
+
+### Added
+
+- `x-sui::app-shell` with app and auth variants, configurable landmarks,
+  `sidebar=false`, and brand/controls/footer slots.
+- `x-sui::layout` with locale-derived `lang`/`dir`, theme, skip link and a single
+  main landmark.
+- Versioned package CSS/JavaScript build with `bundledVersion()`, upstream licence
+  and third-party notices, plus additive `--force` republishing.
+- Documentation for cross-package integration, overrides, upgrading, version
+  compatibility, RTL/CSP/Livewire limitations and the single asset-load rule.
+- Tests for a fake consumer package, published overrides and both asset modes.
+
 - Make scrollable table regions keyboard-focusable and label them from their caption.
-- Register the package's Blade components under the `sui` prefix (`x-sui::*`), with published components taking precedence over the package copy.
 - Add `x-sui::*` components for the documented Simplest UI CSS components, layouts helpers and Web Components.
 - Add a workbench demo with a Vite entrypoint that loads the public Simplest UI CSS and JavaScript exports.
 ## [v0.1.0](https://github.com/luisrodonccs/laravel-simplest-ui/compare/...v0.1.0) - 202x-xx-xx

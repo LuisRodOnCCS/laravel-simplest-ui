@@ -6,7 +6,8 @@ by other Laravel packages.
 
 Status: **in progress** — Phases 1–3 are complete. Phase 4's asset modes and
 build are implemented; clean-checkout build verification remains pending.
-Phase 5 integration, browser and accessibility checks are complete.
+Phase 5 integration, browser and accessibility checks are complete. Phase 6
+documentation is complete. Phase 7 (`laravel-folios`) remains.
 
 ---
 
@@ -231,7 +232,7 @@ An intermediate package:
    should be `div`.
 5. **i18n / RTL.** `lang`/`dir` derived from the app locale; Simplest UI ships no
    RTL styles, so document this as a limitation instead of over-promising.
-6. **CSP.** `x-sui-progress` emits `style="width: X%"`. Strict CSP without
+6. **CSP.** `x-sui::progress` emits `style="width: X%"`. Strict CSP without
    `unsafe-inline` breaks it. Decide before advertising CSP support
    (options: `data-value` + CSS, or a nonce-aware style hook).
 7. **Ecosystem scope.** Livewire: custom elements re-upgrade on insertion, but
@@ -337,17 +338,19 @@ An intermediate package:
 
 ### Phase 6 — Documentation
 
-- [ ] README: namespace change, layout/app-shell, asset modes, cross-package
-      recipe (4 steps from D10), override recipe, PHP/Laravel constraints.
-- [ ] README: correct the asset story — npm is required only in `host` mode;
+- [x] README: namespace change, layout/app-shell, asset modes, cross-package
+      recipe, override recipe, PHP/Laravel constraints, compatibility.
+- [x] README: correct the asset story — npm is required only in `host` mode;
       `package` mode works without Node.js; document the `--force` republish
       cycle after upgrades and that `app-shell` never emits tags.
-- [ ] README-sui: align with the new component names and layout.
-- [ ] SKILL (`resources/boost/skills/laravel-simplest-ui-development`): adoption
-      rules for consumers, `x-sui::*`, asset contract, anti-patterns.
-- [ ] CHANGELOG: breaking rename + layout.
-- [ ] Consider a short `UPGRADING.md` note for `x-sui-*` → `x-sui::*`.
-- [ ] Explain that avoiding duplicate asset sources is the integrator's
+- [x] README-sui: align with the new component names, layout entrypoints and
+      package-author asset contract.
+- [x] SKILL (`resources/boost/skills/laravel-simplest-ui-development`): adoption
+      rules for consumers, `x-sui::*`, asset contract, overrides, compatibility,
+      RTL/CSP/Livewire notes and anti-patterns.
+- [x] CHANGELOG: breaking rename, layout and asset changes.
+- [x] `UPGRADING.md` for `x-sui-*` → `x-sui::*` and the layout/asset changes.
+- [x] Explain that avoiding duplicate asset sources is the integrator's
       responsibility, and document version compatibility and RTL limitations.
 - **Done when:** docs mention only `x-sui::*`, and the cross-package contract is
       explicit.

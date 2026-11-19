@@ -18,11 +18,15 @@ package development. Load assets through the host's Vite build or the package's
 published CSS and JavaScript.
 
 - [Requirements](#requirements)
+- [Compatibility](#compatibility)
 - [Installation](#installation)
 - [Asset ownership](#asset-ownership)
 - [Usage](#usage)
+- [Using the layout from another package](#using-the-layout-from-another-package)
 - [Blade components](#blade-components)
 - [Publishing resources](#publishing-resources)
+- [Upgrading](#upgrading)
+- [Known limitations](#known-limitations)
 - [Artisan command](#artisan-command)
 - [Local development](#local-development)
 - [Testing](#testing)
@@ -36,7 +40,27 @@ published CSS and JavaScript.
 
 - PHP 8.3 or newer
 - Laravel 12 or 13 (`illuminate/support`)
-- Node.js and npm to install and bundle Simplest UI assets
+- Node.js and npm only when the host builds Simplest UI assets (`host` mode)
+
+## Compatibility
+
+The Blade catalog targets the Simplest UI version recorded in the committed
+build. Read it at runtime without inspecting the build files:
+
+```php
+use LaravelSimplestUi\LaravelSimplestUi\Facades\LaravelSimplestUi;
+
+LaravelSimplestUi::bundledVersion(); // e.g. "0.2.1"
+```
+
+- **`package` asset mode** always serves that bundled version, so the CSS,
+  JavaScript and component markup stay aligned.
+- **`host` asset mode** serves the version installed in the host application.
+  Install a compatible `@luisrodonccs/simplest-ui` release and keep it aligned
+  with `bundledVersion()` when upgrading either side. The package does not
+  compare versions at runtime; the build test checks that the committed build
+  and `package-lock.json` agree.
+- PHP 8.3+ and Laravel 12/13 are supported. Laravel 11 and PHP 8.2 are not.
 
 ## Installation
 
@@ -69,7 +93,13 @@ npm install @luisrodonccs/simplest-ui
 
 ## Asset ownership
 
-Choose one asset owner per document:
+Choose **one asset owner per document**. Loading both modes, or loading the same
+mode twice, duplicates CSS and re-registers Web Components.
+
+| Mode | Who builds the assets | Node.js in the host | After upgrading |
+| --- | --- | --- | --- |
+| `host` (default) | The host's Vite build | Yes | Bump `@luisrodonccs/simplest-ui`, rebuild |
+| `package` | This package's committed build | No | Republish with `--force` |
 
 - **`host` (default):** the host installs Simplest UI and builds its own Vite
   entrypoints. Configure `laravel-simplest-ui.assets.vite` to match those entries.
@@ -80,15 +110,21 @@ Choose one asset owner per document:
   php artisan vendor:publish --tag=laravel-simplest-ui-assets
   ```
 
-  This loads the package's precompiled CSS and Web Component JavaScript without
-  requiring Node in the host. After upgrading the package, republish with
-  `--force` to update its manifest; existing hashed files are retained.
+  This copies the package's precompiled CSS and Web Component JavaScript, so the
+  host needs no Node.js toolchain. After upgrading the package, republish with
+  `--force` to replace the manifest and add the new hashed files; the previous
+  hashed files are retained so open pages keep working.
 
 `x-sui::layout` calls `@suiStyles` and `@suiScripts` automatically.
-In host mode Laravel's Vite renderer emits both CSS and JavaScript from
-`@suiStyles` (module scripts are deferred); `@suiScripts` emits nothing.
-Set `assets.vite` to `[]` if the document loads its own tags instead.
-`x-sui::app-shell` never emits assets.
+In `host` mode Laravel's Vite renderer emits both CSS and JavaScript from
+`@suiStyles` (module scripts are deferred), and `@suiScripts` emits nothing.
+Set `assets.vite = []` when the host layout already emits its own tags; both
+directives then render nothing. `x-sui::app-shell` never emits asset tags.
+
+The integrator owns the single-load rule: a component that embeds the shell must
+not also include `@suiStyles`, and two packages must not each load Simplest UI.
+For a full-page response, exactly one of `sui::layout`, the section layout, or a
+custom host layout should render the asset directives.
 
 Import the public entrypoints once from your own Vite configuration:
 
@@ -120,9 +156,14 @@ export default {
 When not using `x-sui::layout`, load the configured assets from your layout:
 
 ```blade
-@suiStyles
-{{-- Before the closing body tag: --}}
-@suiScripts
+<head>
+    {{-- ... --}}
+    @suiStyles
+</head>
+<body>
+    {{-- ... --}}
+    @suiScripts
+</body>
 ```
 
 Import individual behaviors such as `@luisrodonccs/simplest-ui/components/drawer`
@@ -207,6 +248,56 @@ provide `title`, `content`, and optional `head`, `brand`, `sidebar`, `controls`,
 `footer`, or `scripts` sections. The layout also renders the `sui-styles` and
 `sui-scripts` stacks for additional assets; avoid loading Simplest UI twice.
 
+## Using the layout from another package
+
+An intermediate Laravel package can require this package and reuse the same
+shell. The rule is simple: **one document owner and one asset source per
+response.** Decide which layer owns the HTML document, then compose accordingly.
+
+### The host owns the document
+
+The consumer package returns only the shell body, usually from its own view:
+
+```blade
+{{-- consumer-package::dashboard --}}
+<x-sui::app-shell title="Reports" :sidebar="$showSidebar">
+    <x-slot:sidebar>
+        <x-sui::nav label="Report navigation">
+            <x-sui::nav-item href="/reports" :active="request()->is('reports')">Overview</x-sui::nav-item>
+            <x-sui::nav-item href="/reports/exports">Exports</x-sui::nav-item>
+        </x-sui::nav>
+    </x-slot:sidebar>
+
+    <h1>Reports</h1>
+</x-sui::app-shell>
+```
+
+The host wraps that view in `x-sui::layout`, extends
+`laravel-simplest-ui::layouts.app`, or uses its own layout that calls
+`@suiStyles` and `@suiScripts` once. `x-sui::app-shell` must not be paired with
+asset directives, and its default `landmark="div"` keeps the host's single
+`<main>` intact.
+
+### The consumer package owns the document
+
+If the consumer package returns a complete response, it can render
+`x-sui::layout` directly. In that case the host layout must not render the
+directives again for the same response.
+
+### Integration checklist
+
+1. Add the dependency: `composer require luisrodonccs/laravel-simplest-ui`.
+2. Decide whether the host or the consumer package renders the document.
+3. Compose `x-sui::app-shell` for embedded content or `x-sui::layout` for a full
+   page, never both in the same response.
+4. Confirm the rendered HTML has one `<link rel="stylesheet">`, one
+   `<script type="module">` and one `<main>`.
+
+The host can change the extendable layout with
+`laravel-simplest-ui.layout`, or ignore it and use its own layout around an
+embedded `x-sui::app-shell`. Published component overrides apply to both paths
+because the `sui` prefix resolves the published directory first.
+
 ## Blade components
 
 | Blade component | Simplest UI primitive |
@@ -269,7 +360,23 @@ php artisan vendor:publish --tag="laravel-simplest-ui-views"
 
 Published views go to `resources/views/vendor/laravel-simplest-ui`. Copy a single
 component file into its `components` folder to override it; components that are
-not present there continue to resolve from the package.
+not present there continue to resolve from the package. For example, to change
+only the button:
+
+```text
+resources/views/vendor/laravel-simplest-ui/components/button.blade.php
+```
+
+The `sui` prefix always resolves the published directory first, then the package
+catalog, so partial overrides do not require republishing the whole catalog.
+There is no unprefixed `x-sui-*` alias to avoid; use `x-sui::*` everywhere.
+
+To use a different layout with `@extends`, publish the config and point
+`laravel-simplest-ui.layout` at your own view:
+
+```php
+'layout' => 'app',
+```
 
 ### Publishing the translations
 
@@ -292,8 +399,46 @@ php artisan vendor:publish --tag="laravel-simplest-ui-assets"
 
 This publishes the compiled CSS, JavaScript, manifest, upstream licence and
 bundled-dependency notices to
-`public/vendor/laravel-simplest-ui/build`. See [Asset ownership](#asset-ownership)
-for mode selection and upgrades.
+`public/vendor/laravel-simplest-ui/build`. Keep the published directory in the
+deployed artifact and republish it on every upgrade. Do not mix published files
+with a host Vite build for the same document. See
+[Asset ownership](#asset-ownership) for mode selection and upgrades.
+
+## Upgrading
+
+Upgrade the Composer package and its front-end counterpart together:
+
+```bash
+composer update luisrodonccs/laravel-simplest-ui
+```
+
+- In `host` mode, also update `@luisrodonccs/simplest-ui` to a compatible release
+  and rebuild the host assets.
+- In `package` mode, republish the assets with `--force` and redeploy the
+  published directory:
+
+  ```bash
+  php artisan vendor:publish --tag=laravel-simplest-ui-assets --force
+  ```
+
+- Check `LaravelSimplestUi::bundledVersion()` against the npm version in `host`
+  mode, and review [UPGRADING.md](UPGRADING.md) for breaking changes.
+
+## Known limitations
+
+- **RTL:** `x-sui::layout` derives `dir` from the locale (or accepts `dir`), but
+  Simplest UI does not ship complete RTL styles. Verify components in your own
+  RTL locales rather than assuming full support.
+- **CSP:** `x-sui::progress` sets a percentage with an inline `style` attribute.
+  A strict `style-src` policy needs a nonce/hash or a custom progress markup that
+  uses an allowed alternative. Web Components are loaded as module scripts, so
+  `script-src` must allow the chosen asset source.
+- **Livewire:** components forward unknown attributes, including `wire:model` and
+  `wire:navigate`. Keep the single asset load when using `wire:navigate`, and
+  ensure scripts added through `@stack('sui-scripts')` are navigation-safe.
+- **Asset duplication:** the package cannot detect a second Simplest UI load
+  caused by another package or a custom layout. Verify one stylesheet and one
+  module script per document in integration tests.
 
 ## Artisan command
 
@@ -349,8 +494,9 @@ composer lint      # apply Pint formatting
 composer test
 ```
 
-The suite covers the component catalog, the provider registrations and the
-workbench demo view, and enforces 100% type coverage.
+The suite covers the component catalog, the provider registrations, the
+workbench demo and a fake intermediate package that exercises both asset modes,
+published overrides and the embedded shell. It enforces 100% type coverage.
 
 ## Changelog
 

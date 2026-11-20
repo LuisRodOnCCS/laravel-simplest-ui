@@ -144,6 +144,7 @@
                                 <x-sui::spinner label="Loading records" />
                                 <x-sui::spinner size="sm" label="Loading" />
                                 <x-sui::chip>Syncing</x-sui::chip>
+                                <x-sui::tag variant="success">Available</x-sui::tag>
                             </div>
                             <x-sui::skeleton variant="title" />
                             <x-sui::skeleton variant="text" />

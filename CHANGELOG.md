@@ -23,6 +23,7 @@
 - Documentation for cross-package integration, overrides, upgrading, version
   compatibility, RTL/CSP/Livewire limitations and the single asset-load rule.
 - Tests for a fake consumer package, published overrides and both asset modes.
+- Add the `x-sui::tag` wrapper for the Simplest UI ribbon tag.
 
 ### Changed
 

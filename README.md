@@ -315,6 +315,7 @@ because the `sui` prefix resolves the published directory first.
 | `x-sui::tabs` + `x-sui::tab` | Web Component |
 | `x-sui::accordion` + `x-sui::accordion-item` | Web Component |
 | `x-sui::toast` | Web Component |
+| `x-sui::tag` | Web Component |
 
 Table wrappers are keyboard-focusable. A table's `caption` also labels its
 scrollable region; pass `aria-label` to override that label.

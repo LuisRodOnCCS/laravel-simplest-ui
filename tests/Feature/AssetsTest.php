@@ -54,6 +54,8 @@ it('ships a manifest, CSS, JavaScript, licence and exact upstream version', func
         ->and(file_exists($build.'/'.$manifest['resources/js/simplest-ui.js']['file']))->toBeTrue()
         ->and(file_get_contents($build.'/'.$manifest['resources/css/simplest-ui.css']['file']))->not->toContain('@import')
         ->and(file_get_contents($build.'/'.$manifest['resources/js/simplest-ui.js']['file']))->toContain('sui-drawer')
+        ->and(file_get_contents($build.'/'.$manifest['resources/js/simplest-ui.js']['file']))->toContain('sui-tag')
+        ->and(file_get_contents($build.'/'.$manifest['resources/css/simplest-ui.css']['file']))->toContain('ui-tag')
         ->and(file_get_contents($build.'/simplest-ui.LICENSE'))->toContain('MIT License')
         ->and(file_get_contents($build.'/THIRD_PARTY_NOTICES.txt'))->toContain('lit-html', '@lit/reactive-element', 'BSD 3-Clause License', 'Google LLC')
         ->and(app(LaravelSimplestUi::class)->bundledVersion())->toBe($lock['packages']['node_modules/@luisrodonccs/simplest-ui']['version']);

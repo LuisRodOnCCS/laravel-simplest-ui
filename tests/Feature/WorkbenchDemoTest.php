@@ -14,6 +14,7 @@ it('renders the workbench demo view', function () {
         ->toContain('ui-app-shell')
         ->toContain('<sui-drawer')
         ->toContain('<sui-modal')
+        ->toContain('<sui-tag', 'variant="success"')
         ->toContain('data-open="filters"')
         ->toContain('href="/demo/auth/sign-in"', 'href="/demo/auth/register"', 'href="/demo/no-sidebar"')
         ->toContain('ui-table-wrap', 'href="#sui-main-content"', 'id="sui-main-content"')

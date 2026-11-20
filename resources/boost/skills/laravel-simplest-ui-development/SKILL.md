@@ -65,6 +65,8 @@ components may intentionally override individual package components:
 - Unknown attributes are forwarded, so `wire:model`, `id`, `data-*` and layout classes work.
 - `x-sui::table` makes its scrollable wrapper keyboard-focusable; set `caption`
   for the table caption and default accessible region label.
+- `x-sui::tag` wraps the informational ribbon-shaped `sui-tag`; it requires the
+  Simplest UI tag CSS and JavaScript, included in the full bundles.
 - Use the layout classes directly: `ui-app-shell`, `ui-container`, `ui-stack`, `ui-cluster`, `ui-grid`, `ui-skip-link`.
 - `x-sui::dropdown`, `x-sui::popover` and `x-sui::tooltip` render a trigger from their `label` prop; use raw `sui-*` markup for a custom trigger.
 - `x-sui::app-shell` embeds an app or `variant="auth"` shell without document or

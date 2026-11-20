@@ -42,6 +42,7 @@ Available components:
 | `x-sui::tabs` + `x-sui::tab` | Web Component |
 | `x-sui::accordion` + `x-sui::accordion-item` | Web Component |
 | `x-sui::toast` | Web Component |
+| `x-sui::tag` | Web Component |
 
 Components render standard `sui-*` markup and forward unknown attributes, so
 `wire:model`, `id`, `data-*` and layout classes keep working. The dropdown,

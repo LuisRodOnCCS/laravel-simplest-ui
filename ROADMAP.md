@@ -379,7 +379,7 @@ reference, not a dependency required by this existing package.
 | Drawer | Existing attributes are forwarded; 0.3.0 recommends an accessible custom close control when `hide-close-button` is used for mobile navigation. The manifest's drawer attributes list omits it, but the published drawer JavaScript includes the attribute and the published type declaration exposes `hideCloseButton`. | Test Blade forwarding and close/focus behavior with 0.3.0; report the metadata inconsistency upstream. Do not create duplicate close/focus behavior. |
 | Skip link | Adapter adds `tabindex="0"` and a focusable main target. Upstream recommends checking engine settings rather than treating the extra tabindex as universally required. | Preserve pending evidence; retest sequential Tab and focus transfer in each engine. |
 | Other components | See the source-level matrix below; dynamic slot contents and rendered behavior have not yet been exhaustively validated. | Test rendered HTML, supplied slots, variants and actual 0.3.0 behavior; do not treat source review as certification. |
-| New `sui-tag` and shell options | New upstream capabilities are not automatically adapter requirements. | Evaluate separately after compatibility; avoid speculative wrappers or API growth. |
+| New `sui-tag` and shell options | The published full CSS and JS entrypoints include the tag. A thin `x-sui::tag` wrapper and workbench example have been added in the second iteration; shell options remain optional. | Verify tag behavior in both asset modes and browser engines. Avoid speculative shell API growth. |
 
 #### Component-by-component source review
 
@@ -433,6 +433,14 @@ browser verification remain.
       and inspect relevant published shell CSS and drawer declarations/runtime.
 - [ ] Verify the matrix with rendered HTML and 0.3.0 runtime behavior; distinguish
       required contracts from recommendations and consumer responsibilities.
+- [ ] Audit published core manifests, exports, classes, attributes, slots,
+      types and events against the packaged implementation and examples;
+      record reproducible upstream findings without editing the core.
+- [x] Add a thin tag wrapper, demo, Blade tests, documentation and bundle checks.
+- [x] Run package validation after adding tag: `composer test` passed with
+      93 tests / 372 assertions, PHPStan, Pint and 100% type coverage.
+- [ ] Cover negative and combined cases: missing labels, disabled and boolean
+      attributes, multiple instances, unique IDs, and keyboard/focus behavior.
 - [ ] Agree on the shell header/brand composition and landmark interpretation;
       identify any unavoidable public API changes before implementation.
 - [x] Replace the local tarball with registry version `0.3.0`, update lockfile,

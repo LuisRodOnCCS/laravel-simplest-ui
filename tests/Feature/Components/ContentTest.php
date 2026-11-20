@@ -2,6 +2,19 @@
 
 declare(strict_types=1);
 
+it('renders tags with forwarded attributes and optional variants', function () {
+    $this->blade('<x-sui::tag variant="success" id="status" class="custom-tag">Active</x-sui::tag>')
+        ->assertSee('<sui-tag', false)
+        ->assertSee('variant="success"', false)
+        ->assertSee('id="status"', false)
+        ->assertSee('class="custom-tag"', false)
+        ->assertSee('Active</sui-tag>', false);
+
+    $this->blade('<x-sui::tag>Default</x-sui::tag>')
+        ->assertSee('Default</sui-tag>', false)
+        ->assertDontSee('variant=', false);
+});
+
 it('renders cards with title, body and footer slots', function () {
     $this->blade(<<<'BLADE'
         <x-sui::card raised title="Revenue">

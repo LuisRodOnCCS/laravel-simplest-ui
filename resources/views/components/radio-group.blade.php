@@ -2,10 +2,10 @@
     'label' => null,
 ])
 
-<div class="ui-radio-group" role="radiogroup" @if (filled($label)) aria-label="{{ $label }}" @endif {{ $attributes }}>
+<fieldset {{ $attributes->class('ui-radio-group') }}>
     @if (filled($label))
-        <p class="ui-label">{{ $label }}</p>
+        <legend class="ui-label">{{ $label }}</legend>
     @endif
 
     {{ $slot }}
-</div>
+</fieldset>

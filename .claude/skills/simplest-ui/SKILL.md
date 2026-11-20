@@ -21,6 +21,43 @@ Read [references/catalog.md](references/catalog.md) for the current public surfa
 [references/integrations.md](references/integrations.md) for installation workflows,
 and [references/authoring.md](references/authoring.md) before extending it.
 
+When editing the manifest, follow `docs/manifest-schema.md`. Every documented CSS
+component or layout declares a `contract` and at least one example with
+`id: "default"`; treat those as the normative markup, not the visual preview.
+
+## Selecting a top bar vs. an app shell header
+
+- `ui-topbar` is a standalone app-level bar (brand + controls, glass, sticky).
+  Use it when there is no `ui-app-shell`, or when you want an autonomous bar.
+- `ui-app-shell__header` is the header region inside an app shell (title +
+  actions). Use it inside `ui-app-shell`.
+- They are independent and composable: put a `ui-topbar` inside
+  `ui-app-shell__content` if you want the glass/sticky bar inside a shell.
+  Never assume one replaces the other.
+- Bars wrap as space requires. Use shrinkable or wrapping control groups; the
+  application chooses brand content, action priorities and compact alternatives.
+  See [responsive navigation guidance](../../docs/responsive-navigation.md).
+- `ui-app-shell__header` supports optional `--sticky` (sticky positioning),
+  `--scrolled` (state toggled by consumer JS; by itself changes nothing), and
+  `--floating` (when combined with `--scrolled`, adopts a topbar-like look:
+  rounded corners, card shadow). Toggle `--scrolled` on scroll; add `--floating`
+  only if you want the floating appearance.
+- `ui-app-shell__sidebar` supports optional `--sticky`: the sidebar stays
+  visible while the main content scrolls. Constrain its height to the scrollport
+  for independent menu scrolling. Disabled automatically on mobile.
+- `ui-app-shell__sidebar` supports optional `--scroll`: the sidebar moves
+  with the content, but a long menu scrolls internally instead of stretching
+  the page.
+- `ui-app-shell__bar` is an optional full-width top region (brand + controls)
+  spanning both columns; use it when the configuration belongs to the shell.
+  Its sticky positioning and height measurement belong to the application.
+  Set `--sui-app-shell-top-offset` to the height of a sticky bar above the shell.
+- When a sidebar no longer fits, optionally compose a full-screen `sui-drawer`
+  for navigation. Keep one navigation tree, preserve accessible close and
+  focus behavior, and choose a breakpoint for the application. See the visual
+  documentation's dashboard example; do not assume its 1024px breakpoint is
+  required.
+
 ## Use the correct entrypoint
 
 Use the full bundle when Simplest UI owns the page foundation:
@@ -80,6 +117,20 @@ choose selective exports when another system owns the page foundation.
 
 For every Laravel Composer package response, state the workbench and production
 asset owners and which CSS and JavaScript the selected mode supplies.
+
+## Diagnose an integration finding
+
+When rendered behavior differs from expectations, do not assume either the core or
+the adapter is at fault. Follow
+[references/core-feedback.md](references/core-feedback.md): identify the installed
+version and asset owner, compare against the contract for that installation,
+reproduce with the package's documented markup where feasible, classify the cause,
+and recommend the smallest fix in the repository that owns it.
+
+Do not invent `ui-*` classes or `sui-*` elements, do not modify another repository
+without authorization, and do not apply speculative core extensions. Never customize
+an installed consumer skill copy as the permanent fix: correct the upstream source
+and synchronize installed copies afterward.
 
 ## Build markup
 

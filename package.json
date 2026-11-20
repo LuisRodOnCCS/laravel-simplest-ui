@@ -6,7 +6,7 @@
     "build:package": "vite build --config vite.config.package.js"
   },
   "devDependencies": {
-    "@luisrodonccs/simplest-ui": "file:../simplest-ui/luisrodonccs-simplest-ui-0.2.1.tgz",
+    "@luisrodonccs/simplest-ui": "0.3.0",
     "laravel-vite-plugin": "^3.2.1",
     "vite": "^8.3.8"
   }

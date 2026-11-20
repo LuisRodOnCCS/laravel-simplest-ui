@@ -6,8 +6,9 @@ by other Laravel packages.
 
 Status: **in progress** — Phases 1–3 are complete. Phase 4's asset modes and
 build are implemented; clean-checkout build verification remains pending.
-Phase 5 integration, browser and accessibility checks are complete. Phase 6
-documentation is complete. Phase 7 (`laravel-folios`) remains.
+Phase 5 integration, browser and accessibility checks and Phase 6 documentation
+were completed against Simplest UI 0.2.1. The 0.3.0 migration is in progress;
+clean-checkout CI validation and Phase 7 (`laravel-folios`) remain.
 
 ---
 
@@ -44,8 +45,8 @@ with zero naming collisions against host or third-party packages.
   provider manually registered in `testbench.yaml`, demo served at `/`.
 - Test suite: 91 tests / 357 assertions (PHPStan, Pint, 100% type coverage, Pest).
 - Package constraints: PHP `^8.3`, `illuminate/support ^12.0||^13.0`.
-- Simplest UI npm: a locally packed `@luisrodonccs/simplest-ui` 0.2.1 tarball
-  (dev dependency); see the local development instructions in README.
+- Simplest UI npm: registry release `@luisrodonccs/simplest-ui` 0.3.0, pinned
+  as a dev dependency; clean-checkout verification remains pending.
 - Reference implementation for `package` assets, additive publishing and the
   configurable layout: `R:\Laragon\www\laravel-folios` (see Phase 7).
 
@@ -354,6 +355,116 @@ An intermediate package:
       responsibility, and document version compatibility and RTL limitations.
 - **Done when:** docs mention only `x-sui::*`, and the cross-package contract is
       explicit.
+
+### Compatibility iteration — Simplest UI 0.3.0
+
+**Checkpoint:** published npm registry metadata and the 0.3.0 manifest were
+reviewed on 2026-11-20. The local dependency and rebuilt, uncommitted artifacts
+now use 0.3.0. Contract and clean-checkout validation remain in progress.
+`@luisrodonccs/create-simplest-ui` 0.1.2 declares core range `^0.3.0`; it is a
+reference, not a dependency required by this existing package.
+
+#### Contract audit: initial findings
+
+| Surface | Evidence and classification | Follow-up |
+| --- | --- | --- |
+| App shell | `ui-app-shell__brand` is absent from the published 0.3.0 manifest, but is present in the published `dist/base.css`; `ui-app-shell__title` also appears in CSS but not the manifest. This is a possible upstream metadata inconsistency, not evidence that either class was removed. | Confirm intended public status upstream and inspect rendered output; avoid replacing the brand class merely because it is omitted from the manifest. |
+| Shell header/topbar | Adapter applies `ui-topbar` and `ui-app-shell__header` to the same `header`. The 0.3.0 topbar contract recommends an independent shell header and describes topbar as a separate composition. | Compare standalone and nested compositions visually; recommend a default before changing existing brand, mark and controls behavior. This is a recommendation, not a proven required-contract violation. |
+| Main landmark | Core shell contract requires a `main`; adapter defaults to a `div` to support embedding inside the host's existing `main`. | Verify the whole rendered document and upstream intent; preserve one main landmark and do not infer that nested mains are acceptable. |
+| Switch | `switch.blade.php` emits a checkbox but no default `role="switch"`; 0.3.0 requires it. | Adapter correction and rendered-markup regression test; preserve caller overrides only if consistent with the intended API. |
+| Radio group | `radio-group.blade.php` emits `div[role=radiogroup]` with optional label; 0.3.0 requires `fieldset` and `legend`. | Assess migration and compatibility of existing slots/labels; test semantics and integration before choosing an implementation. |
+| Form labels | Input, textarea and select render a visible label only when supplied; 0.3.0 requires visible associated labels. | Document and test required usage; assess existing unlabeled consumers and any deliberate accessible alternatives before enforcing props. |
+| Table | Caption supplies both table and wrapper names; without it, wrapper has tabindex but no default region role/name, and arbitrary attributes target the wrapper rather than the table. | Test caption and accessible-name cases against the contract; do not assume a wrapper label names the table. Decide how to expose table naming without breaking callers. |
+| Avatar | Image has an `alt` attribute; initials have no default accessible label or hidden state. | Check rendered usage and add tests/guidance for explicit labels or decorative avatars; do not infer intent from initials alone. |
+| Drawer | Existing attributes are forwarded; 0.3.0 recommends an accessible custom close control when `hide-close-button` is used for mobile navigation. The manifest's drawer attributes list omits it, but the published drawer JavaScript includes the attribute and the published type declaration exposes `hideCloseButton`. | Test Blade forwarding and close/focus behavior with 0.3.0; report the metadata inconsistency upstream. Do not create duplicate close/focus behavior. |
+| Skip link | Adapter adds `tabindex="0"` and a focusable main target. Upstream recommends checking engine settings rather than treating the extra tabindex as universally required. | Preserve pending evidence; retest sequential Tab and focus transfer in each engine. |
+| Other components | See the source-level matrix below; dynamic slot contents and rendered behavior have not yet been exhaustively validated. | Test rendered HTML, supplied slots, variants and actual 0.3.0 behavior; do not treat source review as certification. |
+| New `sui-tag` and shell options | New upstream capabilities are not automatically adapter requirements. | Evaluate separately after compatibility; avoid speculative wrappers or API growth. |
+
+#### Component-by-component source review
+
+This is a static comparison against the published 0.3.0 manifest, not a browser
+or rendered-contract certification. Consumer-provided labels, slots, states and
+overrides must be tested explicitly.
+
+| Adapter components | Initial contract assessment |
+| --- | --- |
+| `button` | Native action has explicit type; `href` renders a link. |
+| `input`, `textarea`, `select` | Label association and described-by wiring exist when the optional label/help/error props are supplied; unlabeled usage needs a policy and tests. |
+| `checkbox` | Native checkbox and visible label share a label element; an empty label still needs an accessible name. |
+| `radio`, `radio-group` | Individual radios use native controls; the current group differs from the required fieldset/legend pattern. |
+| `switch` | Native checkbox and label exist; default switch role is missing. |
+| `card`, `badge`, `chip`, `stat`, `empty` | Classes and content are composed; heading, meaning and next-action recommendations depend on supplied content. |
+| `alert`, `spinner`, `skeleton`, `progress` | Roles and defaults are present; test urgent/indeterminate and overridden attribute cases. |
+| `table` | Focusable wrapper exists; table naming and wrapper region semantics require caption-aware and no-caption tests. |
+| `avatar`, `avatar-group` | Image alt exists; initials and group content require explicit meaningful/decorative usage. |
+| `nav`, `nav-item`, `nav-group-title` | Navigation and active-link semantics exist; names and active state depend on caller input. |
+| `topbar`, `app-shell`, `layout` | Individual topbar structure exists; combined header composition, brand metadata, document landmark and responsive behavior need the shell decision and browser tests. |
+| `modal`, `drawer` | Accessible label and title/footer slots are supported; test close-button opt-out, slot content and event/focus behavior with the published runtime. |
+| `dropdown` | A trigger slot is emitted; menu item buttons are caller-provided and must be tested. |
+| `tabs`, `tab` | Wrapper supplies tab `data-tab` and label; verify disabled states, selected value and runtime behavior. |
+| `accordion`, `accordion-item` | Required item/trigger/content classes are emitted; verify open, disabled, multiple and keyboard behavior. |
+| `popover`, `tooltip` | Wrapper emits trigger/content structure; verify accessible names, keyboard and behavior against the published runtime. |
+| `toast` | Wrapper renders an element, while the upstream contract describes `SuiToast.show`; verify direct-element lifecycle and supported variants before deciding whether a change is needed. |
+
+#### Shell alternatives for review
+
+1. **Dedicated shell header:** render a `ui-app-shell__header` with title and a
+   wrapping controls group; use standalone `x-sui::topbar` only without a shell.
+   This aligns with the upstream recommendation but may change the existing
+   linked brand/mark appearance and semantics.
+2. **Explicitly compose both:** use a separate topbar nested inside the shell
+   content and keep the shell header as a distinct region only where needed.
+   This preserves the independent primitives but may create two visual bars.
+3. **Retain the current combined header:** lowest API disruption, but it combines
+   two independently documented primitives on one node; test CSS precedence and
+   responsiveness and document the deliberate divergence if retained.
+
+Implementation under review: alternative 1 uses a dedicated shell header,
+retaining the linked title, mark, controls, brand and sidebar. Automated
+browser and Axe checks have run; side-by-side visual review and embedded-case
+browser verification remain.
+
+#### Iterations and gates
+
+- [x] Verify the published npm versions and inspect the 0.3.0 manifest.
+- [x] Record initial evidence, compatibility risks and outstanding audit work.
+- [x] Inventory all wrappers against 0.3.0 manifest requirements at source level,
+      and inspect relevant published shell CSS and drawer declarations/runtime.
+- [ ] Verify the matrix with rendered HTML and 0.3.0 runtime behavior; distinguish
+      required contracts from recommendations and consumer responsibilities.
+- [ ] Agree on the shell header/brand composition and landmark interpretation;
+      identify any unavoidable public API changes before implementation.
+- [x] Replace the local tarball with registry version `0.3.0`, update lockfile,
+      and synchronize upstream Simplest UI skill copies without local edits.
+- [ ] Adapt wrappers and tests while preserving `x-sui::*`, app/auth variants,
+      slots, embedded shell behavior and exclusive `host|package` asset ownership
+      unless a documented incompatibility requires an approved change.
+- [ ] Add focused rendered-contract tests and cross-package integration tests.
+      Verify all component requirements rather than relying only on snapshots.
+- [x] Rebuild the workbench and package artifacts, manifest, version,
+      upstream licence and bundled dependency notices; inspect changed files.
+- [ ] Run `composer test`; test both asset modes, publishing/upgrades, no duplicate
+      assets, keyboard and focus, and mobile/desktop in both themes with Chromium,
+      Firefox and WebKit and an automated accessibility audit.
+      Automated workbench checks covered dashboard, auth and no-sidebar at
+      375/1440px in both themes, across Chromium, Firefox and WebKit; Axe found
+      no violations in the executed WCAG 2.0/2.1 A/AA rules. This does not replace
+      manual assistive-technology or exhaustive component contract testing.
+      `composer test` passed: 92 tests, 361 assertions, PHPStan, Pint and 100%
+      type coverage. An earlier parallel run hit the known intermittent Windows
+      Testbench cache rename error; sequential Pest and a retry passed.
+- [ ] Verify `npm ci` and rebuild from a clean checkout without a sibling
+      repository, then add or run CI coverage for that rebuild. Existing PHP CI
+      tests the Laravel/PHP matrix but does not currently install npm or rebuild.
+      Report any nondeterminism; do not push without authorization.
+- [ ] Update README, package-author guide, Boost skill, upgrade guide, changelog
+      and this roadmap after behavior is verified; request review before commit.
+
+**Asset ownership remains unchanged:** the workbench builds its own Vite
+entrypoints; production uses either host Vite assets or the package's published
+CSS and JavaScript, never both. Package mode remains valid if the rebuilt bundle,
+licences and all required behaviors are verified.
 
 ### Phase 7 — Consumer validation: `laravel-folios`
 

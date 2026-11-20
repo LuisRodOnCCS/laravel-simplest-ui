@@ -85,15 +85,15 @@ it('renders radio groups with an accessible name', function () {
         </x-sui::radio-group>
         BLADE)
         ->assertSee('class="ui-radio-group"', false)
-        ->assertSee('role="radiogroup"', false)
-        ->assertSee('aria-label="Plan"', false)
-        ->assertSee('<p class="ui-label">Plan</p>', false);
+        ->assertSee('<fieldset', false)
+        ->assertSee('<legend class="ui-label">Plan</legend>', false);
 });
 
 it('renders switches with a track', function () {
     $this->blade('<x-sui::switch id="notifications" label="Notifications" name="notifications" checked />')
         ->assertSee('class="ui-switch"', false)
         ->assertSee('for="notifications"', false)
+        ->assertSee('role="switch"', false)
         ->assertSee('class="ui-switch__track"', false)
         ->assertSee('aria-hidden="true"', false)
         ->assertSee('checked="checked"', false)

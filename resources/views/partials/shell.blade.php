@@ -27,11 +27,15 @@
         @endif
 
         <div class="ui-app-shell__content">
-            <x-sui::topbar class="ui-app-shell__header" :brand="$title" :mark="$resolvedMark">
+            <header class="ui-app-shell__header">
+                <a class="ui-topbar__brand" href="/">
+                    <span class="ui-topbar__mark" aria-hidden="true">{{ $resolvedMark }}</span>
+                    <span>{{ $title }}</span>
+                </a>
                 @isset($controls)
-                    <x-slot:controls>{{ $controls }}</x-slot:controls>
+                    <div class="ui-cluster">{{ $controls }}</div>
                 @endisset
-            </x-sui::topbar>
+            </header>
 
             <{{ $landmark }} class="ui-app-shell__main" @if ($mainId) id="{{ $mainId }}" tabindex="-1" @endif>
                 {{ $slot }}

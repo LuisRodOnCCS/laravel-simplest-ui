@@ -50,7 +50,7 @@ build. Read it at runtime without inspecting the build files:
 ```php
 use LaravelSimplestUi\LaravelSimplestUi\Facades\LaravelSimplestUi;
 
-LaravelSimplestUi::bundledVersion(); // e.g. "0.2.1"
+LaravelSimplestUi::bundledVersion(); // e.g. "0.3.0"
 ```
 
 - **`package` asset mode** always serves that bundled version, so the CSS,
@@ -456,16 +456,9 @@ workbench application at `workbench/`. Vite builds the workbench entrypoints
 `workbench/resources/js/simplest-ui.js`) into the Testbench skeleton
 `public/build` directory.
 
-The current development dependency points to a local snapshot at
-`../simplest-ui/luisrodonccs-simplest-ui-0.2.1.tgz`. To recreate it, run
-`npm pack` in the sibling `simplest-ui` checkout before installing dependencies
-here. This tarball is a snapshot: repack and reinstall after upstream changes.
-It is not available to a clean checkout or CI unless explicitly supplied; replace
-the local dependency and refresh the lockfile with a published version before
-expecting independent installs.
-The tarball contains the core package and its skill, not the separate
-`@luisrodonccs/create-simplest-ui` generator: `npx ...@latest` uses the published
-generator unless a local generator package is explicitly selected.
+The development dependency is pinned to the published
+`@luisrodonccs/simplest-ui` 0.3.0 release. The separate
+`@luisrodonccs/create-simplest-ui` generator is not needed to build this package.
 
 ```bash
 npm install

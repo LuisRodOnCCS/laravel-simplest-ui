@@ -11,6 +11,13 @@ it('renders an embeddable app shell without document tags or assets', function (
         ->not->toContain('<html', '<head', '<body', '<main', '<link', '<script', 'ui-skip-link');
 });
 
+it('uses a dedicated shell header without combining topbar and shell header on the same element', function () {
+    $html = (string) $this->blade('<x-sui::app-shell title="Dashboard" mark="D">Content</x-sui::app-shell>');
+
+    expect($html)->toContain('<header class="ui-app-shell__header"', '>D</span>', 'Dashboard')
+        ->not->toContain('class="ui-app-shell__header ui-topbar"', 'class="ui-topbar ui-app-shell__header"');
+});
+
 it('renders sidebar navigation, controls and footer slots', function () {
     $html = (string) $this->blade(<<<'BLADE'
         <x-sui::app-shell brand="Acme" title="Dashboard" landmark="main">

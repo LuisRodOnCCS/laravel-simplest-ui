@@ -24,6 +24,12 @@
   compatibility, RTL/CSP/Livewire limitations and the single asset-load rule.
 - Tests for a fake consumer package, published overrides and both asset modes.
 
+### Changed
+
+- Update the bundled Simplest UI assets to 0.3.0.
+- Use a dedicated app shell header and align switch and radio group semantics
+  with the Simplest UI component contracts.
+
 - Make scrollable table regions keyboard-focusable and label them from their caption.
 - Add `x-sui::*` components for the documented Simplest UI CSS components, layouts helpers and Web Components.
 - Add a workbench demo with a Vite entrypoint that loads the public Simplest UI CSS and JavaScript exports.

@@ -4,8 +4,9 @@ The prompts in `evals.json` evaluate decisions the skill must make: compose
 existing primitives, select an existing interactive component, justify a new
 component only when composition is insufficient, integrate a Laravel application,
 develop a Laravel Composer package without duplicating assets, distinguish direct
-usage and local wrappers from the optional Laravel adapter, and supply JavaScript
-in a package build when interactive components require it.
+usage and local wrappers from the optional Laravel adapter, supply JavaScript
+in a package build when interactive components require it, and diagnose
+integration findings without automatically blaming the core or the adapter.
 
 ## Run an evaluation
 
@@ -31,5 +32,14 @@ in a package build when interactive components require it.
 - Direct Laravel usage does not assume `x-sui::*` exists. Existing local Blade
   wrappers retain their registered names; the optional Laravel adapter uses its
   own documented namespace and currently implemented asset contract.
+- Diagnostic responses identify the installed version and asset source, compare
+  against that version's contract, and inspect rendered HTML and loaded assets.
+- Diagnostic responses classify the cause, state confidence and missing evidence,
+  and name the repository that owns the smallest appropriate fix.
+- Missing documented attributes in a wrapper are not treated as a core defect, and
+  a reproducible failure of correct documented markup is not blamed on the
+  consumer.
+- Browser-specific observations are not promoted to universal requirements
+  without reproduction across the supported engines.
 
 Record the date, agent/version, fixture revision, prompt, output, and pass/fail result in a release or pull-request discussion, or in a versioned results file such as [RESULTS.md](./RESULTS.md). Historical results do not constitute a run of newly added or revised prompts.

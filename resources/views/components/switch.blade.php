@@ -13,6 +13,7 @@
 <label class="ui-switch" for="{{ $id }}">
     <input type="checkbox" {{ $attributes->merge([
         'id' => $id,
+        'role' => 'switch',
         'name' => $name,
         'value' => $value,
         'checked' => $isChecked,

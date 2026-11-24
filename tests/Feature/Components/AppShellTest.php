@@ -48,6 +48,21 @@ it('hides the sidebar when disabled', function () {
         ->toContain('Content', 'ui-container');
 });
 
+it('supports mutually exclusive sidebar modes', function (string $attribute, string $expected, string $absent) {
+    $html = (string) $this->blade('<x-sui::app-shell '.$attribute.'>Content</x-sui::app-shell>');
+
+    expect($html)->toContain($expected)->not->toContain($absent);
+})->with([
+    ['', 'ui-app-shell__sidebar--sticky', 'ui-app-shell__sidebar--scroll'],
+    ['sidebar-mode="scroll"', 'ui-app-shell__sidebar--scroll', 'ui-app-shell__sidebar--sticky'],
+    ['sidebar-mode="static"', 'ui-app-shell__sidebar', 'ui-app-shell__sidebar--sticky'],
+]);
+
+it('rejects an unsupported sidebar mode', function () {
+    expect(fn () => $this->blade('<x-sui::app-shell sidebar-mode="other" />'))
+        ->toThrow(ViewException::class, 'The sidebar mode must be sticky, scroll or static.');
+});
+
 it('forwards root attributes and uses the brand initial for the mark', function () {
     $html = (string) $this->blade('<x-sui::app-shell title="Dashboard" brand="Acme" id="embedded" class="custom-shell">Content</x-sui::app-shell>');
 

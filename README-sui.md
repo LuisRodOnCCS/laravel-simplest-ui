@@ -71,6 +71,9 @@ its document-scroll state; host mode must import the adapter JavaScript.
 Opt in to responsive navigation with `mobile-navigation` and a sidebar
 slot; the same navigation node moves into a drawer below 768px. See the main
 README for markup, translated labels and host-mode adapter imports.
+The sidebar defaults to `sidebar-mode="sticky"`; `scroll` and `static` select
+the other core behaviors. The section layout accepts the equivalent typed
+options in its `suiLayout` array.
 
 For two packages in the same application, exactly one layer must own the
 document and the asset directives. A package that returns an embedded view
@@ -119,7 +122,9 @@ The committed build records its upstream version; read it with
 `LaravelSimplestUi::bundledVersion()`. In `host` mode, install a compatible
 `@luisrodonccs/simplest-ui` version and upgrade both sides together. In `package`
 mode, the published build is the source of truth. The package does not enforce
-the match at runtime.
+the match at runtime. `app(\LaravelSimplestUi\LaravelSimplestUi\Assets::class)
+->publishedStatus()` explicitly checks the published CSS and JS against the
+installed build; see the main README for status values and republishing.
 
 ## Workbench demo
 

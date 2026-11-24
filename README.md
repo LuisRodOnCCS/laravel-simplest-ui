@@ -58,8 +58,8 @@ LaravelSimplestUi::bundledVersion(); // e.g. "0.3.1"
 - **`host` asset mode** serves the version installed in the host application.
   Install a compatible `@luisrodonccs/simplest-ui` release and keep it aligned
   with `bundledVersion()` when upgrading either side. The package does not
-  compare versions at runtime; the build test checks that the committed build
-  and `package-lock.json` agree.
+  compare versions at runtime; the repository's build test checks that the
+  committed build and development lockfile agree.
 - PHP 8.3+ and Laravel 12/13 are supported. Laravel 11 and PHP 8.2 are not.
 
 ## Installation
@@ -240,6 +240,13 @@ for the scroll state; package mode includes it. This tracks document scrolling,
 not a separately scrolling container. The optional global `bar` is independent
 and is not made sticky by these options.
 
+The sidebar defaults to `sidebar-mode="sticky"`: on desktop it remains visible
+and a long menu scrolls inside it. Choose `sidebar-mode="scroll"` for the core
+flowing sidebar with internal overflow, or `sidebar-mode="static"` for the
+unmodified sidebar. These core modifiers are inactive on mobile. If the
+application makes a global bar sticky, it owns its height and can set
+`--sui-app-shell-top-offset` accordingly.
+
 To opt into responsive sidebar navigation, pass `mobile-navigation` and a
 `sidebar` slot to `x-sui::app-shell` or `x-sui::layout`. Below 768px the same
 navigation node moves into a `sui-drawer`; on wider screens it returns to the
@@ -294,8 +301,24 @@ slot accepts document metadata, while a
 ```
 
 For section-based templates, extend `laravel-simplest-ui::layouts.app` and
-provide `title`, `content`, and optional `head`, `bar`, `brand`, `sidebar`, `controls`,
-`footer`, or `scripts` sections. The layout also renders the `sui-styles` and
+provide `title`, `content`, and optional `head`, `bar`, `brand`, `logo`,
+`sidebar`, `controls`, `footer`, or `scripts` sections. Pass typed options in
+the `suiLayout` array:
+
+```blade
+@extends('laravel-simplest-ui::layouts.app', ['suiLayout' => [
+    'sidebarMode' => 'sticky',
+    'mobileNavigation' => true,
+    'headerFloating' => true,
+    'navigationLabel' => 'Navigation',
+    'openNavigationLabel' => 'Open navigation',
+    'closeNavigationLabel' => 'Close navigation',
+]])
+```
+
+The array also accepts `variant`, `brand`, `mark`, `sidebar`, `headerSticky`,
+`lang`, `dir` and `theme`; use actual booleans for boolean options. Defaults
+match `x-sui::layout`. The layout also renders the `sui-styles` and
 `sui-scripts` stacks for additional assets; avoid loading Simplest UI twice.
 
 ## Using the layout from another package
@@ -451,12 +474,11 @@ To use a different layout with `@extends`, publish the config and point
 php artisan vendor:publish --tag="laravel-simplest-ui-lang"
 ```
 
-### Publishing and running the migrations
+### Migrations
 
-```bash
-php artisan vendor:publish --tag="laravel-simplest-ui-migrations"
-php artisan migrate
-```
+No database migration is needed to use the UI. The currently shipped
+`laravel-simplest-ui-migrations` tag contains only a placeholder migration;
+do not publish or run it.
 
 ### Publishing the public assets
 
@@ -490,6 +512,25 @@ composer update luisrodonccs/laravel-simplest-ui
 
 - Check `LaravelSimplestUi::bundledVersion()` against the npm version in `host`
   mode, and review [UPGRADING.md](UPGRADING.md) for breaking changes.
+
+To explicitly diagnose the published `package` assets, for example in a
+deployment check, use:
+
+```php
+use LaravelSimplestUi\LaravelSimplestUi\Assets;
+
+$status = app(Assets::class)->publishedStatus();
+// current, missing, invalid, or outdated
+```
+
+The check compares the published manifest entries and CSS/JS file contents to
+the installed package build. `missing` means the published manifest is absent;
+`invalid` means the manifest or a referenced file is invalid or missing;
+`outdated` means a valid entry or its contents differs. Run
+`php artisan vendor:publish --tag=laravel-simplest-ui-assets --force` for a
+non-current publication. This is an explicit, non-blocking diagnostic: normal
+rendering does not run it or detect version drift, and it does not inspect a
+host application's npm assets. Existing missing/invalid asset errors still apply.
 
 ## Known limitations
 

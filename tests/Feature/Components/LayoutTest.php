@@ -59,6 +59,42 @@ it('supports the extends and sections layout', function () {
         ->and(substr_count($html, '<main'))->toBe(1);
 });
 
+it('forwards typed options through the section layout', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        @extends('laravel-simplest-ui::layouts.app', ['suiLayout' => [
+            'brand' => 'Workspace', 'mark' => 'W', 'lang' => 'es', 'dir' => 'ltr',
+            'theme' => 'dark', 'sidebarMode' => 'scroll', 'mobileNavigation' => true,
+            'headerFloating' => true, 'navigationLabel' => 'Menú',
+            'openNavigationLabel' => 'Abrir', 'closeNavigationLabel' => 'Cerrar',
+        ]])
+        @section('title', 'Panel')
+        @section('sidebar')
+            <nav>Navigation</nav>
+        @endsection
+        @section('content')
+            Content
+        @endsection
+        BLADE);
+
+    expect($html)->toContain('lang="es" dir="ltr" data-theme="dark"', 'Workspace',
+        'ui-app-shell__sidebar--scroll', 'ui-app-shell__header--floating',
+        'data-sui-mobile-navigation', 'label="Menú"', 'aria-label="Abrir"', 'aria-label="Cerrar"');
+});
+
+it('supports the auth variant and logo in the section layout', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        @extends('laravel-simplest-ui::layouts.app', ['suiLayout' => ['variant' => 'auth', 'sidebar' => false]])
+        @section('logo')
+            Logo
+        @endsection
+        @section('content')
+            Sign in
+        @endsection
+        BLADE);
+
+    expect($html)->toContain('Logo', 'Sign in')->not->toContain('<aside', '<header');
+});
+
 it('renders host asset stacks once in the document', function () {
     $html = (string) $this->blade(<<<'BLADE'
         @push('sui-styles')

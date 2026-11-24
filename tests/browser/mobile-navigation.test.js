@@ -83,6 +83,48 @@ for (const [name, engine] of Object.entries(engines)) {
             assert.equal(await sidebar.locator(nav).count(), 1);
             assert.equal(await trigger.isVisible(), false);
             assert.equal(await page.evaluate(() => document.activeElement.closest('[data-sui-navigation-sidebar]') !== null), true);
+            await page.evaluate(() => {
+                const nav = document.querySelector('[data-sui-navigation-sidebar] nav');
+                for (let i = 0; i < 40; i++) {
+                    const link = document.createElement('a');
+                    link.href = `#extra-${i}`;
+                    link.textContent = `Extra ${i}`;
+                    link.className = 'ui-nav__item';
+                    nav.append(link);
+                }
+                window.scrollTo(0, 500);
+            });
+            const sticky = await sidebar.evaluate((element) => {
+                const style = getComputedStyle(element);
+                const before = element.getBoundingClientRect().top;
+                element.scrollTop = element.scrollHeight;
+                const last = element.querySelector('nav a:last-child').getBoundingClientRect();
+                const bounds = element.getBoundingClientRect();
+                return {
+                    position: style.position, before, scrollTop: element.scrollTop,
+                    lastVisible: last.bottom <= bounds.bottom && last.top >= bounds.top,
+                };
+            });
+            assert.equal(sticky.position, 'sticky');
+            assert.ok(Math.abs(sticky.before) <= 1);
+            assert.ok(sticky.scrollTop > 0);
+            assert.equal(sticky.lastVisible, true);
+            for (const mode of ['scroll', 'static']) {
+                const result = await sidebar.evaluate((element, selected) => {
+                    element.classList.remove('ui-app-shell__sidebar--sticky', 'ui-app-shell__sidebar--scroll');
+                    if (selected === 'scroll') element.classList.add('ui-app-shell__sidebar--scroll');
+                    const last = element.querySelector('nav a:last-child');
+                    last.scrollIntoView({ block: 'nearest' });
+                    const rect = last.getBoundingClientRect();
+                    const bounds = element.getBoundingClientRect();
+                    return {
+                        position: getComputedStyle(element).position,
+                        visible: rect.top >= 0 && rect.bottom <= innerHeight && rect.top >= bounds.top && rect.bottom <= bounds.bottom,
+                    };
+                }, mode);
+                assert.equal(result.position, 'static');
+                assert.equal(result.visible, true);
+            }
             await page.evaluate(async () => {
                 const filters = document.querySelector('#filters');
                 filters.open = true;

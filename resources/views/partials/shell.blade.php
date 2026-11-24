@@ -21,7 +21,7 @@
             <div class="ui-app-shell__bar">{{ $barSlot }}</div>
         @endisset
         @if ($showSidebar)
-            <aside class="ui-app-shell__sidebar" @if ($responsiveNavigation) data-sui-navigation-sidebar @endif>
+            <aside @class(['ui-app-shell__sidebar', 'ui-app-shell__sidebar--sticky' => $sidebarMode === 'sticky', 'ui-app-shell__sidebar--scroll' => $sidebarMode === 'scroll']) @if ($responsiveNavigation) data-sui-navigation-sidebar @endif>
                 <div class="ui-app-shell__brand">
                     {{ $brandSlot ?? $brandText }}
                 </div>

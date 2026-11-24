@@ -1,7 +1,7 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
     "name": "luisrodonccs/laravel-simplest-ui",
-    "description": "",
+    "description": "Blade components and layouts for Simplest UI in Laravel applications and packages.",
     "keywords": [
         "laravel",
         "luisrodonccs",

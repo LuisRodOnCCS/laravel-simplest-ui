@@ -91,9 +91,13 @@ components may intentionally override individual package components:
 - `header-sticky` enables the core sticky header; `header-floating` also
   enables its floating-on-document-scroll state. Host mode needs the adapter
   JavaScript import above. These options do not make the global bar sticky.
+- The desktop sidebar defaults to `sidebar-mode="sticky"`; use `scroll` or
+  `static` for the other core behaviors. For a sticky global bar, the host
+  owns its height and the `--sui-app-shell-top-offset` value.
 - `x-sui::layout` provides a complete document, skip link and main landmark;
   it invokes `@suiStyles` and `@suiScripts` automatically. Section-based views
-  can extend `laravel-simplest-ui::layouts.app`.
+  can extend `laravel-simplest-ui::layouts.app` and pass typed layout options
+  through the `suiLayout` array.
 
 ### 4. Compose with other packages
 
@@ -108,6 +112,10 @@ Read `LaravelSimplestUi::bundledVersion()` and keep a `host`-mode
 `@luisrodonccs/simplest-ui` dependency compatible with it. In `package` mode the
 published build is authoritative. The package does not compare versions at
 runtime.
+For an explicit non-blocking package-mode publication check, call
+`app(\LaravelSimplestUi\LaravelSimplestUi\Assets::class)->publishedStatus()`;
+`missing`, `invalid` or `outdated` means the assets need investigation or
+republishing. This does not inspect host npm assets.
 
 ## Rules, References, and Templates
 

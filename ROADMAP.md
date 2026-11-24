@@ -11,6 +11,58 @@ assets CI job remain unverified. Review and authorization for commit/push, and
 Phase 7 (`laravel-folios`), remain. Historical 0.3.0 audit notes below describe
 their checkpoints rather than the current release status.
 
+## Pre-release alignment follow-up
+
+Before creating a remote repository or integrating `laravel-folios`, review the
+package as a whole. This follow-up supersedes any earlier implication that the
+previous commit alone completed the release review.
+
+- [x] Align all layout entrypoints. `app-shell`, `layout` and the section-based
+  layout must expose consistent app/auth, sidebar visibility and mode, mobile
+  navigation and labels, and sticky/floating header options. Document-level
+  locale, direction and theme belong to full-document layouts. Section-based
+  options use typed `suiLayout` values, not text sections for booleans.
+  Implemented and covered by Blade tests; full downstream integration remains.
+- [x] Default the desktop sidebar to upstream sticky behavior; offer `sticky`,
+  `scroll`, and `static` modes. Validate long navigation, mobile fallback,
+  focus, overlays and both asset modes. The application owns sticky global bar
+  positioning, measurement and `--sui-app-shell-top-offset`.
+  Implemented using upstream classes. Chromium, Firefox and WebKit passed the
+  workbench host browser suite, including sticky positioning and access to the
+  last item of a long menu in all three modes; scroll/static modifiers were
+  switched in the browser and their Blade rendering is separately tested. The
+  earlier sticky suite also passed with published package assets using a
+  temporary Testbench setup. Broader embedding coverage remains open.
+- [x] Define and test detection or diagnosis of published assets that do not
+  match the installed package. Preserve hashed files and explicit republishing;
+  do not silently enforce host npm versions or automatically delete old assets.
+  Decision: explicit non-blocking `Assets::publishedStatus()` reports current,
+  missing, invalid or outdated by comparing published manifest entries and
+  CSS/JS contents with the installed build. Rendering does not run the check.
+  Publication, stale filenames or contents, invalid/missing files and forced
+  republishing are tested. Full `composer test` passed: 134 tests / 502
+  assertions, PHPStan, Pint and 100% type coverage.
+- [x] Review distribution contents while preserving runtime resources, host
+  adapter CSS/JS, bundled assets, notices and the Boost skill.
+  A Git archive of `HEAD` using the working-tree export attributes retained
+  these resources and excluded the development-only npm manifests and Vite
+  configs. Archive contents came from `HEAD`, not uncommitted changes; a
+  release archive and actual Composer dist install still require verification
+  after committing. Source installs may contain development files regardless
+  of archive exclusions. Placeholders remain included until their planned
+  cleanup because the provider still registers them.
+- [ ] Define whether and how installation should offer Blade or Livewire.
+  Attribute forwarding alone is not validated Livewire integration; investigate
+  navigation and initialization before promising support or adding commands.
+- [ ] Only after the above decisions, remove or replace unused scaffold
+  resources and their registrations, tests and documentation. The currently
+  published placeholder migration creates a real, unnecessary table; routes,
+  translation, view and command are also placeholders. Do not instruct
+  consumers to run that migration as an installation requirement.
+- [ ] Validate a Laravel host and an intermediate package, both asset ownership
+  modes, published upgrades and the layout contracts. Document remaining
+  manual assistive-technology and CI limitations.
+
 ---
 
 ## 1. Objective

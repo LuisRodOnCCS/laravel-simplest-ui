@@ -71,6 +71,11 @@ compare the installed npm version with
   current bundled Simplest UI version is 0.3.1; verify the published assets
   after upgrading.
 
+For a non-blocking deployment check, call
+`app(\LaravelSimplestUi\LaravelSimplestUi\Assets::class)->publishedStatus()`.
+It reports `current`, `missing`, `invalid` or `outdated` for the published CSS
+and JavaScript; see the main README for details.
+
 ### Optional shell behavior
 
 The `bar` slot is independent of the contextual header. `mobile-navigation`
@@ -79,3 +84,8 @@ opts in to the drawer below 768px when an app shell has a sidebar slot.
 enables its document-scroll state. These options do not make the global bar
 sticky. They apply to `x-sui::app-shell` and `x-sui::layout`; see the main
 README for labels, fallback behavior and asset requirements.
+
+The sidebar now defaults to the core sticky behavior on desktop, including
+internal scrolling for a long menu. Set `sidebar-mode="scroll"` or
+`sidebar-mode="static"` to opt out. The section layout accepts equivalent
+typed options through `suiLayout`; see the main README.

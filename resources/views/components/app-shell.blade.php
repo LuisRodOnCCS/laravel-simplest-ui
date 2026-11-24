@@ -5,6 +5,7 @@
     'landmark' => 'div',
     'mainId' => null,
     'mobileNavigation' => false,
+    'sidebarMode' => 'sticky',
     'headerSticky' => false,
     'headerFloating' => false,
     'navigationLabel' => 'Navigation',
@@ -19,6 +20,10 @@
 
     if (! in_array($landmark, ['main', 'div'], true)) {
         throw new InvalidArgumentException('The app shell landmark must be main or div.');
+    }
+
+    if (! in_array($sidebarMode, ['sticky', 'scroll', 'static'], true)) {
+        throw new InvalidArgumentException('The sidebar mode must be sticky, scroll or static.');
     }
 
     $brandText = $attributes->get('brand', config('app.name'));

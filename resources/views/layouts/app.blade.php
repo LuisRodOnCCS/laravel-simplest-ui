@@ -1,9 +1,28 @@
-<x-sui::layout :title="trim($__env->yieldContent('title', config('app.name')))">
+<x-sui::layout
+    :title="trim($__env->yieldContent('title', config('app.name')))"
+    :variant="$suiLayout['variant'] ?? 'app'"
+    :brand="$suiLayout['brand'] ?? config('app.name')"
+    :mark="$suiLayout['mark'] ?? null"
+    :sidebar="$suiLayout['sidebar'] ?? true"
+    :sidebar-mode="$suiLayout['sidebarMode'] ?? 'sticky'"
+    :mobile-navigation="$suiLayout['mobileNavigation'] ?? false"
+    :header-sticky="$suiLayout['headerSticky'] ?? false"
+    :header-floating="$suiLayout['headerFloating'] ?? false"
+    :navigation-label="$suiLayout['navigationLabel'] ?? 'Navigation'"
+    :open-navigation-label="$suiLayout['openNavigationLabel'] ?? 'Open navigation'"
+    :close-navigation-label="$suiLayout['closeNavigationLabel'] ?? 'Close navigation'"
+    :lang="$suiLayout['lang'] ?? null"
+    :dir="$suiLayout['dir'] ?? null"
+    :theme="$suiLayout['theme'] ?? null"
+>
     @hasSection('head')
         <x-slot:head>@yield('head')</x-slot:head>
     @endif
     @hasSection('brand')
         <x-slot:brand>@yield('brand')</x-slot:brand>
+    @endif
+    @hasSection('logo')
+        <x-slot:logo>@yield('logo')</x-slot:logo>
     @endif
     @hasSection('bar')
         <x-slot:bar>@yield('bar')</x-slot:bar>

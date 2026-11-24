@@ -14,6 +14,8 @@
 
 ### Added
 
+- An explicit, non-blocking `Assets::publishedStatus()` diagnostic for
+  published package CSS and JavaScript drift.
 - `x-sui::app-shell` with app and auth variants, configurable landmarks,
   `sidebar=false`, and brand/controls/footer slots.
 - An optional shell-wide bar slot and opt-in mobile sidebar navigation using
@@ -30,6 +32,9 @@
 
 ### Changed
 
+- Default the desktop sidebar to the core sticky behavior and expose sticky,
+  scroll and static sidebar modes. Section-based layouts accept typed shell
+  options through `suiLayout`.
 - Update the bundled Simplest UI assets to 0.3.1.
 - Preserve caller-provided form descriptions alongside generated help and error
   references, and expose explicitly named table wrappers as regions.

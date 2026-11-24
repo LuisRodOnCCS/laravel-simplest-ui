@@ -15,4 +15,8 @@
 /CLAUDE.md          export-ignore
 /AGENTS.md          export-ignore
 /AGENTS_PACKAGE.md  export-ignore
+/package.json       export-ignore
+/package-lock.json  export-ignore
+/vite.config.js     export-ignore
+/vite.config.package.js export-ignore
 /public/build/assets/*.js whitespace=-trailing-space

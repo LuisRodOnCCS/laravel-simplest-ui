@@ -14,6 +14,8 @@
 
 ### Added
 
+- A browser event bridge for opening and closing drawers and modals from
+  Livewire actions without duplicating the Web Component behavior.
 - An explicit, non-blocking `Assets::publishedStatus()` diagnostic for
   published package CSS and JavaScript drift.
 - `x-sui::app-shell` with app and auth variants, configurable landmarks,
@@ -32,6 +34,8 @@
 
 ### Changed
 
+- Reinitialize responsive navigation and floating headers after Livewire
+  navigation; full Livewire compatibility remains under investigation.
 - Default the desktop sidebar to the core sticky behavior and expose sticky,
   scroll and static sidebar modes. Section-based layouts accept typed shell
   options through `suiLayout`.

@@ -54,6 +54,138 @@ previous commit alone completed the release review.
 - [ ] Define whether and how installation should offer Blade or Livewire.
   Attribute forwarding alone is not validated Livewire integration; investigate
   navigation and initialization before promising support or adding commands.
+  - [ ] Establish the supported Laravel/Livewire version matrix and document
+    Blade as the default, with Livewire optional for consuming applications.
+    - [x] Select Blade as the base and keep Livewire optional, without a
+      production dependency.
+    - [x] Exercise the focused fixture against Laravel 12.74.0 and 13.44.1
+      with Livewire 3.8.12 and 4.4.10 on PHP 8.4.27.
+    - [ ] Define and publish the supported version range only after completing
+      the remaining integration and compatibility checks.
+    Registry metadata inspected on 2026-11-24: Livewire 3.8.12 and 4.4.10
+    both declare PHP ^8.1 and Illuminate 10–13, so Laravel 12/13 with PHP
+    8.3+ is dependency-compatible for those releases. This is a candidate
+    matrix, not verified behavioral support for either major or every minor.
+    Test both majors and both Laravel versions before making support claims;
+    do not add Livewire as a production dependency.
+  - [ ] Create a reproducible Livewire test environment covering Blade controls,
+    Web Components, shell navigation, DOM updates and `wire:navigate`.
+    - [x] Add the isolated Composer fixture and instructions for server-side
+      tests and browser probes.
+    - [x] Cover a Blade input, validation/action, drawer and modal forms,
+      mobile navigation, floating header and two `wire:navigate` transitions.
+    - [x] Repeat the listener-cycle and dynamic-tab probes in Laravel 12/13
+      and both asset modes for the selected Livewire releases.
+    - [ ] Validate the agreed consumer workflows in an independent Laravel host;
+      investigate additional component/lifecycle scenarios only if reproduced.
+      Sandbox `R:\Laragon\www\larevel-sui-sandbox` starts from Laravel 13.44.1
+      and its own initial commit. Livewire 4.4.10 was installed first, followed
+      by this package through a local Composer path junction to the current
+      working tree; package discovery and the two default Laravel tests passed.
+      This confirms installation order only, not browser integration or a
+      released Composer artifact; the junction exercises the package working
+      tree rather than a release bundle.
+      The sandbox now has two package-mode pages with Livewire forms, dynamic
+      tabs, drawer/modal and `wire:navigate`; its HTTP tests pass with one
+      published CSS/JS asset each. A Chromium mobile probe exposed a new
+      composition issue: when the drawer is rendered inside a hovered
+      `ui-card`, the card's computed transform creates a stacking/containing
+      context, and the floating header intercepted clicks on the drawer form.
+      The sandbox composition was subsequently changed to place the Livewire
+      overlay components outside the transforming card. The same independent
+      host, in package mode, then passed focused form, validation, dynamic tab,
+      drawer/modal and `wire:navigate` checks in Chromium, Firefox and WebKit;
+      hit-testing placed both overlays above the header. The original nested
+      card case remains an identified composition limitation, not a core fix
+      or a guarantee for other transformed ancestors. The browser probes were
+      temporary.
+      A separate upstream investigation handoff is recorded in
+      `audits/overlay-transformed-ancestor.md`; a raw upstream-only reproduction
+      remains pending.
+      The independent sandbox subsequently built its own Vite entries against
+      npm 0.3.1 and the Composer adapter in host mode. Its PHP tests passed in
+      both asset modes, and a focused mobile browser probe passed in Chromium,
+      Firefox and WebKit for form validation, tabs, overlays, navigation and
+      header hit-testing. No package assets were requested in host mode. Vite
+      emits preload links as well as the actual stylesheet/module tags; an
+      additional CSS request was observed across `wire:navigate`, so the check
+      is one asset source and one stylesheet/module tag per document, not a
+      claim that navigation never requests CSS again. This validates Laravel
+      13.44.1 and Livewire 4.4.10, not the full consumer/version matrix.
+    Preliminary only: an isolated temporary Composer project resolved Laravel
+    12.74.0, Testbench 10.12.0 and Livewire 4.4.10 on PHP 8.4.27, and
+    `composer check-platform-reqs` passed. A separate checked-in Composer
+    fixture at `tests/Fixtures/Livewire` now tests server-side Blade input
+    rendering, Livewire validation and an action: Laravel 13.44.1, Testbench
+    11.3.0, Livewire 4.4.10, PHP 8.4.27 passed one test / six assertions.
+    Its version ranges are not a lockfile or a verified matrix. A focused
+    browser fixture now covers a browser form,
+    two `wire:navigate` transitions, mobile drawer, Escape, scroll unlock and
+    floating-header scroll state. It passed on Laravel 13.44.1 / PHP 8.4.27
+    with Livewire 3.8.12 and 4.4.10, in Chromium, Firefox and WebKit, for
+    published package assets and a host build copied from the workbench.
+    The same focused browser scenarios and both asset modes also passed on
+    Laravel 12.74.0 / Testbench 10.12.0 / PHP 8.4.27 for both Livewire
+    versions. This covers selected releases only, not every supported PHP,
+    Laravel or Livewire version; independent host apps and broader DOM updates
+    remain untested. Drawer and modal coverage is detailed below.
+  - [ ] Fix only demonstrated integration failures, preserving native core
+    behavior, asset ownership, focus and cleanup across navigation.
+    - [x] Reinitialize the responsive shell after Livewire navigation.
+    - [x] Provide the documented event bridge for drawer/modal actions and
+      verify the targeted `wire:ignore.self` composition.
+    - [ ] Investigate further failures only when reproduced by the remaining
+      lifecycle and consumer tests.
+    Fixed the reproduced failure where a newly navigated page did not initialize
+    its menu. The adapter re-runs initialization on `livewire:navigated`, drops
+    media listeners for disconnected shells and updates current floating headers.
+    Further lifecycle and integration scenarios remain open.
+    On Laravel 12.74 / PHP 8.4, Livewire 3.8.12 and 4.4.10 in three engines,
+    a Livewire-owned drawer and modal closed when a validation update removed
+    the core-managed `open` attribute. Applying `wire:ignore.self` to those
+    specific hosts preserved open state while child errors and values updated;
+    Escape, scroll unlocking and focus restoration passed with an explicitly
+    focused stable opener. Livewire cannot update host attributes under this
+    pattern. That initial test used package asset mode; subsequent host and
+    Laravel 13 results follow.
+    The adapter now bridges bubbling `sui:overlay-open` and `sui:overlay-close`
+    events with an exact ID to registered drawer/modal APIs; invalid, missing
+    and unsupported targets are ignored. A Livewire form tested opening,
+    preserving state on validation failure, closing after a successful save,
+    focus restoration and re-opening after navigation in Chromium, Firefox
+    and WebKit, with Livewire 3.8.12/4.4.10, Laravel 12.74, PHP 8.4.27,
+    and both host-workbench and published package asset modes. The same focused
+    bridge and overlay scenarios passed on Laravel 13.44.1 / Testbench 11.3.0
+    for both Livewire versions, both asset modes and all three engines. Wider
+    lifecycle cases and independent host applications remain open.
+    Further lifecycle probe: programmatic `Livewire.navigate()` while a drawer,
+    modal or mobile navigation drawer was open released the scroll lock, left
+    no open replacement overlay, and allowed the new mobile menu to open and
+    close. It passed in Chromium, Firefox and WebKit with Laravel 13.44.1,
+    PHP 8.4.27 and Livewire 3.8.12/4.4.10 in both asset modes. A focused
+    single-close-call assertion after repeated navigation additionally passed
+    with Livewire 3.8.12 and package assets; this is not proof of the absence
+    of every possible listener leak or focus-management issue.
+    An instrumented Chromium probe (`tests/Fixtures/Livewire/lifecycle.mjs`)
+    observed bridge, scroll and responsive `matchMedia` listener registration
+    counts through 20 shell/plain navigation cycles and viewport changes.
+    Counts remained stable and the responsive count dropped to zero on the
+    plain page, with Livewire 3.8.12/4.4.10, Laravel 12.74.0/13.44.1,
+    PHP 8.4.27 and both package assets and the workbench host build. This is
+    not a garbage-collection or general leak audit.
+    A Livewire action adding a tab inside `sui-tabs` with `wire:ignore.self`
+    and selecting it passed in Chromium, Firefox and WebKit for both Livewire
+    versions on Laravel 12.74.0/13.44.1 / PHP 8.4.27 with both asset modes.
+    Other dynamic tab operations and other versions remain unverified.
+  - [ ] Add regression tests and document the verified compatibility matrix,
+    limitations and host/package asset requirements.
+    - [x] Keep the focused fixture and browser regression cases in the repository,
+      and document the event bridge, asset imports and `wire:ignore.self` tradeoff.
+    - [ ] Publish the support matrix referenced in the version-matrix item
+      after the independent consumer validation; do not duplicate the task.
+  - [ ] Design installation and diagnostic commands after integration decisions;
+    never overwrite consumer configuration or layouts without explicit consent.
+  Filament is a separate, deferred integration, not an installation alternative.
 - [ ] Only after the above decisions, remove or replace unused scaffold
   resources and their registrations, tests and documentation. The currently
   published placeholder migration creates a real, unnecessary table; routes,

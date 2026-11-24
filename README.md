@@ -544,6 +544,30 @@ host application's npm assets. Existing missing/invalid asset errors still apply
 - **Livewire:** components forward unknown attributes, including `wire:model` and
   `wire:navigate`. Keep the single asset load when using `wire:navigate`, and
   ensure scripts added through `@stack('sui-scripts')` are navigation-safe.
+  The adapter reinitializes responsive navigation and floating headers after
+  `livewire:navigated`; only focused integration cases have been verified, not
+  the complete Livewire/component compatibility matrix.
+  When a Livewire component renders a `sui-drawer` or `sui-modal` that manages
+  its own `open` property, use `wire:ignore.self` on the wrapper if Livewire
+  updates its children. This prevents Livewire from resetting the element's
+  attributes while allowing child updates; it also means Livewire cannot update
+  that element's own attributes. Control opening and closing through the Web
+  Component API instead. The adapter also accepts bubbling browser events from
+  Livewire actions:
+
+  ```php
+  $this->dispatch('sui:overlay-open', id: 'customer-drawer');
+  $this->dispatch('sui:overlay-close', id: 'customer-drawer');
+  ```
+
+  Dispatch the close event only after successful validation. The bridge acts on
+  an existing, registered `sui-drawer` or `sui-modal` with that exact ID; missing,
+  invalid or other elements are ignored. It uses the core `open` property and
+  `close()` method. Events must bubble to `document` (do not use Livewire's
+  `self()` dispatch). In `host` mode import the adapter's
+  `resources/js/mobile-navigation.js` and register the relevant Web Components;
+  `package` mode includes the bridge. Verify focus restoration for the
+  application's opener.
 - **Asset duplication:** the package cannot detect a second Simplest UI load
   caused by another package or a custom layout. Verify one stylesheet and one
   module script per document in integration tests.

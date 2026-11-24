@@ -108,6 +108,9 @@ from its Composer vendor directory and register `sui-drawer`, as shown in the
 main README. `header-floating` also requires the adapter JavaScript, even without
 mobile navigation. Package mode includes these assets and the drawer
 implementation in its published build.
+The same adapter JavaScript supplies the `sui:overlay-open` and
+`sui:overlay-close` event bridge for registered drawers and modals. See the main
+README for the Livewire example and `wire:ignore.self` tradeoff.
 
 In `host` mode, import these files once from the host Vite entrypoint and keep
 `laravel-simplest-ui.assets.vite` aligned with that input list. In `package`

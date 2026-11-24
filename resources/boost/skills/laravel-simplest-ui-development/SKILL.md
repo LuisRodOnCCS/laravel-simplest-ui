@@ -135,7 +135,16 @@ republishing. This does not inspect host npm assets.
 - `x-sui::progress` uses an inline width style; strict CSP policies need a nonce,
   hash or custom markup. Module scripts must be allowed by `script-src`.
 - Livewire attributes are forwarded, but the single asset load still applies,
-  including with `wire:navigate`.
+  including with `wire:navigate`. The adapter reinitializes navigation and
+  floating headers after `livewire:navigated`; other Livewire and Web Component
+  interactions require application-specific verification.
+- For a Livewire-rendered drawer or modal managing its own `open` property,
+  `wire:ignore.self` preserves its attributes while children update. Livewire
+  cannot then update the host element's attributes. Dispatch bubbling
+  `sui:overlay-open` or `sui:overlay-close` with `id: 'element-id'` from a
+  Livewire action to use the adapter bridge. Host mode must import
+  `resources/js/mobile-navigation.js` and register the Web Component; package
+  mode includes the bridge. Missing or unsupported targets are ignored.
 - For local package development, the workbench owns
   `workbench/resources/css/simplest-ui.css` and
   `workbench/resources/js/simplest-ui.js` through Vite.

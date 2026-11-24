@@ -1,4 +1,29 @@
+const navigationCleanups = new Map();
+
+const handleOverlayEvent = (event, action) => {
+    const id = event.detail?.id;
+    if (typeof id !== 'string' || !id) return;
+
+    const element = document.getElementById(id);
+    if (!element || !['sui-drawer', 'sui-modal'].includes(element.localName) || !customElements.get(element.localName)) return;
+
+    if (action === 'open') {
+        element.open = true;
+    } else if (typeof element.close === 'function') {
+        element.close();
+    }
+};
+
+document.addEventListener('sui:overlay-open', (event) => handleOverlayEvent(event, 'open'));
+document.addEventListener('sui:overlay-close', (event) => handleOverlayEvent(event, 'close'));
+
 const initializeNavigation = () => {
+    navigationCleanups.forEach((cleanup, root) => {
+        if (!root.isConnected) {
+            cleanup();
+            navigationCleanups.delete(root);
+        }
+    });
     document.querySelectorAll('[data-sui-mobile-navigation]:not([data-sui-navigation-ready])').forEach((root) => {
         const sidebar = root.querySelector('[data-sui-navigation-sidebar]');
         const content = root.querySelector('[data-sui-navigation-content]');
@@ -43,27 +68,26 @@ const initializeNavigation = () => {
             }
         });
         media.addEventListener('change', moveNavigation);
+        navigationCleanups.set(root, () => media.removeEventListener('change', moveNavigation));
         moveNavigation();
         drawer.hidden = false;
         root.setAttribute('data-sui-navigation-ready', '');
     });
 };
 
-const initializeFloatingHeaders = () => {
-    const headers = document.querySelectorAll('[data-sui-floating-header]');
-    if (!headers.length) return;
-
-    const update = () => {
-        headers.forEach((header) => header.classList.toggle('ui-app-shell__header--scrolled', window.scrollY > 0));
-    };
-    window.addEventListener('scroll', update, { passive: true });
-    update();
+const updateFloatingHeaders = () => {
+    document.querySelectorAll('[data-sui-floating-header]').forEach((header) => {
+        header.classList.toggle('ui-app-shell__header--scrolled', window.scrollY > 0);
+    });
 };
 
 const start = () => {
-    initializeFloatingHeaders();
+    updateFloatingHeaders();
     customElements.whenDefined('sui-drawer').then(initializeNavigation);
 };
+
+window.addEventListener('scroll', updateFloatingHeaders, { passive: true });
+document.addEventListener('livewire:navigated', start);
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', start, { once: true });

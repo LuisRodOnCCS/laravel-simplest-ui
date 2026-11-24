@@ -3,6 +3,7 @@
  * host Laravel application is expected to load in production.
  */
 import '@luisrodonccs/simplest-ui/components.js';
+import '../../../resources/js/mobile-navigation.js';
 import { SuiToast } from '@luisrodonccs/simplest-ui/components/toast';
 
 window.SuiToast = SuiToast;

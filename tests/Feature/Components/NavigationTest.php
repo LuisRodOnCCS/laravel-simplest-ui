@@ -25,6 +25,13 @@ it('renders disabled navigation links', function () {
         ->assertSee('ui-nav__item--disabled', false);
 });
 
+it('renders native disabled navigation actions without a link target', function () {
+    $html = (string) $this->blade('<x-sui::nav-item disabled>Action</x-sui::nav-item>');
+
+    expect($html)->toContain('<button', 'type="button"', 'disabled', 'ui-nav__item--disabled')
+        ->not->toContain('<a ', 'href=');
+});
+
 it('falls back to a button when no href is given', function () {
     expect(normalizeHtml((string) $this->blade('<x-sui::nav-item>Action</x-sui::nav-item>')))
         ->toContain('<button type="button" class="ui-nav__item">Action</button>');

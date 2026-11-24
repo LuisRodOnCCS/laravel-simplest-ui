@@ -114,3 +114,47 @@ it('renders the drawer example in the workbench', function () {
         ->toContain('<sui-drawer')
         ->toContain('class="ui-button ui-button--primary"');
 });
+
+it('omits false overlay boolean props while forwarding custom close controls', function (string $component) {
+    $html = (string) $this->blade(<<<BLADE
+        <x-sui::{$component} label="Filters" :open="false" :disable-backdrop-close="false" hide-close-button class="consumer-dialog">
+            Content
+            <x-slot:footer><button type="button">Close filters</button></x-slot:footer>
+        </x-sui::{$component}>
+        BLADE);
+
+    expect($html)->toContain('hide-close-button', 'consumer-dialog', 'slot="footer"', 'Close filters')
+        ->not->toContain(' disable-backdrop-close', ' open');
+})->with(['modal', 'drawer']);
+
+it('forwards caller classes and children to the toast', function () {
+    $html = (string) $this->blade('<x-sui::toast title="Saved" class="consumer-toast"><strong>Extra</strong></x-sui::toast>');
+
+    expect($html)->toContain('class="consumer-toast"', '<strong>Extra</strong>', 'title="Saved"');
+});
+
+it('forwards disabled tab attributes and independent panel identities', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-sui::tabs value="first">
+            <x-sui::tab name="first" label="First">One</x-sui::tab>
+            <x-sui::tab name="second" label="Second" disabled>Two</x-sui::tab>
+        </x-sui::tabs>
+        BLADE);
+
+    expect($html)->toContain('data-tab="first"', 'data-tab="second"', 'label="Second" disabled');
+});
+
+it('renders independent accordion identifiers and forwards disabled state', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-sui::accordion multiple>
+            <x-sui::accordion-item title="First">First content</x-sui::accordion-item>
+            <x-sui::accordion-item title="Second" disabled>Second content</x-sui::accordion-item>
+        </x-sui::accordion>
+        BLADE);
+
+    preg_match_all('/id="(sui-accordion-item-[a-z0-9]{8})"/', $html, $matches);
+
+    expect($matches[1])->toHaveCount(2)
+        ->and($matches[1][0])->not->toBe($matches[1][1])
+        ->and($html)->toContain('multiple', 'disabled', 'First content', 'Second content');
+});

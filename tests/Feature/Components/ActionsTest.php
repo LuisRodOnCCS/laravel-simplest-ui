@@ -79,3 +79,13 @@ it('renders skeletons with a variant class and hidden from assistive tech', func
         ->assertSee('class="ui-skeleton ui-skeleton--avatar"', false)
         ->assertSee('aria-hidden="true"', false);
 });
+
+it('renders one caller-specified role on status components', function (string $component, string $role) {
+    $html = (string) $this->blade("<x-sui::{$component} role=\"{$role}\" />");
+
+    expect($html)->toContain("role=\"{$role}\"")
+        ->and(substr_count($html, 'role='))->toBe(1);
+})->with([
+    ['spinner', 'img'],
+    ['progress', 'meter'],
+]);

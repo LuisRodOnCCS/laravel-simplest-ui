@@ -65,6 +65,12 @@ workbench demo.
 `<main>`. Use `landmark="main"` only when the surrounding document has none.
 Published component views take precedence over the package catalog; components
 that are not published continue to resolve from the package.
+The optional `bar` slot adds a shell-wide bar independently of the contextual
+header. `header-sticky` enables the sticky header and `header-floating` adds
+its document-scroll state; host mode must import the adapter JavaScript.
+Opt in to responsive navigation with `mobile-navigation` and a sidebar
+slot; the same navigation node moves into a drawer below 768px. See the main
+README for markup, translated labels and host-mode adapter imports.
 
 For two packages in the same application, exactly one layer must own the
 document and the asset directives. A package that returns an embedded view
@@ -92,6 +98,13 @@ The two modes must not be loaded together.
 // resources/js/simplest-ui.js
 import "@luisrodonccs/simplest-ui/components.js";
 ```
+
+When using `mobile-navigation` in host mode, also import the adapter's
+`resources/css/mobile-navigation.css` and `resources/js/mobile-navigation.js`
+from its Composer vendor directory and register `sui-drawer`, as shown in the
+main README. `header-floating` also requires the adapter JavaScript, even without
+mobile navigation. Package mode includes these assets and the drawer
+implementation in its published build.
 
 In `host` mode, import these files once from the host Vite entrypoint and keep
 `laravel-simplest-ui.assets.vite` aligned with that input list. In `package`

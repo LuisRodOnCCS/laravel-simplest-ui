@@ -18,8 +18,8 @@
 @endphp
 
 <div
-    role="progressbar"
     {{ $attributes->class($classes)->merge([
+        'role' => 'progressbar',
         'aria-label' => $label,
         'aria-valuemin' => '0',
         'aria-valuemax' => (string) $maximum,

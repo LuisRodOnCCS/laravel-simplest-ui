@@ -75,3 +75,77 @@ it('rejects unsupported variants and landmarks', function (string $attribute, st
     ['variant="unknown"', 'The app shell variant must be app or auth.'],
     ['landmark="section"', 'The app shell landmark must be main or div.'],
 ]);
+
+it('renders a separate optional global bar and one responsive navigation tree', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-sui::app-shell title="Page" mobile-navigation>
+            <x-slot:bar>Global controls</x-slot:bar>
+            <x-slot:sidebar><nav aria-label="Primary">Navigation content</nav></x-slot:sidebar>
+            Content
+        </x-sui::app-shell>
+        BLADE);
+
+    expect($html)->toContain('ui-app-shell__bar', 'Global controls', 'ui-app-shell__header', 'Page',
+        'data-sui-mobile-navigation', 'data-sui-navigation-trigger', 'sui-drawer', 'hide-close-button')
+        ->and(substr_count($html, 'Navigation content'))->toBe(1);
+});
+
+it('does not render mobile navigation without a sidebar', function () {
+    $html = (string) $this->blade('<x-sui::app-shell mobile-navigation :sidebar="false">Content</x-sui::app-shell>');
+
+    expect($html)->not->toContain('data-sui-mobile-navigation', 'data-sui-navigation-trigger', '<sui-drawer');
+});
+
+it('uses unique navigation ids in multiple embedded shells', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-sui::app-shell mobile-navigation><x-slot:sidebar>First</x-slot:sidebar></x-sui::app-shell>
+        <x-sui::app-shell mobile-navigation><x-slot:sidebar>Second</x-slot:sidebar></x-sui::app-shell>
+        BLADE);
+
+    preg_match_all('/aria-controls="(sui-navigation-[a-z0-9]+)"/', $html, $matches);
+
+    expect($matches[1])->toHaveCount(2)
+        ->and($matches[1][0])->not->toBe($matches[1][1])
+        ->and($html)->toContain('id="'.$matches[1][0].'"', 'id="'.$matches[1][1].'"');
+});
+
+it('allows localized navigation labels', function () {
+    $this->withoutVite();
+
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-sui::layout mobile-navigation navigation-label="Menú" open-navigation-label="Abrir menú" close-navigation-label="Cerrar menú">
+            <x-slot:sidebar>Navigation</x-slot:sidebar>
+        </x-sui::layout>
+        BLADE);
+
+    expect($html)->toContain('label="Menú"', 'aria-label="Abrir menú"', 'aria-label="Cerrar menú"');
+});
+
+it('renders the optional floating sticky header without altering the global bar', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-sui::app-shell header-floating>
+            <x-slot:bar>Global bar</x-slot:bar>
+            Content
+        </x-sui::app-shell>
+        BLADE);
+
+    expect($html)->toContain('ui-app-shell__header--sticky', 'ui-app-shell__header--floating',
+        'data-sui-floating-header', 'ui-app-shell__bar')
+        ->not->toContain('ui-app-shell__header--scrolled');
+});
+
+it('supports a sticky header without the floating scroll effect', function () {
+    $html = (string) $this->blade('<x-sui::app-shell header-sticky>Content</x-sui::app-shell>');
+
+    expect($html)->toContain('ui-app-shell__header--sticky')
+        ->not->toContain('ui-app-shell__header--floating', 'data-sui-floating-header');
+});
+
+it('renders accessible svg icons for both mobile navigation controls', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-sui::app-shell mobile-navigation><x-slot:sidebar>Navigation</x-slot:sidebar></x-sui::app-shell>
+        BLADE);
+
+    expect($html)->toContain('M4 6h16M4 12h16M4 18h16', 'M5 5l14 14M19 5L5 19')
+        ->and(substr_count($html, '<svg aria-hidden="true"'))->toBe(2);
+});

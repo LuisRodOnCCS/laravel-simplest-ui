@@ -1,4 +1,5 @@
-<x-sui::layout title="Simplest UI · Package workbench" brand="Simplest UI" mark="W" theme="dark">
+<x-sui::layout title="Simplest UI · Package workbench" brand="Simplest UI" mark="W" theme="dark" mobile-navigation header-floating>
+    <x-slot:bar><strong>Simplest UI</strong><span>Workbench global bar</span></x-slot:bar>
     <x-slot:sidebar>
         <x-sui::nav label="Workbench sections">
             <x-sui::nav-group-title>Overview</x-sui::nav-group-title>

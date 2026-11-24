@@ -5,6 +5,9 @@
     @hasSection('brand')
         <x-slot:brand>@yield('brand')</x-slot:brand>
     @endif
+    @hasSection('bar')
+        <x-slot:bar>@yield('bar')</x-slot:bar>
+    @endif
     @hasSection('sidebar')
         <x-slot:sidebar>@yield('sidebar')</x-slot:sidebar>
     @endif

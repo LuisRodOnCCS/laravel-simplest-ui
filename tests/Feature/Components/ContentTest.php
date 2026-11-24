@@ -89,6 +89,16 @@ it('renders avatars with fallback initials inside a group', function () {
         ->assertSee('AR');
 });
 
+it('forwards meaningful and decorative avatar semantics supplied by the caller', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-sui::avatar initials="JD" role="img" aria-label="Jane Doe" />
+        <x-sui::avatar initials="AR" aria-hidden="true" />
+        <x-sui::avatar src="/avatar.png" alt="" />
+        BLADE);
+
+    expect($html)->toContain('role="img"', 'aria-label="Jane Doe"', 'aria-hidden="true"', 'alt=""');
+});
+
 it('renders tables inside a scrollable wrapper with a caption', function () {
     $this->blade(<<<'BLADE'
         <x-sui::table caption="Invoices">
@@ -109,4 +119,25 @@ it('allows a custom accessible table region label', function () {
     $this->blade('<x-sui::table caption="Invoices" aria-label="Recent invoices" tabindex="0" />')
         ->assertSee('aria-label="Recent invoices"', false)
         ->assertSee('tabindex="0"', false);
+});
+
+it('exposes a named table region when only an accessible label is supplied', function () {
+    $html = (string) $this->blade('<x-sui::table aria-label="Invoices" />');
+
+    expect($html)->toContain('role="region"', 'aria-label="Invoices"', 'tabindex="0"')
+        ->not->toContain('<caption>');
+});
+
+it('does not create an unnamed table region when neither caption nor label is supplied', function () {
+    $html = (string) $this->blade('<x-sui::table />');
+
+    expect($html)->toContain('tabindex="0"')
+        ->not->toContain('role="region"', 'aria-label=', '<caption>');
+});
+
+it('supports naming the table region with an existing element', function () {
+    $html = (string) $this->blade('<x-sui::table aria-labelledby="invoices-heading" />');
+
+    expect($html)->toContain('role="region"', 'aria-labelledby="invoices-heading"')
+        ->not->toContain('aria-label=', '<caption>');
 });

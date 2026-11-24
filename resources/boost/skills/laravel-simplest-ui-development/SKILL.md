@@ -64,7 +64,15 @@ components may intentionally override individual package components:
 - `x-sui::*` components cover the documented Simplest UI CSS components and Web Components.
 - Unknown attributes are forwarded, so `wire:model`, `id`, `data-*` and layout classes work.
 - `x-sui::table` makes its scrollable wrapper keyboard-focusable; set `caption`
-  for the table caption and default accessible region label.
+  for the table caption and default accessible region label. `aria-label` or
+  `aria-labelledby` names the region, not the table itself.
+- Input, textarea and select preserve caller `aria-describedby` references and
+  combine them with generated help and error references.
+- Supply visible form labels and group related radios with a labeled
+  `x-sui::radio-group`. Label initials avatars or hide decorative ones.
+- A disabled `x-sui::nav-item` with `href` retains an actionable link;
+  `aria-disabled` alone does not prevent navigation. Omit the link or prevent
+  activation in the application. Without `href`, it is a native disabled button.
 - `x-sui::tag` wraps the informational ribbon-shaped `sui-tag`; it requires the
   Simplest UI tag CSS and JavaScript, included in the full bundles.
 - Use the layout classes directly: `ui-app-shell`, `ui-container`, `ui-stack`, `ui-cluster`, `ui-grid`, `ui-skip-link`.
@@ -73,6 +81,16 @@ components may intentionally override individual package components:
   asset tags. Its default `landmark="div"` avoids nested main landmarks; use
   `landmark="main"` only if the host does not supply one. Pass labeled navigation
   through the `sidebar` slot, or set `:sidebar="false"`.
+- The optional `bar` slot renders `ui-app-shell__bar` separately from the
+  contextual header. Pass `mobile-navigation` with a sidebar slot to opt into
+  drawer navigation below 768px. In host mode import the package's
+  `resources/css/mobile-navigation.css` and `resources/js/mobile-navigation.js`
+  into the host Vite entries and register `sui-drawer`; package mode includes
+  these assets. Translate `navigation-label`, `open-navigation-label` and
+  `close-navigation-label` as needed.
+- `header-sticky` enables the core sticky header; `header-floating` also
+  enables its floating-on-document-scroll state. Host mode needs the adapter
+  JavaScript import above. These options do not make the global bar sticky.
 - `x-sui::layout` provides a complete document, skip link and main landmark;
   it invokes `@suiStyles` and `@suiScripts` automatically. Section-based views
   can extend `laravel-simplest-ui::layouts.app`.

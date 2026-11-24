@@ -50,7 +50,7 @@ build. Read it at runtime without inspecting the build files:
 ```php
 use LaravelSimplestUi\LaravelSimplestUi\Facades\LaravelSimplestUi;
 
-LaravelSimplestUi::bundledVersion(); // e.g. "0.3.0"
+LaravelSimplestUi::bundledVersion(); // e.g. "0.3.1"
 ```
 
 - **`package` asset mode** always serves that bundled version, so the CSS,
@@ -221,13 +221,63 @@ Simplest UI CSS and JavaScript once.
 ```
 
 The default `landmark="div"` is safe inside an existing `<main>`; use `main`
-only when the host does not already provide one. The optional `brand`,
-`sidebar`, `controls` and `footer` slots customize the shell. Supply a labeled
+only when the host does not already provide one. The optional `bar`, `brand`,
+`sidebar`, `controls` and `footer` slots customize the shell. `bar` renders the
+full-width `ui-app-shell__bar` separately from the contextual
+`ui-app-shell__header`; it does not replace the standalone `x-sui::topbar`.
+Supply a labeled
 navigation element in the sidebar slot; `x-sui::nav` and `x-sui::nav-item`
 provide the navigation label and active-page semantics. Set `:sidebar="false"`
 to omit it. The `variant="auth"` shell omits the sidebar and topbar and accepts
 `logo` and `footer` slots. The `title`, `brand` and `mark` attributes customize
 the app variant.
+
+Use `header-sticky` on `x-sui::app-shell` or `x-sui::layout` for the core sticky
+header style. `header-floating` also enables sticky positioning and toggles the
+core `--scrolled` state when the document scrolls, producing the optional floating
+appearance. The host-mode adapter JavaScript import described below is required
+for the scroll state; package mode includes it. This tracks document scrolling,
+not a separately scrolling container. The optional global `bar` is independent
+and is not made sticky by these options.
+
+To opt into responsive sidebar navigation, pass `mobile-navigation` and a
+`sidebar` slot to `x-sui::app-shell` or `x-sui::layout`. Below 768px the same
+navigation node moves into a `sui-drawer`; on wider screens it returns to the
+sidebar. The drawer handles focus trapping, Escape and scroll locking. The
+adapter supplies the trigger, close control and breakpoint coordination.
+Without the adapter JavaScript, the sidebar remains visible as a fallback.
+
+```blade
+<x-sui::layout title="Accounts" mobile-navigation>
+    <x-slot:bar><strong>Acme</strong></x-slot:bar>
+    <x-slot:sidebar>
+        <x-sui::nav label="Account navigation">
+            <x-sui::nav-item href="/accounts">Accounts</x-sui::nav-item>
+        </x-sui::nav>
+    </x-slot:sidebar>
+    Account content
+</x-sui::layout>
+```
+
+In `package` mode the published package build includes the responsive navigation
+CSS and JavaScript. In `host` mode, add these imports to the host Vite entries
+in addition to the Simplest UI imports (paths shown relative to entries in
+`resources/css` and `resources/js`):
+
+```css
+@import "../../vendor/luisrodonccs/laravel-simplest-ui/resources/css/mobile-navigation.css";
+```
+
+```js
+import "../../vendor/luisrodonccs/laravel-simplest-ui/resources/js/mobile-navigation.js";
+```
+
+The host must also register `sui-drawer`, either through the full
+`components.js` import or the individual `components/drawer` export. Load
+these assets only once. `mobile-navigation` is opt-in; its current breakpoint
+is fixed. Override `navigation-label`, `open-navigation-label` and
+`close-navigation-label` for the application's locale. The option has no effect
+for auth or without a sidebar. Review the layout with the application's content.
 
 ### Full-document layout
 
@@ -244,7 +294,7 @@ slot accepts document metadata, while a
 ```
 
 For section-based templates, extend `laravel-simplest-ui::layouts.app` and
-provide `title`, `content`, and optional `head`, `brand`, `sidebar`, `controls`,
+provide `title`, `content`, and optional `head`, `bar`, `brand`, `sidebar`, `controls`,
 `footer`, or `scripts` sections. The layout also renders the `sui-styles` and
 `sui-scripts` stacks for additional assets; avoid loading Simplest UI twice.
 
@@ -318,10 +368,13 @@ because the `sui` prefix resolves the published directory first.
 | `x-sui::tag` | Web Component |
 
 Table wrappers are keyboard-focusable. A table's `caption` also labels its
-scrollable region; pass `aria-label` to override that label.
+scrollable region; pass `aria-label` or `aria-labelledby` to name the region
+when there is no caption. These attributes name the wrapper, not the table; use
+a caption to name the table itself.
 
 Form components generate ids, `for`/`aria-describedby`/`aria-invalid` wiring and
-help/error text from their props:
+help/error text from their props. Supplied `aria-describedby` references are
+preserved and combined with generated help and error references:
 
 ```blade
 <x-sui::input
@@ -332,6 +385,19 @@ help/error text from their props:
     :error="$errors->first('billing_email')"
 />
 ```
+
+Provide visible labels for inputs, textareas and selects, and use a labeled
+`x-sui::radio-group` to group related radios. Give initials avatars an
+accessible name (for example, `role="img" aria-label="Jane Doe"`), or hide
+them with `aria-hidden="true"` when adjacent text already names the person.
+Image avatars need appropriate `alt` text; use empty alt for decorative images.
+
+An `x-sui::nav-item` with both `href` and `disabled` retains its link target
+and only adds disabled styling, `aria-disabled` and `tabindex="-1"`. These
+attributes do **not** prevent pointer activation or navigation. Do not rely on
+this combination to disable a destination; omit the link or otherwise prevent
+activation in the consuming application. An item without `href` is a native
+button and uses the HTML `disabled` attribute.
 
 For a package-author focused reference, including the asset contract, see
 [README-sui.md](README-sui.md). The workbench demo mentioned there and below is
@@ -458,7 +524,7 @@ workbench application at `workbench/`. Vite builds the workbench entrypoints
 `public/build` directory.
 
 The development dependency is pinned to the published
-`@luisrodonccs/simplest-ui` 0.3.0 release. The separate
+`@luisrodonccs/simplest-ui` 0.3.1 release. The separate
 `@luisrodonccs/create-simplest-ui` generator is not needed to build this package.
 
 ```bash
@@ -491,6 +557,24 @@ composer test
 The suite covers the component catalog, the provider registrations, the
 workbench demo and a fake intermediate package that exercises both asset modes,
 published overrides and the embedded shell. It enforces 100% type coverage.
+
+For the browser regression suite, install the Node dependencies and Playwright
+browsers, build the workbench assets, and serve the workbench in another terminal:
+
+```bash
+npm ci
+npx playwright install chromium firefox webkit
+npm run build
+composer serve
+```
+
+Then run `npm run test:browser`. The suite expects the workbench at
+`http://127.0.0.1:8127` by default; set `SUI_BROWSER_BASE_URL` if it is served
+elsewhere (for example, `SUI_BROWSER_BASE_URL=http://127.0.0.1:8000 npm run
+test:browser` in a POSIX shell). On Linux, Playwright may also require system packages; install them
+with `npx playwright install-deps chromium firefox webkit`.
+It exercises the workbench's host assets in Chromium, Firefox and WebKit; it
+does not test published package-mode assets or replace screen-reader testing.
 
 ## Changelog
 

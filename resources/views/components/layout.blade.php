@@ -5,6 +5,12 @@
     'lang' => null,
     'dir' => null,
     'theme' => null,
+    'mobileNavigation' => false,
+    'headerSticky' => false,
+    'headerFloating' => false,
+    'navigationLabel' => 'Navigation',
+    'openNavigationLabel' => 'Open navigation',
+    'closeNavigationLabel' => 'Close navigation',
 ])
 
 @php
@@ -16,6 +22,7 @@
     $showSidebar = $attributes->get('sidebar', true);
     $brandSlot = $__laravel_slots['brand'] ?? null;
     $sidebarSlot = $__laravel_slots['sidebar'] ?? null;
+    $barSlot = $__laravel_slots['bar'] ?? null;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $lang }}" dir="{{ $dir }}" data-theme="{{ $theme }}">
@@ -29,7 +36,10 @@
 </head>
 <body>
     <a class="ui-skip-link" href="#sui-main-content" tabindex="0">Skip to content</a>
-    <x-sui::app-shell :variant="$variant" :title="$title" :brand="$brandText" :mark="$mark" :sidebar="$showSidebar" landmark="main" main-id="sui-main-content">
+    <x-sui::app-shell :variant="$variant" :title="$title" :brand="$brandText" :mark="$mark" :sidebar="$showSidebar" :mobile-navigation="$mobileNavigation" :header-sticky="$headerSticky" :header-floating="$headerFloating" :navigation-label="$navigationLabel" :open-navigation-label="$openNavigationLabel" :close-navigation-label="$closeNavigationLabel" landmark="main" main-id="sui-main-content">
+        @isset($barSlot)
+            <x-slot:bar>{{ $barSlot }}</x-slot:bar>
+        @endisset
         @isset($brandSlot)
             <x-slot:brand>{{ $brandSlot }}</x-slot:brand>
         @endisset

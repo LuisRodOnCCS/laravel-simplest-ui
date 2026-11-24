@@ -11,4 +11,4 @@
     }
 @endphp
 
-<span role="status" {{ $attributes->class($classes)->merge(['aria-label' => $label]) }}></span>
+<span {{ $attributes->class($classes)->merge(['role' => 'status', 'aria-label' => $label]) }}></span>

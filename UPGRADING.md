@@ -1,6 +1,6 @@
 # Upgrading
 
-## From 0.1.x to the unreleased 0.2 line
+## From 0.1.x to the unreleased version
 
 ### Component names are namespaced
 
@@ -41,8 +41,11 @@ repository show the current composition.
 Load Simplest UI once per document through `@suiStyles` and `@suiScripts`, or let
 `x-sui::layout` emit them.
 
-- `host` is the default mode and requires the host to build
-  `@luisrodonccs/simplest-ui` with Vite.
+- `host` is the default mode and requires the host to build a compatible
+  `@luisrodonccs/simplest-ui` with Vite. For responsive navigation, also import
+  the adapter CSS and JavaScript and register `sui-drawer`; for `header-floating`
+  the adapter JavaScript is required even without responsive navigation. See
+  [README.md](README.md#embeddable-app-shell) for the imports.
 - `package` mode serves the committed build. Publish it with
   `php artisan vendor:publish --tag=laravel-simplest-ui-assets` and republish with
   `--force` after upgrades.
@@ -64,4 +67,15 @@ overrides should keep working; rename them to match the new unprefixed file name
 Keep the Composer package and `@luisrodonccs/simplest-ui` aligned. In `host` mode,
 compare the installed npm version with
 `LaravelSimplestUi::bundledVersion()`. In `package` mode, the published build
-already contains the matching version.
+  contains the bundled version after the assets have been republished. The
+  current bundled Simplest UI version is 0.3.1; verify the published assets
+  after upgrading.
+
+### Optional shell behavior
+
+The `bar` slot is independent of the contextual header. `mobile-navigation`
+opts in to the drawer below 768px when an app shell has a sidebar slot.
+`header-sticky` enables the core sticky header, while `header-floating` also
+enables its document-scroll state. These options do not make the global bar
+sticky. They apply to `x-sui::app-shell` and `x-sui::layout`; see the main
+README for labels, fallback behavior and asset requirements.

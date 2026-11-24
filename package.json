@@ -3,11 +3,13 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:package": "vite build --config vite.config.package.js"
+    "build:package": "vite build --config vite.config.package.js",
+    "test:browser": "node --test tests/browser/*.test.js"
   },
   "devDependencies": {
-    "@luisrodonccs/simplest-ui": "0.3.0",
+    "@luisrodonccs/simplest-ui": "0.3.1",
     "laravel-vite-plugin": "^3.2.1",
+    "playwright": "1.65.1",
     "vite": "^8.3.8"
   }
 }

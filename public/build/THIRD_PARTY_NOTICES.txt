@@ -31,7 +31,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---
 
-@luisrodonccs/simplest-ui 0.3.0
+@luisrodonccs/simplest-ui 0.3.1
 
 MIT License
 

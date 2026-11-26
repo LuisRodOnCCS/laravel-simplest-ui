@@ -91,18 +91,19 @@ previous commit alone completed the release review.
       and both asset modes for the selected Livewire releases.
     - [x] Validate the agreed consumer workflows in an independent Laravel host;
       investigate additional component/lifecycle scenarios only if reproduced.
-      Validated by installing a locally exported distribution artifact (`git
-      archive` of `HEAD`, stamped `0.0.0` only inside the extracted copy) into an
-      isolated Composer project, then publishing assets and running the browser
-      flows in Chromium, Firefox and WebKit for both asset modes. The exported
-      tree contained no tests, workbench, audits or npm/Vite files, and its
-      bundled `sui.version` was 0.4.0. Composer's artifact/zip repository could
-      not be exercised because this PHP build lacks `ext-zip`; the same extracted
-      tree was installed through a copying path repository instead, so archive
-      extraction itself remains unverified. The exported artifact had 94
-      entries, including `public/build` with eight files, and excluded `tests`,
+      Validated by installing a locally exported distribution artifact into an
+      isolated Composer project. `git archive` of `HEAD` produced 94 entries,
+      including `public/build` with eight files, and excluded `tests`,
       `workbench`, `audits`, `.agents`, `.claude`, `package.json`, the Vite
-      configs and both agent instruction files.
+      configs and both agent instruction files. The extracted copy was stamped
+      `0.0.0` only inside the archive. The ZIP was rebuilt with PHP `ZipArchive`
+      because `Compress-Archive` writes Windows separators and Composer rejects
+      it as "No composer.json found"; Composer also needs `ext-zip` for its
+      artifact repository. With that, `composer update` downloaded and extracted
+      the package from an `artifact` repository, installed only the shipped
+      files, published assets (`sui.version` 0.4.0) and passed PHPUnit plus the
+      browser flows in Chromium, Firefox and WebKit in package mode. Host mode
+      was validated by the copying path install of the same tree.
       Sandbox `R:\Laragon\www\larevel-sui-sandbox` starts from Laravel 13.44.1
       and its own initial commit. Livewire 4.4.10 was installed first, followed
       by this package through a local Composer path junction to the current
@@ -186,11 +187,19 @@ previous commit alone completed the release review.
     published package assets and a host build copied from the workbench.
     The same focused browser scenarios and both asset modes also passed on
     Laravel 12.74.0 / Testbench 10.12.0 / PHP 8.4.27 for both Livewire
-    versions. This covers selected releases only, not every supported PHP,
-    Laravel or Livewire version; independent host apps and broader DOM updates
-    remain untested. Drawer and modal coverage is detailed below.
-  - [ ] Fix only demonstrated integration failures, preserving native core
+    versions. At that checkpoint independent host apps and broader DOM updates
+    were untested; the four lanes above and the installed distribution artifact
+    later covered both asset modes in three engines. Drawer and modal coverage
+    is detailed below.
+  - [x] Fix only demonstrated integration failures, preserving native core
     behavior, asset ownership, focus and cleanup across navigation.
+    Closed for 0.4.0: the one reproduced failure (the menu did not initialize
+    after Livewire navigation) is fixed, the event bridge and the
+    `wire:ignore.self` composition are documented and covered, and no further
+    failure reproduced in the four verified lanes or with the installed
+    distribution artifact. Focus restoration, scroll unlock and listener counts
+    were checked in three engines. The sandbox application's browser rerun
+    against 0.4.0 stays tracked in the environment item above.
     - [x] Reinitialize the responsive shell after Livewire navigation.
     - [x] Provide the documented event bridge for drawer/modal actions and
       verify the targeted `wire:ignore.self` composition.

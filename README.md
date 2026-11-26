@@ -62,6 +62,34 @@ LaravelSimplestUi::bundledVersion(); // e.g. "0.4.0"
   committed build and development lockfile agree.
 - PHP 8.3+ and Laravel 12/13 are supported. Laravel 11 and PHP 8.2 are not.
 
+### Livewire
+
+Blade is the public API and Livewire is optional. The package never loads
+Livewire assets: an application that installs Livewire supplies
+`@livewireStyles` in the layout's `head` slot and `@livewireScripts` in its
+`scripts` slot (or relies on Livewire's own asset injection). Without Livewire
+those slots stay empty and the adapter's `livewire:navigated` listener never
+fires; the same components work unchanged.
+
+Verified with the local fixture and an installed distribution artifact on PHP
+8.4.27, in Chromium, Firefox and WebKit, for `package` and `host` asset modes:
+
+| Laravel / Testbench | Livewire | Result |
+| --- | --- | --- |
+| 13.44.1 / 11.3.0 | 4.4.10 | Server test and browser flows in both modes |
+| 13.44.1 / 11.3.0 | 3.8.12 | Server test and browser flows in both modes |
+| 12.74.0 / 10.12.0 | 4.4.10 | Server test and browser flows in both modes |
+| 12.74.0 / 10.12.0 | 3.8.12 | Server test and browser flows in both modes |
+
+Those browser flows cover form validation and an action, drawer and modal
+open/save/close with `wire:ignore.self`, focus restoration after the exit
+animation, Escape, scroll unlock, mobile navigation, floating-header state and
+two `wire:navigate` transitions. Listener counts stayed stable across 20
+shell/plain navigation cycles, and a tab added through a Livewire update was
+selectable in three engines. This is not a claim for every minor release, PHP
+8.3, or every possible DOM update.
+
+
 ## Installation
 
 Install the package via Composer:

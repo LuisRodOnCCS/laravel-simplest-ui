@@ -4,11 +4,13 @@ Working roadmap for turning the package from "Blade wrappers + workbench demo" i
 a distribution-safe UI layer that can be consumed by Laravel applications **and**
 by other Laravel packages.
 
-Status: **in progress** — Phases 1–6 and the bounded 0.3.1 follow-up have local
-implementation and validation. The Simplest UI 0.4.0 overlay fix and its new
-wrappers are integrated and validated locally. Both builds match after an
-isolated dependency install of the current working tree; a committed clean
-checkout and the remote assets CI job remain unverified. Push authorization and
+Status: **in progress** — Phases 1–6, the bounded 0.3.1 follow-up and the
+Blade/Livewire decision have local implementation and validation. The Simplest
+UI 0.4.0 overlay fix and its new wrappers are integrated and validated locally,
+including an installed distribution artifact and the Livewire compatibility
+matrix. Both builds match after an isolated dependency install of the current
+working tree; a committed clean checkout and the remote assets CI job remain
+unverified. Push authorization, the sandbox browser rerun against 0.4.0 and
 Phase 7 (`laravel-folios`) remain. Historical 0.3.0 audit notes below describe
 their checkpoints rather than the current release status.
 
@@ -52,23 +54,33 @@ previous commit alone completed the release review.
   after committing. Source installs may contain development files regardless
   of archive exclusions. Placeholders remain included until their planned
   cleanup because the provider still registers them.
-- [ ] Define whether and how installation should offer Blade or Livewire.
-  Attribute forwarding alone is not validated Livewire integration; investigate
-  navigation and initialization before promising support or adding commands.
-  - [ ] Establish the supported Laravel/Livewire version matrix and document
+- [x] Define whether and how installation should offer Blade or Livewire.
+  Decision: Blade is the only public API; Livewire is optional compatibility,
+  not a component variant, preset or install mode. `x-sui::*` markup is
+  identical in both cases. The package never loads Livewire assets, never
+  requires it in production, and adds no installer. The only Livewire-specific
+  integration is consumer-owned: `@livewireStyles` in the `head` slot,
+  `@livewireScripts` in the `scripts` slot, the documented overlay event bridge
+  and `wire:ignore.self` where a Livewire-rendered overlay manages its own
+  `open` property.
+  - [x] Establish the supported Laravel/Livewire version matrix and document
     Blade as the default, with Livewire optional for consuming applications.
     - [x] Select Blade as the base and keep Livewire optional, without a
       production dependency.
     - [x] Exercise the focused fixture against Laravel 12.74.0 and 13.44.1
       with Livewire 3.8.12 and 4.4.10 on PHP 8.4.27.
-    - [ ] Define and publish the supported version range only after completing
-      the remaining integration and compatibility checks.
-    Registry metadata inspected on 2026-11-24: Livewire 3.8.12 and 4.4.10
+    - [x] Define and publish the supported version range only after completing
+      the remaining integration and compatibility checks. Published in
+      `README.md` (*Livewire*) as verified lanes, not an open-ended claim:
+      Laravel 12.74.0/Testbench 10.12.0 and 13.44.1/11.3.0, Livewire 3.8.12 and
+      4.4.10, PHP 8.4.27, both asset modes, Chromium, Firefox and WebKit.
+      Phpunit, six browser flows per lane, listener counts over 20 navigation
+      cycles and a dynamically added tab passed. Other minors, PHP 8.3 and
+      every possible DOM update remain unverified and are stated as such.
+   Registry metadata inspected on 2026-11-24: Livewire 3.8.12 and 4.4.10
     both declare PHP ^8.1 and Illuminate 10–13, so Laravel 12/13 with PHP
-    8.3+ is dependency-compatible for those releases. This is a candidate
-    matrix, not verified behavioral support for either major or every minor.
-    Test both majors and both Laravel versions before making support claims;
-    do not add Livewire as a production dependency.
+    8.3+ is dependency-compatible for those releases. Livewire is not a
+    production dependency of this package.
   - [ ] Create a reproducible Livewire test environment covering Blade controls,
     Web Components, shell navigation, DOM updates and `wire:navigate`.
     - [x] Add the isolated Composer fixture and instructions for server-side
@@ -77,8 +89,20 @@ previous commit alone completed the release review.
       mobile navigation, floating header and two `wire:navigate` transitions.
     - [x] Repeat the listener-cycle and dynamic-tab probes in Laravel 12/13
       and both asset modes for the selected Livewire releases.
-    - [ ] Validate the agreed consumer workflows in an independent Laravel host;
+    - [x] Validate the agreed consumer workflows in an independent Laravel host;
       investigate additional component/lifecycle scenarios only if reproduced.
+      Validated by installing a locally exported distribution artifact (`git
+      archive` of `HEAD`, stamped `0.0.0` only inside the extracted copy) into an
+      isolated Composer project, then publishing assets and running the browser
+      flows in Chromium, Firefox and WebKit for both asset modes. The exported
+      tree contained no tests, workbench, audits or npm/Vite files, and its
+      bundled `sui.version` was 0.4.0. Composer's artifact/zip repository could
+      not be exercised because this PHP build lacks `ext-zip`; the same extracted
+      tree was installed through a copying path repository instead, so archive
+      extraction itself remains unverified. The exported artifact had 94
+      entries, including `public/build` with eight files, and excluded `tests`,
+      `workbench`, `audits`, `.agents`, `.claude`, `package.json`, the Vite
+      configs and both agent instruction files.
       Sandbox `R:\Laragon\www\larevel-sui-sandbox` starts from Laravel 13.44.1
       and its own initial commit. Livewire 4.4.10 was installed first, followed
       by this package through a local Composer path junction to the current
@@ -143,6 +167,11 @@ previous commit alone completed the release review.
       is one asset source and one stylesheet/module tag per document, not a
       claim that navigation never requests CSS again. This validates Laravel
       13.44.1 and Livewire 4.4.10, not the full consumer/version matrix.
+      Those sandbox browser flows were last run against 0.3.1; with 0.4.0 only
+      the sandbox PHP tests were repeated (both asset modes, 5 tests / 27
+      assertions). Repeating the sandbox browser flows against 0.4.0 remains
+      open, although the same flows pass in the isolated fixture lanes and in
+      the installed distribution artifact.
     Preliminary only: an isolated temporary Composer project resolved Laravel
     12.74.0, Testbench 10.12.0 and Livewire 4.4.10 on PHP 8.4.27, and
     `composer check-platform-reqs` passed. A separate checked-in Composer
@@ -165,8 +194,10 @@ previous commit alone completed the release review.
     - [x] Reinitialize the responsive shell after Livewire navigation.
     - [x] Provide the documented event bridge for drawer/modal actions and
       verify the targeted `wire:ignore.self` composition.
-    - [ ] Investigate further failures only when reproduced by the remaining
-      lifecycle and consumer tests.
+    - [x] Investigate further failures only when reproduced by the remaining
+      lifecycle and consumer tests. No additional failure reproduced across the
+      four verified lanes; any future failure becomes a registry entry before
+      code changes.
     Fixed the reproduced failure where a newly navigated page did not initialize
     its menu. The adapter re-runs initialization on `livewire:navigated`, drops
     media listeners for disconnected shells and updates current floating headers.
@@ -208,14 +239,21 @@ previous commit alone completed the release review.
     and selecting it passed in Chromium, Firefox and WebKit for both Livewire
     versions on Laravel 12.74.0/13.44.1 / PHP 8.4.27 with both asset modes.
     Other dynamic tab operations and other versions remain unverified.
-  - [ ] Add regression tests and document the verified compatibility matrix,
+  - [x] Add regression tests and document the verified compatibility matrix,
     limitations and host/package asset requirements.
     - [x] Keep the focused fixture and browser regression cases in the repository,
       and document the event bridge, asset imports and `wire:ignore.self` tradeoff.
-    - [ ] Publish the support matrix referenced in the version-matrix item
+    - [x] Publish the support matrix referenced in the version-matrix item
       after the independent consumer validation; do not duplicate the task.
-  - [ ] Design installation and diagnostic commands after integration decisions;
+      Published in `README.md` (*Livewire*) and
+      `tests/Fixtures/Livewire/README.md`, with the 0.4.0 close lifecycle.
+  - [x] Design installation and diagnostic commands after integration decisions;
     never overwrite consumer configuration or layouts without explicit consent.
+    Decision: no installer command. Asset mode, Vite entries and Livewire
+    wiring depend on the application's build and must stay manual and
+    documented. A read-only diagnostic is deferred until a real consumer
+    (`laravel-folios`) shows it is needed; any future command must not modify
+    consumer files without explicit consent.
   Filament is a separate, deferred integration, not an installation alternative.
 - [ ] Only after the above decisions, remove or replace unused scaffold
   resources and their registrations, tests and documentation. The currently

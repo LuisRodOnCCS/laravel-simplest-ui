@@ -12,6 +12,21 @@ Composer resolves a compatible version from the declared ranges. To select a
 specific matrix lane in a disposable copy, constrain Laravel, Testbench and
 Livewire with `composer require --no-update` before installing.
 
+Verified lanes against Simplest UI 0.4.0, PHP 8.4.27, both asset modes and
+Chromium, Firefox and WebKit:
+
+| Laravel / Testbench | Livewire |
+| --- | --- |
+| 13.44.1 / 11.3.0 | 4.4.10 |
+| 13.44.1 / 11.3.0 | 3.8.12 |
+| 12.74.0 / 10.12.0 | 4.4.10 |
+| 12.74.0 / 10.12.0 | 3.8.12 |
+
+Simplest UI 0.4.0 sets `open = false` when closure is *requested*; the dialog,
+focus trap and scroll lock stay active until the exit animation finishes. The
+browser probe therefore waits for the closed `dialog` (or `sui-close`) before
+asserting focus restoration, and must not rely on `updateComplete` alone.
+
 For the focused browser probe, install the root npm dependencies and
 Playwright browsers, then prepare the isolated fixture server:
 

@@ -40,11 +40,14 @@ try {
         await page.getByRole('button', { name: `Save ${kind}` }).click();
         await page.waitForFunction((id) => !document.getElementById(id).open, `fixture-${kind}`);
         await overlay.getByText('Saved Ada').waitFor({ state: 'attached' });
+        // 0.4.0 restores focus when the exit completes, after `open` is false.
+        await page.waitForFunction((id) => !document.getElementById(id).shadowRoot.querySelector('dialog')?.open, `fixture-${kind}`);
         assert.equal(await open.evaluate((element) => document.activeElement === element), true);
         await open.click();
         await page.waitForFunction((id) => document.getElementById(id).open, `fixture-${kind}`);
         await page.keyboard.press('Escape');
         await page.waitForFunction((id) => !document.getElementById(id).open, `fixture-${kind}`);
+        await page.waitForFunction((id) => !document.getElementById(id).shadowRoot.querySelector('dialog')?.open, `fixture-${kind}`);
         assert.equal(await open.evaluate((element) => document.activeElement === element), true);
         await page.waitForFunction(() => document.body.style.overflow !== 'hidden');
     }

@@ -15,11 +15,11 @@ defect.
 top layer. The reproduction now passes unchanged in all three engines at
 375×812 and 1280×800, and the package is pinned to 0.4.0.
 
-One open upstream defect remains: after a page has opened and closed both
-overlays once, Escape no longer closes a stacked overlay in Firefox. See
+One open upstream defect remains, tracked as `SUI-AUDIT-020` in
+[`UPSTREAM-ISSUES.md`](UPSTREAM-ISSUES.md): after a page has opened and closed
+both overlays once, Escape no longer closes a stacked overlay in Firefox. See
 *Firefox stacked Escape* below. It does not affect the positioning contract and
 does not block this adapter's release, but it should be reported upstream.
-
 
 ## Observed in the Laravel sandbox
 
@@ -81,6 +81,9 @@ exit motion, scroll lock, reduced motion and the interactive avatar group
 through the Laravel workbench.
 
 ## Firefox stacked Escape
+
+Tracked as `SUI-AUDIT-020` in [`UPSTREAM-ISSUES.md`](UPSTREAM-ISSUES.md), which
+is the canonical record for status, reproduction and filing notes.
 
 Reproduction: on a page with two overlays, open the modal and then the drawer
 through their public `open` property in the same task, wait until both dialogs

@@ -593,6 +593,12 @@ host application's npm assets. Existing missing/invalid asset errors still apply
 - **Asset duplication:** the package cannot detect a second Simplest UI load
   caused by another package or a custom layout. Verify one stylesheet and one
   module script per document in integration tests.
+- **Overlay Escape in Firefox:** in Simplest UI 0.4.0, after a page has opened
+  and closed a drawer and a modal once, Escape may stop closing a stacked
+  overlay in Firefox. The topmost overlay remains open and its scroll lock
+  stays held. Explicit close controls work. Tracked as `SUI-AUDIT-020` in
+  [`audits/UPSTREAM-ISSUES.md`](audits/UPSTREAM-ISSUES.md) until upstream fixes
+  it.
 
 ## Artisan command
 

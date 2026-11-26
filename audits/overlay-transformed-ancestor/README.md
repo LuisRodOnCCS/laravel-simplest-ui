@@ -87,7 +87,7 @@ The workbench probe
 `node --test audits/overlay-transformed-ancestor/overlay-motion.test.mjs`
 covers entry and exit motion, scroll lock, reduced motion, the interactive
 avatar group and nested Escape. Nested Escape is excluded in Firefox because of
-an open core defect documented in [`../overlay-transformed-ancestor.md`](../overlay-transformed-ancestor.md).
+`SUI-AUDIT-020`, documented in [`../UPSTREAM-ISSUES.md`](../UPSTREAM-ISSUES.md).
 
 ## Cause
 

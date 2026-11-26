@@ -8,9 +8,9 @@ Status: **in progress** — Phases 1–6 and the bounded 0.3.1 follow-up have lo
 implementation and validation. The Simplest UI 0.4.0 overlay fix and its new
 wrappers are integrated and validated locally. Both builds match after an
 isolated dependency install of the current working tree; a committed clean
-checkout and the remote assets CI job remain unverified. Review and authorization
-for commit/push, and Phase 7 (`laravel-folios`), remain. Historical 0.3.0 audit
-notes below describe their checkpoints rather than the current release status.
+checkout and the remote assets CI job remain unverified. Push authorization and
+Phase 7 (`laravel-folios`) remain. Historical 0.3.0 audit notes below describe
+their checkpoints rather than the current release status.
 
 ## Pre-release alignment follow-up
 
@@ -102,13 +102,13 @@ previous commit alone completed the release review.
       temporary.
       A separate upstream investigation handoff is recorded in
       `audits/overlay-transformed-ancestor.md`. The raw upstream-only
-      reproduction now exists in `audits/overlay-transformed-ancestor/` and
-      runs with `npm run repro:overlay` against the published 0.3.1 package,
-      with no Laravel or Livewire code. It is deterministic: the transformed
-      drawer and modal fail in Chromium, Firefox and WebKit at 375x812 and
-      1280x800, the backdrop measuring the ancestor card's box, while the
-      untransformed control drawer passes in all six combinations. That
-      confirms a core positioning contract issue rather than a wrapper defect.
+      reproduction exists in `audits/overlay-transformed-ancestor/` and runs
+      with `npm run repro:overlay`, with no Laravel or Livewire code. Against
+      0.3.1 it was deterministic: the transformed drawer and modal failed in
+      Chromium, Firefox and WebKit at 375x812 and 1280x800, the backdrop
+      measuring the ancestor card's box, while the untransformed control drawer
+      passed in all six combinations. That confirmed a core positioning contract
+      issue rather than a wrapper defect.
       The first top-layer candidate (SHA-256
       `8d7762d41b572a104ec5fc88b0839d1f6e7d439bbb55528c150bc812978ab0af`)
       passed the isolated positioning reproduction in all three engines.
@@ -125,13 +125,11 @@ previous commit alone completed the release review.
       harness now pre-bundles those dependencies.
       `sui-close` now follows the exit, so consumers must not treat `open=false`
       as completion.
-      One open core defect: after the page has opened and closed both overlays
-      once, Escape no longer closes a stacked overlay in Firefox. `close()` is
-      never called and the document Escape handler is gone, although both
-      elements still hold the scroll lock. It reproduces with raw `sui-*`
-      elements (no adapter) and only in Firefox; the nested-Escape assertion is
-      therefore limited to Chromium and WebKit, and the defect is recorded in
-      `audits/overlay-transformed-ancestor.md` for an upstream report.
+      One open core defect, tracked as `SUI-AUDIT-020` in
+      `audits/UPSTREAM-ISSUES.md`: after the page has opened and closed both
+      overlays once, Escape no longer closes a stacked overlay in Firefox. The
+      nested-Escape assertion is limited to Chromium and WebKit until upstream
+      investigates.
       Sandbox PHP tests pass in both asset modes.
       Only `transform` is covered; other containing-block properties and the
       hover transition remain unverified.
@@ -247,7 +245,7 @@ with zero naming collisions against host or third-party packages.
 
 ## 2. Current state (baseline)
 
-- 36 anonymous Blade components in `resources/views/components/*.blade.php`
+- 40 anonymous Blade components in `resources/views/components/*.blade.php`
   (including the layout and app shell, with no prefix in the filenames).
 - Registered under the `sui` prefix in `LaravelSimplestUiServiceProvider::boot()`
   via `Blade::anonymousComponentPath($path, 'sui')`, so the public form is
@@ -261,7 +259,7 @@ with zero naming collisions against host or third-party packages.
 - Public API today: `componentsPath()`, `layout()`, `assetMode()`, `bundledVersion()`.
 - Workbench: Testbench + Vite (`workbench/resources/{css,js}/simplest-ui.*`),
   provider manually registered in `testbench.yaml`, demo served at `/`.
-- Last full PHP validation: 127 tests / 472 assertions, PHPStan, Pint and
+- Last full PHP validation: 136 tests / 516 assertions, PHPStan, Pint and
   100% type coverage. Browser regression tests also cover the responsive shell.
 - Package constraints: PHP `^8.3`, `illuminate/support ^12.0||^13.0`.
 - Simplest UI npm: registry release `@luisrodonccs/simplest-ui` 0.4.0, pinned
@@ -581,9 +579,11 @@ An intermediate package:
 **0.3.1 follow-up (2026-11-23):** the adapter's npm dependency and package
 build have been updated to the published 0.3.1 release. The upstream response
 is recorded in `simplest-ui/audits/0.3.0/DECISIONS.md`: existing-node slot
-reassignment is unsupported, and disabled-tab selection policy, deterministic
-SSR IDs and toast `heading` are deferred to 0.4.0. These limitations must not be
-silently represented as supported by the adapter. Upstream's packed matrix
+reassignment is unsupported. Existing-node reassignment, disabled-tab selection
+policy, deterministic SSR IDs and toast `heading` were expected in 0.4.0;
+0.4.0 does not document them, so their status against the pinned version is
+tracked as `needs-recheck` in `audits/UPSTREAM-ISSUES.md`. These limitations
+must not be silently represented as supported by the adapter. Upstream's packed matrix
 passed 54 tests across Chromium, Firefox and WebKit using a locally built 0.3.1
 package; this is not independent verification of the npm tarball or the
 rendered Laravel wrappers. Subsequent focused wrapper checks are recorded below;
@@ -744,8 +744,8 @@ not claim exhaustive combinations or manual assistive-technology coverage.
 | App-shell, layout | Blade and consumer tests cover app/auth, slots, embedded shell and asset ownership; skip-link sequential focus was checked in three engines. Visual header review remains separate. |
 | Modal, drawer | Blade tests cover labels, slots, false booleans and forwarded custom close controls. Focused 0.3.1 browser checks cover mixed scroll locking, modal close-button opt-out and drawer Escape/focus restoration. Consumers supply an accessible functional custom close when hiding the built-in one. |
 | Dropdown, popover, tooltip | Blade tests cover default trigger/slots; three-engine workbench probes cover popover Enter/Escape and tooltip description replacement. Custom triggers use raw elements. Reassigning slots between existing nodes is unsupported upstream. |
-| Tabs, accordion | Blade tests cover labels, selected value, disabled attributes and independent accordion IDs; workbench probes cover keyboard activation in three engines. Disabled-tab selection policy remains an upstream 0.4.0 item. |
-| Toast, tag | Blade tests cover forwarding, content and tag variants; the rendered workbench was checked in both asset modes in three engines. Toast `title` retains the native HTML title caveat; upstream plans `heading` for 0.4.0. |
+| Tabs, accordion | Blade tests cover labels, selected value, disabled attributes and independent accordion IDs; workbench probes cover keyboard activation in three engines. Disabled-tab selection policy (`SUI-AUDIT-013`) is `needs-recheck` against 0.4.0 in `audits/UPSTREAM-ISSUES.md`. |
+| Toast, tag | Blade tests cover forwarding, content and tag variants; the rendered workbench was checked in both asset modes in three engines. Toast `title` retains the native HTML title caveat; the message-only contract is `SUI-AUDIT-003`, `needs-recheck` against 0.4.0. |
 
 The named-region and form-description changes are covered by regression tests.
 The remaining visual review, complete browser matrix, clean-checkout build and
@@ -971,6 +971,11 @@ expected behavior. Decide whether another published core release is required
 before declaring Laravel compatibility; do not silently compensate for core
 defects in framework adapters.
 
+`audits/UPSTREAM-ISSUES.md` is the single index for these findings: it maps
+`SUI-AUDIT-001`–`019` to their status against the pinned 0.4.0 and owns newer
+entries such as `SUI-AUDIT-020`. Re-verify the `needs-recheck` rows before
+filing; do not file from the 0.3.0 prose alone.
+
 ##### Historical 0.3.0 delivery checklist
 
 This checklist records the audit checkpoint, not current completion status.
@@ -1062,6 +1067,8 @@ Runs last, as the real-world integration test of the whole package.
 | CSP-safe progress | Needs a markup decision (`data-value` vs inline style) |
 | Livewire-specific tests | Only documentation for now |
 | Filament preset / `components.css`-only mode | Depends on real usage |
+| Re-verifying `SUI-AUDIT-001`–`019` against 0.4.0 | Indexed in `audits/UPSTREAM-ISSUES.md`; only `needs-recheck` rows remain |
+| Filing upstream issues | Needs a remote repository; the registry maps 1:1 to issues |
 
 ---
 

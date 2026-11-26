@@ -76,10 +76,11 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     });
 }
 
-// Known Simplest UI 0.4.0 defect: after this page has opened and closed both
-// overlays once, Escape no longer reaches the stacked overlays in Firefox.
-// Neither close() nor the document keydown handler runs, so the drawer stays
-// open. See audits/overlay-transformed-ancestor.md before enabling Firefox.
+// Known Simplest UI 0.4.0 defect (SUI-AUDIT-020 in audits/UPSTREAM-ISSUES.md):
+// after this page has opened and closed both overlays once, Escape no longer
+// reaches the stacked overlays in Firefox. Neither close() nor the document
+// keydown handler runs, so the drawer stays open. Enable Firefox when the
+// registry entry closes.
 for (const [name, engine] of Object.entries({ chromium, webkit })) {
     test(`${name}: Escape closes only the topmost overlay`, async () => {
         const browser = await engine.launch();

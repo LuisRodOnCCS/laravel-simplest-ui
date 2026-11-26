@@ -5,11 +5,12 @@ a distribution-safe UI layer that can be consumed by Laravel applications **and*
 by other Laravel packages.
 
 Status: **in progress** — Phases 1–6 and the bounded 0.3.1 follow-up have local
-implementation and validation. Both builds match after an isolated dependency
-install of the current working tree; a committed clean checkout and the remote
-assets CI job remain unverified. Review and authorization for commit/push, and
-Phase 7 (`laravel-folios`), remain. Historical 0.3.0 audit notes below describe
-their checkpoints rather than the current release status.
+implementation and validation. The Simplest UI 0.4.0 overlay fix and its new
+wrappers are integrated and validated locally. Both builds match after an
+isolated dependency install of the current working tree; a committed clean
+checkout and the remote assets CI job remain unverified. Review and authorization
+for commit/push, and Phase 7 (`laravel-folios`), remain. Historical 0.3.0 audit
+notes below describe their checkpoints rather than the current release status.
 
 ## Pre-release alignment follow-up
 
@@ -100,8 +101,40 @@ previous commit alone completed the release review.
       or a guarantee for other transformed ancestors. The browser probes were
       temporary.
       A separate upstream investigation handoff is recorded in
-      `audits/overlay-transformed-ancestor.md`; a raw upstream-only reproduction
-      remains pending.
+      `audits/overlay-transformed-ancestor.md`. The raw upstream-only
+      reproduction now exists in `audits/overlay-transformed-ancestor/` and
+      runs with `npm run repro:overlay` against the published 0.3.1 package,
+      with no Laravel or Livewire code. It is deterministic: the transformed
+      drawer and modal fail in Chromium, Firefox and WebKit at 375x812 and
+      1280x800, the backdrop measuring the ancestor card's box, while the
+      untransformed control drawer passes in all six combinations. That
+      confirms a core positioning contract issue rather than a wrapper defect.
+      The first top-layer candidate (SHA-256
+      `8d7762d41b572a104ec5fc88b0839d1f6e7d439bbb55528c150bc812978ab0af`)
+      passed the isolated positioning reproduction in all three engines.
+      The subsequent motion and avatar candidate (SHA-256
+      `56f6a6b6a79568d7899ec32de18aba0a02f26caa2471447b453c973d56a29d8b`),
+      plus a safety timeout for unfinished exit animations, became the
+      published 0.4.0. The package now pins 0.4.0, and `npm run repro:overlay`
+      passes unchanged in Chromium, Firefox and WebKit at 375x812 and 1280x800
+      against it. The rebuilt workbench browser suite passes in three engines,
+      and the audit probe confirms entry and exit motion, scroll lock, reduced
+      motion and the interactive avatar group. The earlier repro stall was a
+      harness problem: `optimizeDeps.disabled` made Vite serve the `lit` module
+      graph file by file and its dev-server close could hang for minutes; the
+      harness now pre-bundles those dependencies.
+      `sui-close` now follows the exit, so consumers must not treat `open=false`
+      as completion.
+      One open core defect: after the page has opened and closed both overlays
+      once, Escape no longer closes a stacked overlay in Firefox. `close()` is
+      never called and the document Escape handler is gone, although both
+      elements still hold the scroll lock. It reproduces with raw `sui-*`
+      elements (no adapter) and only in Firefox; the nested-Escape assertion is
+      therefore limited to Chromium and WebKit, and the defect is recorded in
+      `audits/overlay-transformed-ancestor.md` for an upstream report.
+      Sandbox PHP tests pass in both asset modes.
+      Only `transform` is covered; other containing-block properties and the
+      hover transition remain unverified.
       The independent sandbox subsequently built its own Vite entries against
       npm 0.3.1 and the Composer adapter in host mode. Its PHP tests passed in
       both asset modes, and a focused mobile browser probe passed in Chromium,
@@ -231,7 +264,7 @@ with zero naming collisions against host or third-party packages.
 - Last full PHP validation: 127 tests / 472 assertions, PHPStan, Pint and
   100% type coverage. Browser regression tests also cover the responsive shell.
 - Package constraints: PHP `^8.3`, `illuminate/support ^12.0||^13.0`.
-- Simplest UI npm: registry release `@luisrodonccs/simplest-ui` 0.3.1, pinned
+- Simplest UI npm: registry release `@luisrodonccs/simplest-ui` 0.4.0, pinned
   as a dev dependency; committed clean-checkout verification remains pending.
 - Reference implementation for `package` assets, additive publishing and the
   configurable layout: `R:\Laragon\www\laravel-folios` (see Phase 7).
@@ -409,7 +442,7 @@ An intermediate package:
    shipped by Composer. The risk is a stale build at release time, mitigated by a
    CI rebuild check that runs `npm run build:package` and detects modified and
    untracked files. The job has not yet been verified remotely.
-3. **Version drift.** The catalog is hand-written against npm 0.3.1. The bundled
+3. **Version drift.** The catalog is hand-written against npm 0.4.0. The bundled
    build records the exact version in `public/build/sui.version`, and a test
    compares its version against `package-lock.json`; identical version numbers
    do not prove that the build matches the exact source content.

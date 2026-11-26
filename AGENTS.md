@@ -18,6 +18,29 @@ This repository is a Laravel package. Keep the package focused, idiomatic, and e
 - Pest tests: `composer test:unit`
 - Workbench build: `composer build`
 - Workbench server: `composer serve`
+- Overlay reproduction: `npm run repro:overlay`
+- Overlay regression probe: `npm run test:overlays`
+
+## Upstream incidents
+
+- Classify a mismatch before recording it: adapter defect, Simplest UI core
+  defect, or consumer composition. Reproduce a suspected core defect with the
+  published package and raw `sui-*` markup, without this package, and state the
+  asset owner and versions.
+- Never patch a core defect here and never compensate for it silently in a
+  wrapper. Document the workaround if one exists.
+- Register each confirmed core defect in `audits/UPSTREAM-ISSUES.md`; that file
+  is the only index. Continue the `SUI-AUDIT-NNN` sequence instead of opening a
+  second document. The next free identifier is `SUI-AUDIT-021`.
+- Each entry states status, affected versions and engines, a minimal
+  reproduction or committed test, expected versus observed behavior, consumer
+  impact, workaround and the upstream ask.
+- Cite the ID from the roadmap, component docs and test exclusions; do not
+  restate the diagnosis there. Update the entry when a release changes the
+  behavior, and keep `needs-recheck` rows honest rather than assuming a fix.
+- A test that excludes an engine or scenario must name the ID and the reason.
+- Reproduce against the pinned version before filing upstream; unverified prose
+  is not an issue report.
 
 ## Local Skills
 
@@ -26,3 +49,4 @@ This repository is a Laravel package. Keep the package focused, idiomatic, and e
 - `package-release`: use when preparing changelog, release notes, tags, or GitHub release workflow changes.
 - `package-compatibility`: use when reviewing code, dependencies, or CI against the PHP and Laravel support matrix.
 - `package-generate-skill`: use when updating the bundled Boost skill from the package implementation, README, and examples.
+- `package-upstream-incidents`: use when classifying a rendered mismatch, reproducing a suspected core defect, or registering, updating and filing entries in `audits/UPSTREAM-ISSUES.md`.

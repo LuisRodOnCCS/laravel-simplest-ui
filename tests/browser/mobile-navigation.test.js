@@ -10,7 +10,16 @@ async function coversHeader(page, selector) {
     await page.waitForFunction((target) => {
         const header = document.querySelector('.ui-app-shell__header');
         const rect = header.getBoundingClientRect();
-        return document.elementFromPoint(rect.left + 10, rect.top + 10)?.matches(target);
+        const hit = document.elementFromPoint(rect.left + 10, rect.top + 10);
+        if (!hit) return false;
+
+        // Overlay content may be slotted (light DOM) or rendered in its shadow
+        // root, so accept the host, a descendant, or a shadow descendant.
+        if (hit.closest(target)) return true;
+
+        const root = hit.getRootNode();
+
+        return Boolean(root instanceof ShadowRoot && root.host?.closest(target));
     }, selector);
 }
 
@@ -55,7 +64,7 @@ for (const [name, engine] of Object.entries(engines)) {
 
             await page.keyboard.press('Escape');
             await page.waitForFunction(() => !document.querySelector('[data-sui-navigation-drawer]').open);
-            assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+            await page.waitForFunction(() => document.querySelector('[data-sui-navigation-trigger]').getAttribute('aria-expanded') === 'false');
             assert.notEqual(await page.evaluate(() => document.body.style.overflow), 'hidden');
             assert.equal(await trigger.evaluate((element) => document.activeElement === element), true);
             await trigger.click();
@@ -82,7 +91,7 @@ for (const [name, engine] of Object.entries(engines)) {
             await page.waitForFunction(() => !document.querySelector('[data-sui-navigation-drawer]').open);
             assert.equal(await sidebar.locator(nav).count(), 1);
             assert.equal(await trigger.isVisible(), false);
-            assert.equal(await page.evaluate(() => document.activeElement.closest('[data-sui-navigation-sidebar]') !== null), true);
+            await page.waitForFunction(() => document.activeElement?.closest('[data-sui-navigation-sidebar]') !== null);
             await page.evaluate(() => {
                 const nav = document.querySelector('[data-sui-navigation-sidebar] nav');
                 for (let i = 0; i < 40; i++) {

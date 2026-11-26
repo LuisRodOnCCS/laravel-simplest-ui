@@ -73,6 +73,9 @@
             <div id="forms" class="ui-grid ui-grid--auto">
                 <x-sui::card title="Settings">
                     <div class="ui-stack">
+                        <x-sui::fieldset legend="Notifications">
+                            <x-sui::checkbox label="Product updates" name="product_updates" />
+                        </x-sui::fieldset>
                         <x-sui::input label="Workspace name" name="workspace" value="Acme" help="Visible to your team." />
                         <x-sui::input label="Billing email" name="billing_email" type="email" error="Use a company address." />
                         <x-sui::select label="Plan" name="plan">
@@ -157,6 +160,12 @@
                                     <x-sui::avatar initials="LM" size="sm" />
                                     <x-sui::avatar initials="KP" size="sm" />
                                 </x-sui::avatar-group>
+                                <x-sui::interactive-avatar-group label="Project team" show-names>
+                                    <x-sui::avatar initials="AL" aria-label="Ada Lovelace" />
+                                    <x-sui::avatar initials="GH" aria-label="Grace Hopper" />
+                                    <x-sui::avatar initials="KJ" aria-label="Katherine Johnson" />
+                                    <x-sui::avatar initials="MJ" aria-label="Mary Jackson" />
+                                </x-sui::interactive-avatar-group>
                             </div>
                         </div>
                     </x-sui::card>

@@ -34,6 +34,11 @@
 
 ### Changed
 
+- Update the bundled Simplest UI assets to 0.4.0. Drawers and modals now use
+  native modal dialogs in the browser top layer: `open = false` only requests
+  closure and `sui-close` fires after the exit animation.
+- Add `x-sui::fieldset` and `x-sui::interactive-avatar-group` for the 0.4.0
+  `ui-fieldset` and `sui-avatar-group` primitives.
 - Reinitialize responsive navigation and floating headers after Livewire
   navigation; full Livewire compatibility remains under investigation.
 - Default the desktop sidebar to the core sticky behavior and expose sticky,

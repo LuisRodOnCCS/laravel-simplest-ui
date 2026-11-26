@@ -50,7 +50,7 @@ build. Read it at runtime without inspecting the build files:
 ```php
 use LaravelSimplestUi\LaravelSimplestUi\Facades\LaravelSimplestUi;
 
-LaravelSimplestUi::bundledVersion(); // e.g. "0.3.1"
+LaravelSimplestUi::bundledVersion(); // e.g. "0.4.0"
 ```
 
 - **`package` asset mode** always serves that bundled version, so the CSS,
@@ -380,7 +380,9 @@ because the `sui` prefix resolves the published directory first.
 | `x-sui::spinner`, `x-sui::progress`, `x-sui::skeleton` | CSS |
 | `x-sui::card`, `x-sui::empty`, `x-sui::stat`, `x-sui::table` | CSS |
 | `x-sui::avatar`, `x-sui::avatar-group` | CSS |
+| `x-sui::interactive-avatar-group` | Web Component |
 | `x-sui::input`, `x-sui::textarea`, `x-sui::select` | CSS |
+| `x-sui::fieldset` | CSS |
 | `x-sui::checkbox`, `x-sui::radio`, `x-sui::radio-group`, `x-sui::switch` | CSS |
 | `x-sui::nav`, `x-sui::nav-item`, `x-sui::nav-group-title`, `x-sui::topbar` | CSS |
 | `x-sui::drawer`, `x-sui::modal` | Web Component |
@@ -389,6 +391,26 @@ because the `sui` prefix resolves the published directory first.
 | `x-sui::accordion` + `x-sui::accordion-item` | Web Component |
 | `x-sui::toast` | Web Component |
 | `x-sui::tag` | Web Component |
+
+`x-sui::fieldset` and `x-sui::interactive-avatar-group` require Simplest UI
+0.4.0 or newer, which ships `ui-fieldset` and `sui-avatar-group`. The existing
+`x-sui::avatar-group` remains a static CSS group; use the interactive wrapper
+when the group should expand.
+
+```blade
+<x-sui::fieldset legend="Notifications">
+    <x-sui::checkbox name="updates" label="Product updates" />
+</x-sui::fieldset>
+
+<x-sui::interactive-avatar-group label="Project team" show-names>
+    <x-sui::avatar initials="AL" aria-label="Ada Lovelace" />
+    <x-sui::avatar src="/grace.jpg" alt="Grace Hopper" />
+</x-sui::interactive-avatar-group>
+```
+
+Provide each direct avatar child with a meaningful `aria-label`, image `alt`,
+or text. Import `@luisrodonccs/simplest-ui/components/avatar-group` if using
+selective JavaScript imports; the full `components.js` registers it.
 
 Table wrappers are keyboard-focusable. A table's `caption` also labels its
 scrollable region; pass `aria-label` or `aria-labelledby` to name the region
@@ -589,7 +611,7 @@ workbench application at `workbench/`. Vite builds the workbench entrypoints
 `public/build` directory.
 
 The development dependency is pinned to the published
-`@luisrodonccs/simplest-ui` 0.3.1 release. The separate
+`@luisrodonccs/simplest-ui` 0.4.0 release. The separate
 `@luisrodonccs/create-simplest-ui` generator is not needed to build this package.
 
 ```bash

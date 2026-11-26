@@ -34,6 +34,8 @@ Available components:
 | `x-sui::spinner`, `x-sui::progress`, `x-sui::skeleton` | CSS |
 | `x-sui::card`, `x-sui::empty`, `x-sui::stat`, `x-sui::table` | CSS |
 | `x-sui::avatar`, `x-sui::avatar-group` | CSS |
+| `x-sui::fieldset` | CSS (Simplest UI 0.4.0+) |
+| `x-sui::interactive-avatar-group` | Web Component (Simplest UI 0.4.0+) |
 | `x-sui::input`, `x-sui::textarea`, `x-sui::select` | CSS |
 | `x-sui::checkbox`, `x-sui::radio`, `x-sui::radio-group`, `x-sui::switch` | CSS |
 | `x-sui::nav`, `x-sui::nav-item`, `x-sui::nav-group-title`, `x-sui::topbar` | CSS |

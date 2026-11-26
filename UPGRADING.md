@@ -1,5 +1,31 @@
 # Upgrading
 
+## Simplest UI 0.3.x to 0.4.0
+
+The bundled and development Simplest UI version is now 0.4.0. In `package` mode,
+republish the assets with `--force`; in `host` mode, install a 0.4.0 dependency.
+
+### Overlay close lifecycle
+
+`sui-drawer` and `sui-modal` now use native modal `<dialog>` elements in the
+browser top layer. Transformed or clipped ancestors no longer constrain them,
+content outside the active dialog is inert, and stacking follows opening order
+instead of `--sui-z-modal` or `--sui-z-drawer-backdrop`.
+
+Setting `open = false` or calling `close()` only requests closure. The dialog,
+focus trap and scroll lock stay active until the exit animation finishes, and
+`sui-close` fires afterwards. Wait for `sui-close` before removing an overlay,
+moving navigation out of a drawer or interacting with the page behind it;
+`updateComplete` does not wait for the exit. Reopening during the exit cancels
+the pending close event. See the upstream
+`docs/migration-0.4.0.md` for the full behavior notes.
+
+### New components
+
+- `x-sui::fieldset` groups form controls with a native `<fieldset>` and legend.
+- `x-sui::interactive-avatar-group` wraps the new `sui-avatar-group` Web
+  Component. The existing `x-sui::avatar-group` remains a static CSS group.
+
 ## From 0.1.x to the unreleased version
 
 ### Component names are namespaced
@@ -68,7 +94,7 @@ Keep the Composer package and `@luisrodonccs/simplest-ui` aligned. In `host` mod
 compare the installed npm version with
 `LaravelSimplestUi::bundledVersion()`. In `package` mode, the published build
   contains the bundled version after the assets have been republished. The
-  current bundled Simplest UI version is 0.3.1; verify the published assets
+  current bundled Simplest UI version is 0.4.0; verify the published assets
   after upgrading.
 
 For a non-blocking deployment check, call

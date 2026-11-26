@@ -70,6 +70,15 @@ components may intentionally override individual package components:
   combine them with generated help and error references.
 - Supply visible form labels and group related radios with a labeled
   `x-sui::radio-group`. Label initials avatars or hide decorative ones.
+- `x-sui::fieldset legend="..."` groups controls with a native legend.
+  `x-sui::interactive-avatar-group` wraps `sui-avatar-group`; provide named
+  direct avatar children and optionally `show-names`. Both wrappers require
+  Simplest UI 0.4.0 or newer. The existing `x-sui::avatar-group` remains a
+  static CSS group.
+- In Simplest UI 0.4.0, setting `open = false` or calling `close()` on a drawer
+  or modal only requests closure. Wait for `sui-close` before removing the
+  element or interacting with the background; `updateComplete` does not wait for
+  the exit animation.
 - A disabled `x-sui::nav-item` with `href` retains an actionable link;
   `aria-disabled` alone does not prevent navigation. Omit the link or prevent
   activation in the application. Without `href`, it is a native disabled button.

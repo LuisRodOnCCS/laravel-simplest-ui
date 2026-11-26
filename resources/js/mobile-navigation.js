@@ -59,7 +59,12 @@ const initializeNavigation = () => {
             trigger.setAttribute('aria-expanded', 'false');
             if (restoreWideFocus && !media.matches) {
                 restoreWideFocus = false;
-                requestAnimationFrame(() => content.querySelector('a, button, [tabindex]:not([tabindex="-1"])')?.focus());
+                // WebKit keeps focus inside a just-closed modal dialog until the
+                // next task, so a frame is not enough to move it to the sidebar.
+                setTimeout(() => {
+                    if (media.matches) return;
+                    content.querySelector('a, button, [tabindex]:not([tabindex="-1"])')?.focus();
+                }, 0);
             }
         });
         destination.addEventListener('click', (event) => {

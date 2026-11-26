@@ -89,6 +89,34 @@ it('renders avatars with fallback initials inside a group', function () {
         ->assertSee('AR');
 });
 
+it('renders an opt-in interactive avatar group with named members', function () {
+    $this->blade(<<<'BLADE'
+        <x-sui::interactive-avatar-group label="Project team" show-names :open="true" id="team" class="custom">
+            <x-sui::avatar initials="AL" aria-label="Ada Lovelace" />
+        </x-sui::interactive-avatar-group>
+        BLADE)
+        ->assertSee('<sui-avatar-group', false)
+        ->assertSee('label="Project team"', false)
+        ->assertSee('show-names', false)
+        ->assertSee('open', false)
+        ->assertSee('id="team"', false)
+        ->assertSee('class="custom"', false)
+        ->assertSee('aria-label="Ada Lovelace"', false);
+
+    $html = (string) $this->blade('<x-sui::interactive-avatar-group label="Team" :open="false" :show-names="false" />');
+    expect($html)->not->toContain(' show-names', ' open');
+});
+
+it('renders semantic fieldsets with a legend and forwarded attributes', function () {
+    $this->blade('<x-sui::fieldset legend="Notifications" disabled id="settings" class="custom">Choices</x-sui::fieldset>')
+        ->assertSee('<fieldset', false)
+        ->assertSee('class="ui-fieldset custom"', false)
+        ->assertSee('disabled', false)
+        ->assertSee('id="settings"', false)
+        ->assertSee('<legend class="ui-fieldset__legend">Notifications</legend>', false)
+        ->assertSee('Choices');
+});
+
 it('forwards meaningful and decorative avatar semantics supplied by the caller', function () {
     $html = (string) $this->blade(<<<'BLADE'
         <x-sui::avatar initials="JD" role="img" aria-label="Jane Doe" />

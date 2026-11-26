@@ -44,6 +44,9 @@ This repository is a Laravel package. Keep the package focused, idiomatic, and e
 - A test that excludes an engine or scenario must name the ID and the reason.
 - Reproduce against the pinned version before filing upstream; unverified prose
   is not an issue report.
+- Keep `ROADMAP.md` current and future only. Historical narrative belongs to
+  `CHANGELOG.md` and the git history; do not append status reports to the
+  roadmap.
 
 ## Local Skills
 

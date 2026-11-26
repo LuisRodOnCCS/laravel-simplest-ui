@@ -67,7 +67,7 @@ wrapper.
 - `audits/UPSTREAM-ISSUES.md`
 - `tests/browser/overlay-transformed-ancestor.test.js`
 - `tests/browser/overlay-motion.test.js`
-- `ROADMAP.md` (upstream decision gate)
+- `ROADMAP.md` (open work and release gates)
 - `README.md` (known limitations)
 - `package.json` (pinned Simplest UI version and browser suite)
 

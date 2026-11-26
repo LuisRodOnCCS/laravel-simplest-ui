@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 // Vite serves the repository root so the page can link the installed package
 // exactly as documented, without copying or bundling its CSS and JavaScript.
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
-const pageURL = '/audits/overlay-transformed-ancestor/';
+const pageURL = '/tests/browser/fixtures/overlay-transformed-ancestor.html';
 
 const server = await createServer({
     root: repositoryRoot,
@@ -21,6 +21,11 @@ const server = await createServer({
 });
 await server.listen();
 
+// Warm the module graph once. Module scripts block DOMContentLoaded, so the
+// first navigation would otherwise pay for it while other test files compete
+// for CPU, and the timeout would be flaky.
+await server.warmupRequest('/node_modules/@luisrodonccs/simplest-ui/dist/components.js');
+
 const baseURL = `http://127.0.0.1:${server.httpServer.address().port}`;
 
 after(async () => {
@@ -28,7 +33,7 @@ after(async () => {
 });
 
 const engines = Object.fromEntries(
-    Object.entries({ chromium, firefox, webkit }).filter(([name]) => (process.env.SUI_REPRO_ENGINES
+    Object.entries({ chromium, firefox, webkit }).filter(([name]) => (process.env.SUI_BROWSER_ENGINES
         ?? 'chromium,firefox,webkit').split(',').map((engine) => engine.trim()).includes(name)),
 );
 const viewports = [
@@ -121,7 +126,7 @@ for (const [engineName, engine] of Object.entries(engines)) {
             for (const viewport of viewports) {
                 const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
                 page.setDefaultTimeout(60000);
-                await page.goto(`${baseURL}${pageURL}`, { waitUntil: 'domcontentloaded' });
+                await page.goto(`${baseURL}${pageURL}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
                 await page.waitForFunction(() => customElements.get('sui-drawer')
                     && customElements.get('sui-modal')
                     && document.styleSheets.length >= 2);

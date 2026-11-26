@@ -18,8 +18,7 @@ This repository is a Laravel package. Keep the package focused, idiomatic, and e
 - Pest tests: `composer test:unit`
 - Workbench build: `composer build`
 - Workbench server: `composer serve`
-- Overlay reproduction: `npm run repro:overlay`
-- Overlay regression probe: `npm run test:overlays`
+- Browser regression suite: `npm run test:browser`
 
 ## Upstream incidents
 
@@ -31,7 +30,11 @@ This repository is a Laravel package. Keep the package focused, idiomatic, and e
   wrapper. Document the workaround if one exists.
 - Register each confirmed core defect in `audits/UPSTREAM-ISSUES.md`; that file
   is the only index. Continue the `SUI-AUDIT-NNN` sequence instead of opening a
-  second document. The next free identifier is `SUI-AUDIT-021`.
+  second document. The next free identifier is `SUI-AUDIT-022`.
+- An audit directory exists only while its finding is open (`audits/<id>-<slug>/`).
+  When the fix is pinned, convert the reproduction into a test under
+  `tests/browser/` and delete the directory and its README, keeping only the
+  registry row. See `audits/README.md`.
 - Each entry states status, affected versions and engines, a minimal
   reproduction or committed test, expected versus observed behavior, consumer
   impact, workaround and the upstream ask.

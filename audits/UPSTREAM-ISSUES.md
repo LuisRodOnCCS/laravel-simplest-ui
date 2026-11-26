@@ -7,7 +7,9 @@ upstream later without reconstructing context.
 
 IDs continue the upstream `SUI-AUDIT-*` sequence. `SUI-AUDIT-001` to
 `SUI-AUDIT-019` were recorded against 0.3.0 in the upstream `DEBUGGING.md`; this
-file tracks their status against 0.4.0 and owns every newer finding.
+file tracks their status against 0.4.0 and owns every newer finding. A defect
+that was found before this registry existed still receives an identifier when
+its evidence is retired, so it can be cited (see `SUI-AUDIT-021`).
 
 ## Conventions
 
@@ -38,7 +40,7 @@ overlays and press Escape. The topmost overlay stays open.
 
 ```js
 // Workbench page: http://127.0.0.1:8127 (npm run build + composer serve)
-// Then run: npm run test:overlays, and enable the Firefox nested-Escape case.
+// Then run: npm run test:browser, and enable the Firefox nested-Escape case.
 ```
 
 Observed: `close()` is never invoked, the document-level `keydown` handler is no
@@ -53,9 +55,7 @@ Laravel adapter is not involved. It also reproduces when the two overlays are
 opened through their `open` property in the same task; it does not reproduce
 when the opens are separated by a pause.
 
-Evidence: [`overlay-transformed-ancestor.md`](overlay-transformed-ancestor.md)
-(*Firefox stacked Escape*) and
-[`overlay-transformed-ancestor/overlay-motion.test.mjs`](overlay-transformed-ancestor/overlay-motion.test.mjs),
+Evidence: [`../tests/browser/overlay-motion.test.js`](../tests/browser/overlay-motion.test.js),
 which runs the nested-Escape case in Chromium and WebKit only.
 
 Consumer impact: a Firefox user can lose Escape dismissal after several overlay
@@ -65,6 +65,37 @@ already renders unless `hide-close-button` is set.
 Upstream ask: investigate overlay registration/teardown after repeated open and
 close cycles in Firefox, and keep the document-level Escape handler alive while
 any overlay is open.
+
+## Closed findings with regression coverage
+
+These defects were fixed in the pinned version. Their audit directories were
+removed under [`README.md`](README.md); the reproduction now runs as a permanent
+browser test.
+
+### SUI-AUDIT-021 — Overlays resolved `position: fixed` against a transformed ancestor
+
+| Field | Value |
+| --- | --- |
+| Severity | High. A drawer or modal inside a transformed card covered only the card, and the sticky header intercepted its pointer events. |
+| Status | `fixed` in 0.4.0 |
+| Affected | `sui-drawer` and `sui-modal`, Simplest UI 0.3.x |
+| Environment | Chromium, Firefox and WebKit at 375×812 and 1280×800 |
+
+Observed on 0.3.1: the backdrop measured the ancestor card's border box
+(`left 17, top 79, 341×152.375` at 375×812 for the drawer) instead of the
+viewport. A `transform` (or `filter`, `perspective`, `will-change`,
+`contain: paint`) makes the ancestor the containing block for `position: fixed`
+descendants and traps the overlay in its stacking context, so a higher `z-index`
+cannot recover it.
+
+Expected: the backdrop covers the viewport, the sticky header is behind it and
+the scroll lock applies.
+
+Fixed in 0.4.0 by rendering the overlays as native modal `<dialog>` elements in
+the browser top layer. Regression coverage:
+[`../tests/browser/overlay-transformed-ancestor.test.js`](../tests/browser/overlay-transformed-ancestor.test.js)
+with its fixture, six cases per engine plus the untransformed control.
+
 
 ## 0.3.0-era findings against 0.4.0
 

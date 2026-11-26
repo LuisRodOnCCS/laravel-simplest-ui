@@ -22,18 +22,19 @@ wrapper.
    (`host` or `package` mode) and the engines involved.
 2. **Reproduce a suspected core defect without this package.** Use the published
    `@luisrodonccs/simplest-ui` CSS and JavaScript with raw `sui-*` markup, and no
-   Laravel or Livewire code. Prefer a committed harness; see
-   `audits/overlay-transformed-ancestor/`. A temporary probe may support a
+   Laravel or Livewire code. Prefer a committed harness under `tests/browser/`;
+   see `overlay-transformed-ancestor.test.js`. A temporary probe may support a
    finding but is not regression coverage.
 3. **Search before creating.** Look for an existing identifier in
    `audits/UPSTREAM-ISSUES.md`, including `needs-recheck` rows for older
    versions. Do not open a second audit document per finding.
 4. **Register or update the entry.** Continue the `SUI-AUDIT-NNN` sequence. The
-   next free identifier is `SUI-AUDIT-021`; `SUI-AUDIT-020` is the Firefox
-   stacked-Escape defect.
+   next free identifier is `SUI-AUDIT-022`; `SUI-AUDIT-020` is the Firefox
+   stacked-Escape defect and `SUI-AUDIT-021` is the fixed transformed-ancestor
+   defect.
 5. **Cite, do not duplicate.** Reference the identifier from `ROADMAP.md`,
    component documentation, `README.md` limitations and test exclusions. Keep
-   the diagnosis and evidence in the registry and the linked audit files.
+   the diagnosis and evidence in the registry and the linked test.
 6. **Maintain status honestly.** After a dependency bump, mark affected rows
    `needs-recheck` unless the reproduction was actually re-run against the new
    version. A release note that mentions the area is not evidence of a fix.
@@ -62,25 +63,26 @@ wrapper.
 
 ## References
 
+- `audits/README.md` (audit lifecycle and retention policy)
 - `audits/UPSTREAM-ISSUES.md`
-- `audits/overlay-transformed-ancestor.md`
-- `audits/overlay-transformed-ancestor/repro.test.mjs`
-- `audits/overlay-transformed-ancestor/overlay-motion.test.mjs`
+- `tests/browser/overlay-transformed-ancestor.test.js`
+- `tests/browser/overlay-motion.test.js`
 - `ROADMAP.md` (upstream decision gate)
 - `README.md` (known limitations)
-- `package.json` (pinned Simplest UI version and overlay scripts)
+- `package.json` (pinned Simplest UI version and browser suite)
 
 ## Examples
 
-- **New finding:** reproduce with raw markup, add `SUI-AUDIT-021` with status
+- **New finding:** reproduce with raw markup, add `SUI-AUDIT-022` with status
   `open`, the minimal steps, expected versus observed behavior and the
   workaround, then cite the identifier from the relevant documentation and test
-  exclusion.
+  exclusion. While it is open, keep one `audits/022-<slug>/` directory.
 - **After a dependency bump:** compare the published files with the previously
   validated artifacts, re-run the committed harness, and only then move rows from
   `needs-recheck` to `fixed` or `open`.
-- **Closing a finding:** record the fixing version, the harness that passed and
-  the commit that captured the evidence; re-enable any excluded engine.
+- **Closing a finding:** convert the reproduction into a test under
+  `tests/browser/`, delete the audit directory and its README, and record the
+  fixing version and test path in the registry; re-enable any excluded engine.
 
 ## Anti-patterns
 

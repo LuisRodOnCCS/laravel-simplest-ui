@@ -126,29 +126,32 @@ previous commit alone completed the release review.
       card case remains an identified composition limitation, not a core fix
       or a guarantee for other transformed ancestors. The browser probes were
       temporary.
-      A separate upstream investigation handoff is recorded in
-      `audits/overlay-transformed-ancestor.md`. The raw upstream-only
-      reproduction exists in `audits/overlay-transformed-ancestor/` and runs
-      with `npm run repro:overlay`, with no Laravel or Livewire code. Against
-      0.3.1 it was deterministic: the transformed drawer and modal failed in
-      Chromium, Firefox and WebKit at 375x812 and 1280x800, the backdrop
-      measuring the ancestor card's box, while the untransformed control drawer
-      passed in all six combinations. That confirmed a core positioning contract
-      issue rather than a wrapper defect.
+      A separate upstream investigation recorded the finding as `SUI-AUDIT-021`
+      in `audits/UPSTREAM-ISSUES.md`. Its upstream-only reproduction now runs as
+      `tests/browser/overlay-transformed-ancestor.test.js` under
+      `npm run test:browser`, with no Laravel or Livewire code. Against 0.3.1 it
+      was deterministic: the transformed drawer and modal failed in Chromium,
+      Firefox and WebKit at 375x812 and 1280x800, the backdrop measuring the
+      ancestor card's box, while the untransformed control drawer passed in all
+      six combinations. That confirmed a core positioning contract issue rather
+      than a wrapper defect.
       The first top-layer candidate (SHA-256
       `8d7762d41b572a104ec5fc88b0839d1f6e7d439bbb55528c150bc812978ab0af`)
       passed the isolated positioning reproduction in all three engines.
       The subsequent motion and avatar candidate (SHA-256
       `56f6a6b6a79568d7899ec32de18aba0a02f26caa2471447b453c973d56a29d8b`),
       plus a safety timeout for unfinished exit animations, became the
-      published 0.4.0. The package now pins 0.4.0, and `npm run repro:overlay`
-      passes unchanged in Chromium, Firefox and WebKit at 375x812 and 1280x800
-      against it. The rebuilt workbench browser suite passes in three engines,
-      and the audit probe confirms entry and exit motion, scroll lock, reduced
-      motion and the interactive avatar group. The earlier repro stall was a
-      harness problem: `optimizeDeps.disabled` made Vite serve the `lit` module
-      graph file by file and its dev-server close could hang for minutes; the
-      harness now pre-bundles those dependencies.
+      published 0.4.0. The package now pins 0.4.0, and the same six cases pass
+      unchanged in Chromium, Firefox and WebKit at 375x812 and 1280x800 against
+      it. The rebuilt workbench browser suite passes in three engines, and
+      `tests/browser/overlay-motion.test.js` confirms entry and exit motion,
+      scroll lock, reduced motion and the interactive avatar group. The earlier
+      repro stall was a harness problem: `optimizeDeps.disabled` made Vite serve
+      the `lit` module graph file by file and its dev-server close could hang
+      for minutes; the harness now pre-bundles those dependencies.
+      Audit material now follows the lifecycle in `audits/README.md`: the
+      directory existed only while the finding was open and was replaced by the
+      regression test.
       `sui-close` now follows the exit, so consumers must not treat `open=false`
       as completion.
       One open core defect, tracked as `SUI-AUDIT-020` in

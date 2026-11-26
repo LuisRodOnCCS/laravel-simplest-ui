@@ -4,9 +4,7 @@
     "dev": "vite",
     "build": "vite build",
     "build:package": "vite build --config vite.config.package.js",
-    "test:browser": "node --test tests/browser/*.test.js",
-    "test:overlays": "node --test audits/overlay-transformed-ancestor/overlay-motion.test.mjs",
-    "repro:overlay": "node --test audits/overlay-transformed-ancestor/repro.test.mjs"
+    "test:browser": "node --test tests/browser/*.test.js"
   },
   "devDependencies": {
     "@luisrodonccs/simplest-ui": "0.4.0",

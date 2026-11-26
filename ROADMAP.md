@@ -10,9 +10,10 @@ UI 0.4.0 overlay fix and its new wrappers are integrated and validated locally,
 including an installed distribution artifact and the Livewire compatibility
 matrix. Both builds match after an isolated dependency install of the current
 working tree; a committed clean checkout and the remote assets CI job remain
-unverified. Push authorization, the sandbox browser rerun against 0.4.0 and
-Phase 7 (`laravel-folios`) remain. Historical 0.3.0 audit notes below describe
-their checkpoints rather than the current release status.
+unverified. Push authorization and Phase 7 (`laravel-folios`) remain, along with
+the placeholder cleanup and a real intermediate-package install. Historical
+0.3.0 audit notes below describe their checkpoints rather than the current
+release status.
 
 ## Pre-release alignment follow-up
 
@@ -168,11 +169,18 @@ previous commit alone completed the release review.
       is one asset source and one stylesheet/module tag per document, not a
       claim that navigation never requests CSS again. This validates Laravel
       13.44.1 and Livewire 4.4.10, not the full consumer/version matrix.
-      Those sandbox browser flows were last run against 0.3.1; with 0.4.0 only
-      the sandbox PHP tests were repeated (both asset modes, 5 tests / 27
-      assertions). Repeating the sandbox browser flows against 0.4.0 remains
-      open, although the same flows pass in the isolated fixture lanes and in
-      the installed distribution artifact.
+      The sandbox was later updated to the published 0.4.0 core and switched to
+      `host` mode: `package.json` `^0.4.0`, `node_modules` 0.4.0 whose drawer
+      hash matches the published tarball, and the page serving the host Vite
+      build. With that configuration the same browser flows passed in Chromium,
+      Firefox and WebKit: drawer and modal validation, save and close with focus
+      restoration after the exit animation, Escape, scroll unlock, programmatic
+      `Livewire.navigate` with an overlay open, mobile navigation with one
+      navigation tree, the floating-header scroll state and a dynamically added
+      tab. `php artisan test` also passed (5 tests / 27 assertions).
+      One behavioral consequence was confirmed: while a top-layer overlay is
+      open the rest of the document is inert, so background links cannot be
+      clicked; navigation with an overlay open must be programmatic.
     Preliminary only: an isolated temporary Composer project resolved Laravel
     12.74.0, Testbench 10.12.0 and Livewire 4.4.10 on PHP 8.4.27, and
     `composer check-platform-reqs` passed. A separate checked-in Composer
@@ -198,8 +206,8 @@ previous commit alone completed the release review.
     `wire:ignore.self` composition are documented and covered, and no further
     failure reproduced in the four verified lanes or with the installed
     distribution artifact. Focus restoration, scroll unlock and listener counts
-    were checked in three engines. The sandbox application's browser rerun
-    against 0.4.0 stays tracked in the environment item above.
+    were checked in three engines, including the sandbox application running the
+    published 0.4.0 core in host mode.
     - [x] Reinitialize the responsive shell after Livewire navigation.
     - [x] Provide the documented event bridge for drawer/modal actions and
       verify the targeted `wire:ignore.self` composition.

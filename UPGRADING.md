@@ -20,6 +20,12 @@ moving navigation out of a drawer or interacting with the page behind it;
 the pending close event. See the upstream
 `docs/migration-0.4.0.md` for the full behavior notes.
 
+Because the background is inert while an overlay is open, a click on a
+background link cannot navigate. Close the overlay first, navigate through an
+application action (`Livewire.navigate()`, a form submit) or place the control
+inside the dialog. Automated tests must do the same instead of clicking the page
+behind the overlay.
+
 ### New components
 
 - `x-sui::fieldset` groups form controls with a native `<fieldset>` and legend.

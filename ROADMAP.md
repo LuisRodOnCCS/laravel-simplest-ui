@@ -77,11 +77,11 @@ previous commit alone completed the release review.
       Phpunit, six browser flows per lane, listener counts over 20 navigation
       cycles and a dynamically added tab passed. Other minors, PHP 8.3 and
       every possible DOM update remain unverified and are stated as such.
-   Registry metadata inspected on 2026-11-24: Livewire 3.8.12 and 4.4.10
-    both declare PHP ^8.1 and Illuminate 10–13, so Laravel 12/13 with PHP
-    8.3+ is dependency-compatible for those releases. Livewire is not a
-    production dependency of this package.
-  - [ ] Create a reproducible Livewire test environment covering Blade controls,
+      Registry metadata inspected on 2026-11-24: Livewire 3.8.12 and 4.4.10
+      both declare PHP ^8.1 and Illuminate 10–13, so Laravel 12/13 with PHP
+      8.3+ is dependency-compatible for those releases. Livewire is not a
+      production dependency of this package.
+  - [x] Create a reproducible Livewire test environment covering Blade controls,
     Web Components, shell navigation, DOM updates and `wire:navigate`.
     - [x] Add the isolated Composer fixture and instructions for server-side
       tests and browser probes.

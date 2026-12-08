@@ -40,22 +40,60 @@ browser contract from `npm run test:browser`. Do not restate those numbers here.
 
 ## Open work
 
-### 1. Remove the scaffold placeholders
+### 0. Package surface expansion — delivered
 
-The provider still registers a placeholder migration, route file, translation,
-view and command. The migration creates a real table.
+The first slice of the package surface is committed. Decisions: D15
+(translations), D16 (theme), D17 (account links).
 
-- Delete the migration, route file, `lang/en`, the placeholder view, the command
-  and the empty `resources/views/examples` directory.
-- Remove `loadRoutesFrom`, `loadTranslationsFrom`, `publishesMigrations`, the
-  `lang` publish and `commands` from the provider, keeping config, views and
-  assets.
-- Replace the placeholder tests with negative assertions (no migration tag, no
-  command, no route), and keep the singleton/config coverage.
-- Update README, CHANGELOG and UPGRADING; document manual removal for anyone who
-  already ran the placeholder migration.
-- Rebuild the distribution artifact and repeat the `artifact` install check,
-  because the shipped file set changes.
+Delivered:
+
+1. `lang/{en,es}/components.php`; every package-owned default resolves through
+   `laravel-simplest-ui::components.*`, including standalone components.
+2. `@suiTheme`, `resources/js/theme.js`, `x-sui::theme-toggle` (a System / Light
+   / Dark control on `sui-tabs`) and the layout's `theme-toggle` option.
+3. `x-sui::account-links`, the `account.links` config and the layout's
+   `account-links` option.
+4. README, README-sui, config comments, CHANGELOG, UPGRADING and the Boost skill.
+5. Workbench demo: named `login`/`register` routes, `account.links` config and
+   `account-links` on the demo layout, so the component can be inspected in the
+   repository without a sandbox, plus a browser check.
+6. Workbench entry points: `/` renders a minimal consumer-style layout preview
+   and the component demo moves to `/demo`, so the shared layout can be reviewed
+   without the catalog.
+7. Workbench locale comes from `SUI_WORKBENCH_LOCALE` instead of a hardcoded
+   `app()->setLocale()`, so the demo can be inspected in Spanish without
+   committing that choice.
+8. `x-sui::layout` and `x-sui::app-shell` render `ui-app-shell__bar` by default
+   with the brand, and the header shows the page title. The sidebar and header no
+   longer repeat the brand; consumers disable the bar with `show-bar="false"`,
+   which restores the previous composition. Decision: D18.
+9. Package identity: the Simplest UI logo ships as internal partials
+   (`brand-logo`, `brand-mark`) with a theme-safe SVG (`currentColor` wordmark,
+   token-driven gradient), and `x-sui::brand` gives consumers a standard brand
+   link with `src`, `label`, `mark` or slot. Decision: D19.
+10. Footer: `x-sui::footer` renders a padded `ui-app-shell__footer` with a
+   `ui-grid ui-grid--auto` for the consumer's blocks; the layout wraps its
+   `footer` slot with it, the auth variant uses `:bordered="false"`, and the
+   styles live in a package CSS file imported by both entries. Decision: D20.
+11. Notifications: `x-sui::alert` stays contextual and in-flow, `x-sui::toast`
+   covers transient action feedback, and the shell gains an opt-in `alerts` slot
+   rendered at the top of the main content for application-wide banners, with
+   the alerts region reusing `ui-grid ui-grid--auto` so each alert is a cell.
+   Decision: D21.
+12. Alert region controls: the `alerts` region gains a persisted collapse toggle
+    (right-aligned ghost control above the grid), stored in
+    `localStorage['sui-alerts']`, applied before first paint and re-synced on
+    `livewire:navigated` and after Livewire morphs; `alerts-collapsible="false"`
+    opts out for mandatory banners. Decision: D22.
+
+### 1. Scaffold review — on hold
+
+The placeholder migration, route, translation stub, view, command and the empty
+`resources/views/examples` directory stay in place until the package surface is
+decided. Nothing is deleted without an explicit decision; §0 informs that review.
+When it resumes: remove the provider wiring for the retired resources, replace
+the placeholder tests with negative assertions, document the change and
+re-validate the distribution artifact.
 
 ### 2. Consumer validation
 
@@ -76,7 +114,9 @@ view and command. The migration creates a real table.
 `tests/browser/overlay-transformed-ancestor.test.js` covers `transform`. Add
 `filter`, `perspective`, `will-change` and `contain: paint`, which create the
 same containing block per spec, plus a case for the hover transition that
-originally triggered the report.
+originally triggered the report. Keep the Vite dependency scan bounded to the
+fixture: scanning the repository root follows the fixture vendor junction and
+stalls on Windows.
 
 ### 4. Document the human and CI limits
 
@@ -108,6 +148,14 @@ Windows; the remote CI job has not run.
 | D12 | Blade is the API; Livewire is optional and consumer-owned | No component variant, preset or install mode |
 | D13 | An audit exists only while its finding is open | Convert to a test and delete the directory on fix |
 | D14 | No installer command; a read-only diagnostic is deferred | Never modify consumer files |
+| D15 | Translations cover every package-owned string, not only the layout | Standalone components must be translatable; one file per locale |
+| D16 | Theme preference is client-owned but initialized before paint | `localStorage` → system → config; the control is a System/Light/Dark `sui-tabs` group and the inline script is opt-in |
+| D17 | Account links are explicit, never auto-detected | Route names are a convention; skip missing routes instead of guessing |
+| D18 | The shell renders `ui-app-shell__bar` by default; `show-bar="false"` disables it | One global identity block; the header becomes the contextual title, not a second brand |
+| D19 | The package logo is an internal theme-safe SVG partial; `x-sui::brand` is the consumer wrapper | The package brand must not become every app's default; consumers need a standard brand link |
+| D20 | `x-sui::footer` lays out consumer blocks with `ui-grid--auto`, bordered by default | Consistent footer spacing; the auth variant turns the border off |
+| D21 | Alerts are contextual, toasts are transient, and the shell exposes an opt-in `alerts` slot | In-flow alerts belong to their region; global banners need one consistent seat; the slot reuses `ui-grid--auto` to place several |
+| D22 | The alerts region collapses from a persisted control; the state lives on `<html>`, never in the morphed DOM | Users must reclaim the space without losing the way back; layout chrome must survive Livewire updates |
 
 ## Deferred
 

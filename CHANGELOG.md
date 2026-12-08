@@ -39,6 +39,27 @@
   closure and `sui-close` fires after the exit animation.
 - Add `x-sui::fieldset` and `x-sui::interactive-avatar-group` for the 0.4.0
   `ui-fieldset` and `sui-avatar-group` primitives.
+- Localize package-owned strings in English and Spanish through
+  `laravel-simplest-ui::components.*`, including standalone components; other
+  locales fall back to `app.fallback_locale` and consumers can add their own.
+- Add `x-sui::theme-toggle`: a System / Light / Dark segmented control built on
+  `sui-tabs`, with persisted, system-aware theming and the opt-in
+  `@suiTheme` pre-paint script.
+- Add `x-sui::account-links`, which renders only routes that exist and stays
+  opt-in.
+- Add `x-sui::brand`, a standard brand link that accepts an image, a label, an
+  initial or a slot, and ship the package logo as a theme-safe internal SVG.
+- Add `x-sui::footer`, which wraps the layout footer with padding, a border and a
+  responsive `ui-grid`; the auth variant renders it without the border.
+- Add an opt-in `alerts` slot to the layout for application-wide banners at the
+  top of the main content. The region is a `ui-grid--auto`, so several alerts
+  become grid items; alerts stay contextual and toasts cover transient feedback.
+- Let people collapse the alerts region from a control above the grid; the choice
+  persists in `localStorage`, is applied before the first paint and survives
+  `wire:navigate` and Livewire morphs. `alerts-collapsible="false"` locks the
+  region for mandatory banners.
+- Render `ui-app-shell__bar` by default with the brand and move the page title to
+  the header; `show-bar="false"` restores the previous composition.
 - Reinitialize responsive navigation and floating headers after Livewire
   navigation; full Livewire compatibility remains under investigation.
 - Default the desktop sidebar to the core sticky behavior and expose sticky,

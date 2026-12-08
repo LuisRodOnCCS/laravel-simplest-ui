@@ -47,6 +47,8 @@ This repository is a Laravel package. Keep the package focused, idiomatic, and e
 - Keep `ROADMAP.md` current and future only. Historical narrative belongs to
   `CHANGELOG.md` and the git history; do not append status reports to the
   roadmap.
+- Register the decision and action plan in `ROADMAP.md` before implementing, and
+  keep the work traceable to it (see the `package-roadmap-sync` skill).
 
 ## Local Skills
 
@@ -56,3 +58,4 @@ This repository is a Laravel package. Keep the package focused, idiomatic, and e
 - `package-compatibility`: use when reviewing code, dependencies, or CI against the PHP and Laravel support matrix.
 - `package-generate-skill`: use when updating the bundled Boost skill from the package implementation, README, and examples.
 - `package-upstream-incidents`: use when classifying a rendered mismatch, reproducing a suspected core defect, or registering, updating and filing entries in `audits/UPSTREAM-ISSUES.md`.
+- `package-roadmap-sync`: use before implementing, planning or reviewing work to register the decision and action plan in `ROADMAP.md`, keep execution traceable to it, and keep the roadmap current-and-future only.

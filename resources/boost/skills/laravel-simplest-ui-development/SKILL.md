@@ -25,22 +25,26 @@ Use this skill when a Laravel application needs to integrate the Laravel Simples
 
 ### 2. Install and load Simplest UI
 
-In the default `host` mode, install `@luisrodonccs/simplest-ui` and import
-compatible assets once through the configured host Vite entrypoints:
+In the default `host` mode, install `@luisrodonccs/simplest-ui` and import the
+package entrypoint once through the configured host Vite entrypoints. It pulls
+in the core tokens and styles plus the package-owned shell, theme and alert
+assets:
 
 ```css
 /* resources/css/simplest-ui.css */
-@import "@luisrodonccs/simplest-ui/tokens.css";
-@import "@luisrodonccs/simplest-ui/styles.css";
+@import "../../vendor/luisrodonccs/laravel-simplest-ui/resources/css/simplest-ui.css";
 ```
 
 ```js
 // resources/js/simplest-ui.js
-import "@luisrodonccs/simplest-ui/components.js";
+import "../../vendor/luisrodonccs/laravel-simplest-ui/resources/js/simplest-ui.js";
 ```
 
-Import individual behavior such as `@luisrodonccs/simplest-ui/components/drawer`
-when the app only needs one Web Component.
+Importing the core pieces directly still works, but then the host owns
+`resources/css/app-shell.css`, `resources/js/theme.js` and
+`resources/js/alerts.js` and must keep them in sync. Import individual behavior
+such as `@luisrodonccs/simplest-ui/components/drawer` when the app only needs
+one Web Component.
 
 Alternatively, set `laravel-simplest-ui.assets.mode` to `package` and run
 `php artisan vendor:publish --tag=laravel-simplest-ui-assets`. Republish with
@@ -79,6 +83,35 @@ components may intentionally override individual package components:
   or modal only requests closure. Wait for `sui-close` before removing the
   element or interacting with the background; `updateComplete` does not wait for
   the exit animation.
+- Package strings are localized in English and Spanish through
+  `laravel-simplest-ui::components.*`, including standalone components. Add a
+  locale under `lang/vendor/laravel-simplest-ui/<locale>/components.php`; other
+  locales fall back to `app.fallback_locale`.
+- `x-sui::layout theme-toggle` renders `x-sui::theme-toggle`, a System / Light /
+  Dark segmented control on `sui-tabs` (`variant="box"`), and emits `@suiTheme`
+  before paint. `System` stores no key and follows `prefers-color-scheme`; Light
+  and Dark persist in `localStorage['sui-theme']`. The control sets
+  `data-theme`/`data-theme-choice`, dispatches `sui:theme-change` with
+  `{ theme, choice }` and re-syncs after `livewire:navigated`. The switch is
+  instant: transitions are disabled for one frame, so the floating header does
+  not fade palettes. A strict CSP needs a nonce for both inline scripts.
+- `x-sui::account-links` renders only configured routes that exist. Enable it
+  with the layout's `account-links` option or place the component yourself; it
+  never invents URLs.
+- `x-sui::brand` renders the standard brand link from an image, a label, an
+  initial or a slot. Use it in the `brand` slot; the package logo itself is an
+  internal theme-safe SVG, not the consumer's brand.
+- `x-sui::footer` wraps the `footer` slot with padding, a top border and a
+  `ui-grid ui-grid--auto`; pass blocks and they become columns. Use
+  `:bordered="false"` for no border; the auth variant does it automatically.
+- Keep alerts contextual and in flow, use toasts for transient action feedback,
+  and the layout's `alerts` slot for application-wide banners at the top of the
+  main content. The region is a `ui-grid ui-grid--auto`, so each alert in the
+  slot is a grid item.
+- The alerts region collapses from a persisted control
+  (`localStorage['sui-alerts']`, applied before paint and after Livewire
+  navigation). Set `alerts-collapsible="false"` for mandatory banners; the state
+  lives on `<html>`, so Livewire morphs cannot reopen it.
 - A disabled `x-sui::nav-item` with `href` retains an actionable link;
   `aria-disabled` alone does not prevent navigation. Omit the link or prevent
   activation in the application. Without `href`, it is a native disabled button.
@@ -92,14 +125,18 @@ components may intentionally override individual package components:
   through the `sidebar` slot, or set `:sidebar="false"`.
 - The optional `bar` slot renders `ui-app-shell__bar` separately from the
   contextual header. Pass `mobile-navigation` with a sidebar slot to opt into
-  drawer navigation below 768px. In host mode import the package's
-  `resources/css/mobile-navigation.css` and `resources/js/mobile-navigation.js`
-  into the host Vite entries and register `sui-drawer`; package mode includes
+  drawer navigation below 768px. The package entrypoints in `host` mode already
+  include the navigation CSS and JavaScript and register `sui-drawer`; package
+  mode includes
   these assets. Translate `navigation-label`, `open-navigation-label` and
   `close-navigation-label` as needed.
 - `header-sticky` enables the core sticky header; `header-floating` also
   enables its floating-on-document-scroll state. Host mode needs the adapter
   JavaScript import above. These options do not make the global bar sticky.
+- The shell renders `ui-app-shell__bar` by default with the brand; the header
+  then carries the page title and the sidebar only navigation. Pass
+  `show-bar="false"` to omit the bar and restore the brand in the sidebar and
+  header. A custom `bar` slot replaces the default brand.
 - The desktop sidebar defaults to `sidebar-mode="sticky"`; use `scroll` or
   `static` for the other core behaviors. For a sticky global bar, the host
   owns its height and the `--sui-app-shell-top-offset` value.
@@ -145,8 +182,11 @@ republishing. This does not inspect host npm assets.
   hash or custom markup. Module scripts must be allowed by `script-src`.
 - Livewire attributes are forwarded, but the single asset load still applies,
   including with `wire:navigate`. The adapter reinitializes navigation and
-  floating headers after `livewire:navigated`; other Livewire and Web Component
-  interactions require application-specific verification.
+  floating headers after `livewire:navigated` and reasserts the client-owned
+  `<html>` attributes (`data-theme`, `data-theme-choice`, `data-sui-alerts`)
+  before paint, since `wire:navigate` copies the fetched document's attributes;
+  other Livewire and Web Component interactions require application-specific
+  verification.
 - For a Livewire-rendered drawer or modal managing its own `open` property,
   `wire:ignore.self` preserves its attributes while children update. Livewire
   cannot then update the host element's attributes. Dispatch bubbling

@@ -1,5 +1,35 @@
 # Upgrading
 
+## Unreleased
+
+- Package-owned strings now resolve through
+  `laravel-simplest-ui::components.*` and ship in English and Spanish. Component
+  props still override them. Add other locales under
+  `lang/vendor/laravel-simplest-ui/<locale>/components.php`.
+- `x-sui::layout` accepts `theme-toggle` and `account-links`. The first renders
+  `x-sui::theme-toggle` (a System / Light / Dark segmented control) and emits
+  `@suiTheme`; the second renders `x-sui::account-links`. Both are opt-in.
+- `@suiTheme` emits an inline script for the pre-paint theme. A strict CSP needs
+  a nonce for it. The theme control emits one more inline script to preselect the
+  stored choice; it needs the same nonce.
+- `x-sui::account-links` reads `config('laravel-simplest-ui.account.links')` or a
+  `links` prop and skips routes that do not exist.
+- `x-sui::brand` renders the standard brand link from an image, a label, an
+  initial or a slot. Use it in the `brand` slot; the package logo remains an
+  internal theme-safe SVG, not a consumer default.
+- `x-sui::footer` wraps the layout footer with padding, a top border and a
+  responsive `ui-grid`; the auth variant uses `:bordered="false"`.
+- The layout accepts an `alerts` slot (and section) for application-wide banners
+  at the top of the main content. The region is a `ui-grid--auto`: place one
+  alert per banner and they become grid items. Keep alerts contextual and use
+  toasts for transient feedback.
+- The alerts region now collapses from a control above the grid and remembers the
+  choice in `localStorage`. Set `alerts-collapsible="false"` (or
+  `alertsCollapsible` in `suiLayout`) for banners that must stay visible.
+- The shell now renders `ui-app-shell__bar` by default with the brand, hides the
+  duplicate brand in the sidebar and header, and shows the page title in the
+  header. Pass `show-bar="false"` to keep the previous composition.
+
 ## Simplest UI 0.3.x to 0.4.0
 
 The bundled and development Simplest UI version is now 0.4.0. In `package` mode,

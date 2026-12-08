@@ -45,6 +45,8 @@ Available components:
 | `x-sui::accordion` + `x-sui::accordion-item` | Web Component |
 | `x-sui::toast` | Web Component |
 | `x-sui::tag` | Web Component |
+| `x-sui::theme-toggle`, `x-sui::account-links` | Package helpers |
+| `x-sui::brand`, `x-sui::footer` | Package helpers |
 
 Components render standard `sui-*` markup and forward unknown attributes, so
 `wire:model`, `id`, `data-*` and layout classes keep working. The dropdown,
@@ -67,9 +69,11 @@ workbench demo.
 `<main>`. Use `landmark="main"` only when the surrounding document has none.
 Published component views take precedence over the package catalog; components
 that are not published continue to resolve from the package.
-The optional `bar` slot adds a shell-wide bar independently of the contextual
-header. `header-sticky` enables the sticky header and `header-floating` adds
-its document-scroll state; host mode must import the adapter JavaScript.
+The shell renders the full-width `bar` with the brand by default; the header
+shows the page title and the sidebar only navigation. Pass `show-bar="false"` to
+omit it, or provide a `bar` slot to replace the default brand. `header-sticky`
+enables the sticky header and `header-floating` adds its document-scroll state;
+host mode must import the adapter JavaScript.
 Opt in to responsive navigation with `mobile-navigation` and a sidebar
 slot; the same navigation node moves into a drawer below 768px. See the main
 README for markup, translated labels and host-mode adapter imports.
@@ -139,8 +143,10 @@ npm run build
 composer serve
 ```
 
-`npm run dev` starts the Vite dev server for the workbench entrypoints. The demo
-view lives in `workbench/resources/views/demo.blade.php` and exercises the layout,
-CSS components and every registered Web Component. The navigation also links to
-the auth (sign-in and registration) and no-sidebar layout examples; those are
-visual examples and do not authenticate users.
+`npm run dev` starts the Vite dev server for the workbench entrypoints. `/`
+renders a minimal consumer-style layout preview
+(`workbench/resources/views/layout-preview.blade.php`); the component demo lives
+at `/demo` in `workbench/resources/views/demo.blade.php` and exercises the
+layout, CSS components and every registered Web Component. The navigation also
+links to the auth (sign-in and registration) and no-sidebar layout examples;
+those are visual examples and do not authenticate users.

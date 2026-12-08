@@ -154,18 +154,23 @@ not also include `@suiStyles`, and two packages must not each load Simplest UI.
 For a full-page response, exactly one of `sui::layout`, the section layout, or a
 custom host layout should render the asset directives.
 
-Import the public entrypoints once from your own Vite configuration:
+Import the package entrypoint once from your own Vite configuration. It pulls in
+the core tokens and styles plus the package-owned shell, theme and alert assets:
 
 ```css
 /* resources/css/simplest-ui.css */
-@import "@luisrodonccs/simplest-ui/tokens.css";
-@import "@luisrodonccs/simplest-ui/styles.css";
+@import "../../vendor/luisrodonccs/laravel-simplest-ui/resources/css/simplest-ui.css";
 ```
 
 ```js
 // resources/js/simplest-ui.js
-import "@luisrodonccs/simplest-ui/components.js";
+import "../../vendor/luisrodonccs/laravel-simplest-ui/resources/js/simplest-ui.js";
 ```
+
+The package entry imports `@luisrodonccs/simplest-ui`, so keep it in your npm
+dependencies. Importing the core pieces directly still works, but then the host
+owns `resources/css/app-shell.css`, `resources/js/theme.js` and
+`resources/js/alerts.js` and must keep them in sync.
 
 ```js
 // vite.config.js
@@ -249,10 +254,13 @@ Simplest UI CSS and JavaScript once.
 ```
 
 The default `landmark="div"` is safe inside an existing `<main>`; use `main`
-only when the host does not already provide one. The optional `bar`, `brand`,
-`sidebar`, `controls` and `footer` slots customize the shell. `bar` renders the
-full-width `ui-app-shell__bar` separately from the contextual
-`ui-app-shell__header`; it does not replace the standalone `x-sui::topbar`.
+only when the host does not already provide one. The shell renders the full-width
+`ui-app-shell__bar` by default with the brand, so the contextual
+`ui-app-shell__header` shows the page title and controls while the sidebar keeps
+only navigation. Pass `show-bar="false"` to omit the bar and restore the brand in
+the sidebar and header. The `bar`, `brand`, `sidebar`, `controls` and `footer`
+slots customize the shell; a custom `bar` slot replaces the default brand. The
+bar does not replace the standalone `x-sui::topbar`.
 Supply a labeled
 navigation element in the sidebar slot; `x-sui::nav` and `x-sui::nav-item`
 provide the navigation label and active-page semantics. Set `:sidebar="false"`
@@ -295,9 +303,10 @@ Without the adapter JavaScript, the sidebar remains visible as a fallback.
 ```
 
 In `package` mode the published package build includes the responsive navigation
-CSS and JavaScript. In `host` mode, add these imports to the host Vite entries
-in addition to the Simplest UI imports (paths shown relative to entries in
-`resources/css` and `resources/js`):
+CSS and JavaScript. In `host` mode the aggregate package entrypoints above
+already import them; if you import the core pieces yourself, add these to the
+host Vite entries instead (paths shown relative to entries in `resources/css` and
+`resources/js`):
 
 ```css
 @import "../../vendor/luisrodonccs/laravel-simplest-ui/resources/css/mobile-navigation.css";
@@ -329,7 +338,7 @@ slot accepts document metadata, while a
 ```
 
 For section-based templates, extend `laravel-simplest-ui::layouts.app` and
-provide `title`, `content`, and optional `head`, `bar`, `brand`, `logo`,
+provide `title`, `content`, and optional `head`, `bar`, `alerts`, `brand`, `logo`,
 `sidebar`, `controls`, `footer`, or `scripts` sections. Pass typed options in
 the `suiLayout` array:
 
@@ -345,9 +354,10 @@ the `suiLayout` array:
 ```
 
 The array also accepts `variant`, `brand`, `mark`, `sidebar`, `headerSticky`,
-`lang`, `dir` and `theme`; use actual booleans for boolean options. Defaults
-match `x-sui::layout`. The layout also renders the `sui-styles` and
-`sui-scripts` stacks for additional assets; avoid loading Simplest UI twice.
+`showBar`, `themeToggle`, `accountLinks`, `alertsCollapsible`, `lang`, `dir` and
+`theme`; use actual booleans for boolean options. Defaults match `x-sui::layout`.
+The layout also renders the `sui-styles` and `sui-scripts` stacks for additional
+assets; avoid loading Simplest UI twice.
 
 ## Using the layout from another package
 
@@ -419,6 +429,8 @@ because the `sui` prefix resolves the published directory first.
 | `x-sui::accordion` + `x-sui::accordion-item` | Web Component |
 | `x-sui::toast` | Web Component |
 | `x-sui::tag` | Web Component |
+| `x-sui::theme-toggle`, `x-sui::account-links` | Package helpers |
+| `x-sui::brand`, `x-sui::footer` | Package helpers |
 
 `x-sui::fieldset` and `x-sui::interactive-avatar-group` require Simplest UI
 0.4.0 or newer, which ships `ui-fieldset` and `sui-avatar-group`. The existing
@@ -439,6 +451,177 @@ when the group should expand.
 Provide each direct avatar child with a meaningful `aria-label`, image `alt`,
 or text. Import `@luisrodonccs/simplest-ui/components/avatar-group` if using
 selective JavaScript imports; the full `components.js` registers it.
+
+### Localization
+
+Package-owned strings ship in English and Spanish and resolve through
+`laravel-simplest-ui::components.*`: the skip link, navigation labels, account
+region, theme labels, drawer and modal close labels, the spinner label and the
+avatar-group label. Pass the matching prop to override any of them.
+
+```blade
+<x-sui::layout navigation-label="Menú" theme-toggle>...</x-sui::layout>
+```
+
+Other locales fall back to `app.fallback_locale`. To add a language, create
+`lang/vendor/laravel-simplest-ui/<locale>/components.php`; publishing the
+package translations copies the English and Spanish files.
+
+### Theme
+
+`theme-toggle` on `x-sui::layout` renders `x-sui::theme-toggle` in the header: a
+System / Light / Dark segmented control built on `sui-tabs` (`variant="box"`). It
+also emits `@suiTheme` before the first paint. The script resolves
+`localStorage['sui-theme']`, then `prefers-color-scheme`, then
+`config('laravel-simplest-ui.theme')`, and sets `data-theme` on `<html>`.
+
+```blade
+{{-- Full document: the layout handles the script and the control --}}
+<x-sui::layout theme-toggle>...</x-sui::layout>
+
+{{-- Embedded: place it yourself, once per document --}}
+<head>@suiTheme</head>
+...
+<x-sui::theme-toggle />
+```
+
+- **System** stores no key, follows `prefers-color-scheme` and reacts to changes.
+- **Light** and **Dark** store `sui-theme=light|dark` and win over the system.
+- The control sets `data-theme` and `data-theme-choice` on `<html>`, keeps the
+  selected tab across pages and `wire:navigate`, and dispatches
+  `sui:theme-change` with `{ theme, choice }`.
+- The switch is instant: transitions are disabled for one painted frame
+  (`data-sui-theme-switching`), so a translucent header does not fade between
+  palettes.
+
+The selected tab is applied before the first paint by a small inline script in
+the component, so a stored Light/Dark choice never flashes System. Like
+`@suiTheme`, that script needs a nonce under a strict `script-src` policy. Pass
+`label` to rename the group (`aria-label`); the tab labels are translated.
+
+### Account links
+
+`x-sui::account-links` renders only the routes that exist, checked with
+`app('router')->has()`. Pass `links` or configure them globally; labels pass
+through `__()`.
+
+```php
+// config/laravel-simplest-ui.php
+'account' => [
+    'links' => ['Login' => 'login', 'Register' => 'register'],
+],
+```
+
+```blade
+<x-sui::layout account-links>...</x-sui::layout>
+
+{{-- or compose it yourself --}}
+<x-sui::account-links :links="['Profile' => 'profile', 'Logout' => 'logout']" />
+```
+
+Enable it with the layout's `account-links` option, or place the component in the
+`controls` slot. It renders nothing when no configured route exists.
+
+### Brand
+
+`x-sui::brand` renders the standard brand link for the bar or a header. It takes
+an image, a label, an initial or a slot:
+
+```blade
+<x-sui::brand href="/" src="/logo.svg" alt="Acme" label="Acme" />
+<x-sui::brand href="/" label="Acme" />
+<x-sui::brand href="/"><img src="/mark.svg" alt="Acme"></x-sui::brand>
+```
+
+When neither `src` nor a slot is given it renders the initial in
+`ui-topbar__mark`. Place it in the shell's `brand` slot.
+
+The Simplest UI logo is an internal, theme-safe SVG
+(`resources/views/partials/brand-logo.blade.php`): the wordmark uses
+`currentColor`, the icon gradient uses the primary/secondary tokens and the size
+follows `--sui-brand-height`. A mark-only version is available as
+`brand-mark` with `--sui-brand-mark-size`. Use your own assets for your
+application; the package logo is only its own identity.
+
+### Footer
+
+`x-sui::layout` wraps its `footer` slot in `x-sui::footer`, which adds padding, a
+top border and a `ui-grid ui-grid--auto` for your blocks. Pass the columns
+directly; the grid collapses to one column below 768px:
+
+```blade
+<x-slot:footer>
+    <div class="ui-stack">
+        <strong>Acme</strong>
+        <span>Since 2024</span>
+    </div>
+    <div class="ui-stack">
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+    </div>
+    <span>© {{ date('Y') }} Acme</span>
+</x-slot:footer>
+```
+
+Use `:bordered="false"` for a footer without the top border; the auth variant
+does this automatically. The styles ship in `resources/css/app-shell.css`, which
+the package CSS entrypoint imports.
+
+### Alerts, toasts and shell banners
+
+- `x-sui::alert` is in-flow, persistent content for the region it describes: a
+  validation summary or a section notice. Place it where the user is looking,
+  not at the top of an unrelated long page.
+- `x-sui::toast` (or `SuiToast.show`) reports the result of an action. The core
+  renders it in the top layer, so it is visible regardless of scroll.
+- The layout's `alerts` slot renders application-wide banners as the first block
+  of the main content, below the header, once per page. The region is a
+  `ui-grid--auto`, so several alerts sit side by side from 768px up and stack
+  below it:
+
+```blade
+<x-slot:alerts>
+    <x-sui::alert variant="warning" title="Maintenance">Tonight from 22:00.</x-sui::alert>
+    <x-sui::alert variant="info" title="Billing">Your trial ends in 3 days.</x-sui::alert>
+</x-slot:alerts>
+```
+
+Render one alert per item when the banners come from data:
+
+```blade
+<x-slot:alerts>
+    @foreach ($notices as $notice)
+        <x-sui::alert :variant="$notice['variant']" :title="$notice['title']">
+            {{ $notice['body'] }}
+        </x-sui::alert>
+    @endforeach
+</x-slot:alerts>
+```
+
+The region collapses from a control above the grid, so people can reclaim the
+space without losing the way back. The choice is stored in
+`localStorage['sui-alerts']`, applied before the first paint and kept across
+pages, `wire:navigate` and Livewire morphs; `aria-expanded` follows the state.
+Hidden alerts are hidden for that browser until someone shows them again, so keep
+urgent feedback in a toast.
+
+Pass `:alerts-collapsible="false"` when a banner must stay visible (cookie or
+legal notices):
+
+```blade
+<x-sui::layout :alerts-collapsible="false">
+```
+
+In `@extends` templates, set `alertsCollapsible` in the `suiLayout` array. The
+pre-paint inline script needs a nonce under a strict CSP, like `@suiTheme`.
+
+For session flash, render a toast where the layout loads its scripts:
+
+```blade
+@if (session('status'))
+    <x-sui::toast :title="session('status')" variant="success" :duration="4000" />
+@endif
+```
 
 Table wrappers are keyboard-focusable. A table's `caption` also labels its
 scrollable region; pass `aria-label` or `aria-labelledby` to name the region
@@ -524,6 +707,9 @@ To use a different layout with `@extends`, publish the config and point
 php artisan vendor:publish --tag="laravel-simplest-ui-lang"
 ```
 
+The package ships English and Spanish. Publishing copies both; add another
+locale under `lang/vendor/laravel-simplest-ui/<locale>/components.php`.
+
 ### Migrations
 
 No database migration is needed to use the UI. The currently shipped
@@ -590,13 +776,20 @@ host application's npm assets. Existing missing/invalid asset errors still apply
 - **CSP:** `x-sui::progress` sets a percentage with an inline `style` attribute.
   A strict `style-src` policy needs a nonce/hash or a custom progress markup that
   uses an allowed alternative. Web Components are loaded as module scripts, so
-  `script-src` must allow the chosen asset source.
+  `script-src` must allow the chosen asset source. `@suiTheme` emits a small
+  inline script to apply the theme before paint; a strict `script-src` needs a
+  nonce for it, or omit `theme-toggle` and set the theme yourself. The theme
+  control also emits an inline script to preselect the stored choice; it needs
+  the same nonce.
 - **Livewire:** components forward unknown attributes, including `wire:model` and
   `wire:navigate`. Keep the single asset load when using `wire:navigate`, and
   ensure scripts added through `@stack('sui-scripts')` are navigation-safe.
   The adapter reinitializes responsive navigation and floating headers after
-  `livewire:navigated`; only focused integration cases have been verified, not
-  the complete Livewire/component compatibility matrix.
+  `livewire:navigated`; it also reasserts the client-owned `<html>` state
+  (`data-theme`, `data-theme-choice`, `data-sui-alerts`) before paint, because
+  `wire:navigate` copies the attributes of the fetched document. Only focused
+  integration cases have been verified, not the complete
+  Livewire/component compatibility matrix.
   When a Livewire component renders a `sui-drawer` or `sui-modal` that manages
   its own `open` property, use `wire:ignore.self` on the wrapper if Livewire
   updates its children. This prevents Livewire from resetting the element's
@@ -655,9 +848,15 @@ composer serve
 ```
 
 `npm run dev` starts the Vite dev server for the workbench entrypoints, with the
-`hotFile` pointing at the Testbench skeleton. The demo view lives in
-`workbench/resources/views/demo.blade.php` and exercises the layout, the CSS
-components and every registered Web Component.
+`hotFile` pointing at the Testbench skeleton. The workbench serves two entry
+points: `/` renders `workbench/resources/views/layout-preview.blade.php`, a
+minimal consumer-style page built on `x-sui::layout`, and `/demo` renders
+`workbench/resources/views/demo.blade.php`, which exercises the CSS components
+and every registered Web Component. The navigation links both ways.
+
+Set `SUI_WORKBENCH_LOCALE` to inspect the workbench in another shipped locale,
+for example `SUI_WORKBENCH_LOCALE=es composer serve`; without it the workbench
+uses English.
 
 Other useful commands:
 

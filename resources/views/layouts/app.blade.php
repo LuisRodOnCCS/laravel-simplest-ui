@@ -8,9 +8,13 @@
     :mobile-navigation="$suiLayout['mobileNavigation'] ?? false"
     :header-sticky="$suiLayout['headerSticky'] ?? false"
     :header-floating="$suiLayout['headerFloating'] ?? false"
-    :navigation-label="$suiLayout['navigationLabel'] ?? 'Navigation'"
-    :open-navigation-label="$suiLayout['openNavigationLabel'] ?? 'Open navigation'"
-    :close-navigation-label="$suiLayout['closeNavigationLabel'] ?? 'Close navigation'"
+    :navigation-label="$suiLayout['navigationLabel'] ?? null"
+    :open-navigation-label="$suiLayout['openNavigationLabel'] ?? null"
+    :close-navigation-label="$suiLayout['closeNavigationLabel'] ?? null"
+    :skip-label="$suiLayout['skipLabel'] ?? null"
+    :theme-toggle="$suiLayout['themeToggle'] ?? false"
+    :account-links="$suiLayout['accountLinks'] ?? false"
+    :alerts-collapsible="$suiLayout['alertsCollapsible'] ?? true"
     :lang="$suiLayout['lang'] ?? null"
     :dir="$suiLayout['dir'] ?? null"
     :theme="$suiLayout['theme'] ?? null"
@@ -26,6 +30,9 @@
     @endif
     @hasSection('bar')
         <x-slot:bar>@yield('bar')</x-slot:bar>
+    @endif
+    @hasSection('alerts')
+        <x-slot:alerts>@yield('alerts')</x-slot:alerts>
     @endif
     @hasSection('sidebar')
         <x-slot:sidebar>@yield('sidebar')</x-slot:sidebar>

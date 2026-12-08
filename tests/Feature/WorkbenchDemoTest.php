@@ -18,6 +18,7 @@ it('renders the workbench demo view', function () {
         ->toContain('data-open="filters"')
         ->toContain('href="/demo/auth/sign-in"', 'href="/demo/auth/register"', 'href="/demo/no-sidebar"')
         ->toContain('ui-table-wrap', 'href="#sui-main-content"', 'id="sui-main-content"')
+        ->toContain('ui-app-shell__alerts', 'Shell-level alert')
         ->and(substr_count($rendered, '<html'))->toBe(1)
         ->and(substr_count($rendered, '<main'))->toBe(1);
 });
@@ -26,7 +27,7 @@ it('renders the auth workbench examples with navigation back to the demo', funct
     $this->withoutVite();
     $rendered = view()->file(__DIR__.'/../../workbench/resources/views/'.$view.'.blade.php')->render();
 
-    expect($rendered)->toContain($heading, 'href="/"', 'href="#sui-main-content"', 'id="sui-main-content"')
+    expect($rendered)->toContain($heading, 'href="/demo"', 'href="#sui-main-content"', 'id="sui-main-content"')
         ->not->toContain('ui-app-shell__sidebar', '<header')
         ->and(substr_count($rendered, '<main'))->toBe(1);
 })->with([
@@ -38,7 +39,27 @@ it('renders the no-sidebar workbench example', function () {
     $this->withoutVite();
     $rendered = view()->file(__DIR__.'/../../workbench/resources/views/no-sidebar.blade.php')->render();
 
-    expect($rendered)->toContain('No sidebar', 'href="/"', 'ui-app-shell__header')
+    expect($rendered)->toContain('No sidebar', 'href="/demo"', 'ui-app-shell__header')
         ->not->toContain('ui-app-shell__sidebar')
         ->and(substr_count($rendered, '<main'))->toBe(1);
+});
+
+it('renders the minimal consumer layout preview at the workbench root', function () {
+    $this->withoutVite();
+
+    $rendered = view()->file(__DIR__.'/../../workbench/resources/views/layout-preview.blade.php')->render();
+
+    expect($rendered)
+        ->toContain('This is the shared layout')
+        ->toContain('Three steps to a page')
+        ->toContain('ui-app-shell', 'ui-skip-link')
+        ->toContain('ui-app-shell__bar')
+        ->toContain('sui-brand-logo')
+        ->toContain('ui-app-shell__footer')
+        ->toContain('data-sui-theme-tabs')
+        ->toContain('href="/demo"')
+        ->and(substr_count($rendered, '<html'))->toBe(1)
+        ->and(substr_count($rendered, '<main'))->toBe(1);
+
+    expect($rendered)->not->toContain('<sui-drawer', 'data-open="filters"', 'ui-table-wrap');
 });

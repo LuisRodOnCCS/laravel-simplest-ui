@@ -1,9 +1,10 @@
-<x-sui::layout variant="auth" title="Sign in · Simplest UI" theme="dark">
+<x-sui::layout variant="auth" title="Sign in · Simplest UI" theme="dark" theme-toggle>
     <x-slot:logo>
         <div class="workbench-auth-example">
+            <x-sui::brand href="/">@include('laravel-simplest-ui::partials.brand-logo')</x-sui::brand>
             <div class="ui-cluster">
-                <a href="/" class="ui-button ui-button--ghost">← Back to workbench</a>
-                <x-sui::button size="sm" data-theme-toggle>Toggle theme</x-sui::button>
+                <a href="/demo" class="ui-button ui-button--ghost">← Back to workbench</a>
+                <x-sui::theme-toggle />
             </div>
         </div>
     </x-slot:logo>

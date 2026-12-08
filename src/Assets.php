@@ -79,6 +79,24 @@ class Assets
         return '<script type="module" src="'.e(asset('vendor/laravel-simplest-ui/build/'.$this->file('js'))).'"></script>';
     }
 
+    /**
+     * Inline script that applies the stored or system theme before first paint.
+     *
+     * Emitted by `@suiTheme`, normally from `x-sui::layout` when the theme
+     * toggle is enabled. A strict CSP needs a nonce for this script.
+     */
+    public function themeScript(): string
+    {
+        $fallback = config('laravel-simplest-ui.theme', 'light');
+        $fallback = in_array($fallback, ['light', 'dark'], true) ? $fallback : 'light';
+        $key = json_encode('sui-theme', JSON_THROW_ON_ERROR);
+        $fallback = json_encode($fallback, JSON_THROW_ON_ERROR);
+
+        return <<<HTML
+<script>(function(){var fallback={$fallback};try{var stored=localStorage.getItem({$key});var system=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var theme=stored==='light'||stored==='dark'?stored:(system?'dark':'light');document.documentElement.dataset.theme=theme;}catch(error){document.documentElement.dataset.theme=fallback;}})();</script>
+HTML;
+    }
+
     private function file(string $extension): string
     {
         $directory = public_path('vendor/laravel-simplest-ui/build');

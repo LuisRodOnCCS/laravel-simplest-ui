@@ -33,7 +33,7 @@ it('renders sidebar navigation, controls and footer slots', function () {
         </x-sui::app-shell>
         BLADE);
 
-    expect($html)->toContain('<strong>Custom brand</strong>', 'aria-label="Account navigation"', 'aria-current="page"', 'Settings', 'Footer content', '<main', 'Main content');
+    expect($html)->toContain('<strong>Custom brand</strong>', 'aria-label="Account navigation"', 'aria-current="page"', 'Settings', 'Footer content', '<main', 'Main content', 'ui-app-shell__footer', 'ui-grid ui-grid--auto');
 });
 
 it('hides the sidebar when disabled', function () {

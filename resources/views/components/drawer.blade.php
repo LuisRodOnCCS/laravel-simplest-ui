@@ -1,9 +1,13 @@
 @props([
     'label',
     'open' => false,
-    'closeLabel' => 'Close panel',
+    'closeLabel' => null,
     'disableBackdropClose' => false,
 ])
+
+@php
+    $closeLabel ??= __('laravel-simplest-ui::components.drawer.close');
+@endphp
 
 <sui-drawer
     label="{{ $label }}"

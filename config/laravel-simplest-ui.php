@@ -34,4 +34,23 @@ return [
 
     'theme' => 'light',
 
+    /*
+    |--------------------------------------------------------------------------
+    | Account links
+    |--------------------------------------------------------------------------
+    |
+    | Opt-in links for `x-sui::account-links`. Each entry maps a label to a
+    | route name; missing routes are skipped. Labels pass through `__()`, so a
+    | translation key works too. Enable the component with the layout's
+    | `account-links` option.
+    |
+    */
+
+    'account' => [
+        'links' => [
+            // 'Login' => 'login',
+            // 'Register' => 'register',
+        ],
+    ],
+
 ];

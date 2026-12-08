@@ -23,5 +23,12 @@ class WorkbenchServiceProvider extends ServiceProvider
             'workbench/resources/css/simplest-ui.css',
             'workbench/resources/js/simplest-ui.js',
         ]);
+
+        config()->set('laravel-simplest-ui.account.links', [
+            'Sign in' => 'login',
+            'Register' => 'register',
+        ]);
+
+        config()->set('app.locale', getenv('SUI_WORKBENCH_LOCALE') ?: 'en');
     }
 }

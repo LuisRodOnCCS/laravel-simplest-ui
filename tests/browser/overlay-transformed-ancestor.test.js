@@ -13,11 +13,18 @@ const server = await createServer({
     root: repositoryRoot,
     configFile: false,
     logLevel: 'error',
-    // Pre-bundle the package's bare dependencies. Without this, Vite serves the
-    // deep `lit` module graph file by file (slow on Windows) and its dev-server
-    // close can hang for minutes.
-    optimizeDeps: { include: ['lit', 'lit-html', 'lit/decorators.js'] },
-    server: { host: '127.0.0.1', port: 0 },
+    // Restrict dependency scanning to the fixture page. Scanning the repository
+    // root follows the vendor junction under tests/Fixtures/Livewire back to the
+    // root and can stall the optimizer for minutes on Windows.
+    optimizeDeps: {
+        entries: ['tests/browser/fixtures/overlay-transformed-ancestor.html'],
+        include: ['lit', 'lit-html', 'lit/decorators.js'],
+    },
+    server: {
+        host: '127.0.0.1',
+        port: 0,
+        watch: { ignored: ['**/tests/Fixtures/Livewire/vendor/**'] },
+    },
 });
 await server.listen();
 
@@ -123,13 +130,19 @@ for (const [engineName, engine] of Object.entries(engines)) {
     test(`${engineName}: overlays inside transformed ancestors`, async (t) => {
         const browser = await engine.launch();
         try {
+            // One navigation per engine: changing the viewport is cheaper than a
+            // full reload and keeps the Vite-backed page out of repeated cold
+            // transforms while the other browser tests run in parallel.
+            const page = await browser.newPage({ viewport: viewports[0], reducedMotion: 'reduce' });
+            page.setDefaultTimeout(60000);
+            await page.goto(`${baseURL}${pageURL}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+            await page.waitForFunction(() => customElements.get('sui-drawer')
+                && customElements.get('sui-modal')
+                && document.styleSheets.length >= 2);
+
             for (const viewport of viewports) {
-                const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
-                page.setDefaultTimeout(60000);
-                await page.goto(`${baseURL}${pageURL}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
-                await page.waitForFunction(() => customElements.get('sui-drawer')
-                    && customElements.get('sui-modal')
-                    && document.styleSheets.length >= 2);
+                await page.setViewportSize(viewport);
+                await page.waitForFunction(({ width, height }) => window.innerWidth === width && window.innerHeight === height, viewport);
 
                 for (const { host, label } of cases) {
                     await t.test(`${viewport.width}x${viewport.height} ${label}`, async () => {
@@ -149,9 +162,9 @@ for (const [engineName, engine] of Object.entries(engines)) {
                         }
                     });
                 }
-
-                await page.close();
             }
+
+            await page.close();
         } finally {
             await browser.close();
         }

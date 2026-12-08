@@ -1,9 +1,13 @@
 @props([
     'label',
     'open' => false,
-    'closeLabel' => 'Close dialog',
+    'closeLabel' => null,
     'disableBackdropClose' => false,
 ])
+
+@php
+    $closeLabel ??= __('laravel-simplest-ui::components.modal.close');
+@endphp
 
 <sui-modal
     label="{{ $label }}"

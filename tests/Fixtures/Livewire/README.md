@@ -64,6 +64,7 @@ The current tests cover a server-side action and validation, browser forms,
 drawer and modal updates with `wire:ignore.self` and Livewire event-driven
 opening and closing, navigation between two pages,
 mobile menu/header reinitialization, programmatic navigation while overlays
-are open, and adding a tab through a Livewire update. They
+are open, collapsed alerts that stay collapsed across navigation, and adding a
+tab through a Livewire update. They
 do not yet validate every Web Component or the complete Laravel/Livewire
 compatibility matrix.

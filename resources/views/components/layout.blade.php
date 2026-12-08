@@ -9,9 +9,14 @@
     'sidebarMode' => 'sticky',
     'headerSticky' => false,
     'headerFloating' => false,
-    'navigationLabel' => 'Navigation',
-    'openNavigationLabel' => 'Open navigation',
-    'closeNavigationLabel' => 'Close navigation',
+    'navigationLabel' => null,
+    'openNavigationLabel' => null,
+    'closeNavigationLabel' => null,
+    'skipLabel' => null,
+    'themeToggle' => false,
+    'accountLinks' => false,
+    'showBar' => true,
+    'alertsCollapsible' => true,
 ])
 
 @php
@@ -19,6 +24,10 @@
     $language = strtolower(explode('-', $lang)[0]);
     $dir = $dir ?? (in_array($language, ['ar', 'fa', 'he', 'ur'], true) ? 'rtl' : 'ltr');
     $theme = $theme ?? config('laravel-simplest-ui.theme', 'light');
+    $navigationLabel ??= __('laravel-simplest-ui::components.layout.navigation');
+    $openNavigationLabel ??= __('laravel-simplest-ui::components.layout.open_navigation');
+    $closeNavigationLabel ??= __('laravel-simplest-ui::components.layout.close_navigation');
+    $skipLabel ??= __('laravel-simplest-ui::components.layout.skip_link');
     $brandText = $attributes->get('brand', config('app.name'));
     $showSidebar = $attributes->get('sidebar', true);
     $brandSlot = $__laravel_slots['brand'] ?? null;
@@ -31,15 +40,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }}</title>
+    @if ($themeToggle)
+        @suiTheme
+    @endif
     @suiStyles
     @stack('sui-styles')
     {{ $head ?? '' }}
 </head>
 <body>
-    <a class="ui-skip-link" href="#sui-main-content" tabindex="0">Skip to content</a>
-    <x-sui::app-shell :variant="$variant" :title="$title" :brand="$brandText" :mark="$mark" :sidebar="$showSidebar" :sidebar-mode="$sidebarMode" :mobile-navigation="$mobileNavigation" :header-sticky="$headerSticky" :header-floating="$headerFloating" :navigation-label="$navigationLabel" :open-navigation-label="$openNavigationLabel" :close-navigation-label="$closeNavigationLabel" landmark="main" main-id="sui-main-content">
+    <a class="ui-skip-link" href="#sui-main-content" tabindex="0">{{ $skipLabel }}</a>
+    <x-sui::app-shell :variant="$variant" :title="$title" :brand="$brandText" :mark="$mark" :sidebar="$showSidebar" :sidebar-mode="$sidebarMode" :mobile-navigation="$mobileNavigation" :header-sticky="$headerSticky" :header-floating="$headerFloating" :navigation-label="$navigationLabel" :open-navigation-label="$openNavigationLabel" :close-navigation-label="$closeNavigationLabel" :theme-toggle="$themeToggle" :account-links="$accountLinks" :show-bar="$showBar" :alerts-collapsible="$alertsCollapsible" landmark="main" main-id="sui-main-content">
         @isset($barSlot)
             <x-slot:bar>{{ $barSlot }}</x-slot:bar>
+        @endisset
+        @isset($alerts)
+            <x-slot:alerts>{{ $alerts }}</x-slot:alerts>
         @endisset
         @isset($brandSlot)
             <x-slot:brand>{{ $brandSlot }}</x-slot:brand>

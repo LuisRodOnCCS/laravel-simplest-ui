@@ -28,9 +28,9 @@ for (const [name, engine] of Object.entries(engines)) {
         const browser = await engine.launch();
         try {
             const page = await browser.newPage({ viewport: mobile });
-            await page.goto(baseURL, { waitUntil: 'networkidle' });
+            await page.goto(`${baseURL}/demo`, { waitUntil: 'networkidle' });
             const root = page.locator('[data-sui-mobile-navigation]');
-            const trigger = page.getByRole('button', { name: 'Open navigation' });
+            const trigger = page.locator('[data-sui-navigation-trigger]');
             const drawer = root.locator('[data-sui-navigation-drawer]');
             const sidebar = root.locator('[data-sui-navigation-sidebar]');
             const nav = 'nav[aria-label="Workbench sections"]';
@@ -68,7 +68,7 @@ for (const [name, engine] of Object.entries(engines)) {
             assert.notEqual(await page.evaluate(() => document.body.style.overflow), 'hidden');
             assert.equal(await trigger.evaluate((element) => document.activeElement === element), true);
             await trigger.click();
-            await page.getByRole('button', { name: 'Close navigation' }).click();
+            await page.locator('[data-sui-navigation-close]').click();
             await page.waitForFunction(() => !document.querySelector('[data-sui-navigation-drawer]').open);
             await trigger.click();
             await drawer.getByRole('link', { name: 'Forms' }).click();
@@ -142,7 +142,7 @@ for (const [name, engine] of Object.entries(engines)) {
             await coversHeader(page, '#filters');
 
             const noJs = await browser.newPage({ javaScriptEnabled: false, viewport: mobile });
-            await noJs.goto(baseURL, { waitUntil: 'load' });
+            await noJs.goto(`${baseURL}/demo`, { waitUntil: 'load' });
             assert.equal(await noJs.locator('[data-sui-navigation-sidebar]').isVisible(), true);
             assert.equal(await noJs.locator('[data-sui-navigation-drawer]').isVisible(), false);
         } finally {

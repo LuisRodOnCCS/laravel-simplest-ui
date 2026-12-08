@@ -55,7 +55,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         const browser = await engine.launch();
         try {
             const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' });
-            await page.goto(baseURL, { waitUntil: 'networkidle' });
+            await page.goto(`${baseURL}/demo`, { waitUntil: 'networkidle' });
             await page.waitForFunction(() => customElements.get('sui-avatar-group'));
             assert.equal(await page.getByRole('group', { name: 'Notifications' }).count(), 1);
 
@@ -86,7 +86,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         const browser = await engine.launch();
         try {
             const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-            await page.goto(baseURL, { waitUntil: 'networkidle' });
+            await page.goto(`${baseURL}/demo`, { waitUntil: 'networkidle' });
             await page.waitForFunction(() => customElements.get('sui-drawer') && customElements.get('sui-modal'));
 
             await page.evaluate(async () => {

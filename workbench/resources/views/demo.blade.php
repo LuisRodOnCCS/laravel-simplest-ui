@@ -1,8 +1,20 @@
-<x-sui::layout title="Simplest UI · Package workbench" brand="Simplest UI" mark="W" theme="dark" mobile-navigation header-floating>
-    <x-slot:bar><strong>Simplest UI</strong><span>Workbench global bar</span></x-slot:bar>
+<x-sui::layout title="Simplest UI · Package workbench" brand="Simplest UI" theme="dark" theme-toggle account-links mobile-navigation header-floating>
+    <x-slot:alerts>
+        <x-sui::alert variant="info" title="Shell-level alert">
+            This banner comes from the layout's <code>alerts</code> slot and stays on every page.
+        </x-sui::alert>
+        <x-sui::alert variant="warning" title="Second alert">
+            Multiple alerts share the region as grid items.
+        </x-sui::alert>
+    </x-slot:alerts>
+    <x-slot:bar>
+        <x-sui::brand href="/">@include('laravel-simplest-ui::partials.brand-logo')</x-sui::brand>
+        <span>Workbench global bar</span>
+    </x-slot:bar>
     <x-slot:sidebar>
         <x-sui::nav label="Workbench sections">
             <x-sui::nav-group-title>Overview</x-sui::nav-group-title>
+            <x-sui::nav-item href="/">Layout preview</x-sui::nav-item>
             <x-sui::nav-item href="#stats" active>Dashboard</x-sui::nav-item>
             <x-sui::nav-item href="#forms">Forms</x-sui::nav-item>
             <x-sui::nav-item href="#interactions">Interactions</x-sui::nav-item>
@@ -18,7 +30,6 @@
         </x-sui::nav>
     </x-slot:sidebar>
     <x-slot:controls>
-        <x-sui::button size="sm" data-theme-toggle>Toggle theme</x-sui::button>
         <x-sui::button size="sm" variant="primary" data-open="filters">Open filters</x-sui::button>
     </x-slot:controls>
             <x-sui::alert variant="success" title="Simplest UI is wired up">

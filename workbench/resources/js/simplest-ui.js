@@ -4,6 +4,8 @@
  */
 import '@luisrodonccs/simplest-ui/components.js';
 import '../../../resources/js/mobile-navigation.js';
+import '../../../resources/js/theme.js';
+import '../../../resources/js/alerts.js';
 import { SuiToast } from '@luisrodonccs/simplest-ui/components/toast';
 
 window.SuiToast = SuiToast;
@@ -23,11 +25,6 @@ document.addEventListener('click', (event) => {
         if (panel) {
             panel.open = true;
         }
-    }
-
-    if (target.closest('[data-theme-toggle]')) {
-        const root = document.documentElement;
-        root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
     }
 
     if (target.closest('[data-toast]')) {

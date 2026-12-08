@@ -1,7 +1,9 @@
-<x-sui::layout title="No sidebar · Simplest UI" brand="Simplest UI" :sidebar="false" theme="dark">
+<x-sui::layout title="No sidebar · Simplest UI" brand="Simplest UI" :sidebar="false" theme="dark" theme-toggle>
+    <x-slot:brand>
+        <x-sui::brand href="/">@include('laravel-simplest-ui::partials.brand-logo')</x-sui::brand>
+    </x-slot:brand>
     <x-slot:controls>
-        <x-sui::button size="sm" data-theme-toggle>Toggle theme</x-sui::button>
-        <x-sui::button href="/" size="sm">Back to workbench</x-sui::button>
+        <x-sui::button href="/demo" size="sm">Back to workbench</x-sui::button>
     </x-slot:controls>
 
     <x-sui::card>

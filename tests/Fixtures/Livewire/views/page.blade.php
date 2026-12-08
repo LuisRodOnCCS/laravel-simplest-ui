@@ -1,5 +1,8 @@
-<x-sui::layout title="Livewire fixture" mobile-navigation header-floating>
+<x-sui::layout title="Livewire fixture" mobile-navigation header-floating theme-toggle>
     <x-slot:head>@livewireStyles</x-slot:head>
+    <x-slot:alerts>
+        <x-sui::alert variant="info" title="Fixture alerts">Navigation keeps the alerts preference.</x-sui::alert>
+    </x-slot:alerts>
     <x-slot:sidebar>
         <nav aria-label="Fixture navigation">
             <a href="/first" wire:navigate>First</a>

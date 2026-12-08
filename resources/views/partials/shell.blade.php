@@ -5,10 +5,14 @@
                 {{ $logo }}
             @endisset
 
+            @isset($alertsSlot)
+                @include('laravel-simplest-ui::partials.alerts')
+            @endisset
+
             {{ $slot }}
 
             @isset($footer)
-                <footer>{{ $footer }}</footer>
+                <x-sui::footer :bordered="false">{{ $footer }}</x-sui::footer>
             @endisset
         </{{ $landmark }}>
     </div>
@@ -17,14 +21,27 @@
         <div data-sui-mobile-navigation>
     @endif
     <div {{ $shellAttributes->class($showSidebar ? 'ui-app-shell' : 'ui-container') }}>
-        @isset($barSlot)
-            <div class="ui-app-shell__bar">{{ $barSlot }}</div>
-        @endisset
+        @if ($showBar)
+            <div class="ui-app-shell__bar">
+                @isset($barSlot)
+                    {{ $barSlot }}
+                @elseif (isset($brandSlot))
+                    {{ $brandSlot }}
+                @else
+                    <a class="ui-topbar__brand" href="/">
+                        <span class="ui-topbar__mark" aria-hidden="true">{{ $resolvedMark }}</span>
+                        <span>{{ $brandText }}</span>
+                    </a>
+                @endisset
+            </div>
+        @endif
         @if ($showSidebar)
             <aside @class(['ui-app-shell__sidebar', 'ui-app-shell__sidebar--sticky' => $sidebarMode === 'sticky', 'ui-app-shell__sidebar--scroll' => $sidebarMode === 'scroll']) @if ($responsiveNavigation) data-sui-navigation-sidebar @endif>
-                <div class="ui-app-shell__brand">
-                    {{ $brandSlot ?? $brandText }}
-                </div>
+                @if (! $showBar)
+                    <div class="ui-app-shell__brand">
+                        {{ $brandSlot ?? $brandText }}
+                    </div>
+                @endif
 
                 @isset($sidebarSlot)
                     <div @if ($responsiveNavigation) data-sui-navigation-content @endif>{{ $sidebarSlot }}</div>
@@ -34,21 +51,36 @@
 
         <div class="ui-app-shell__content">
             <header @class(['ui-app-shell__header', 'ui-app-shell__header--sticky' => $stickyHeader, 'ui-app-shell__header--floating' => $floatingHeader]) @if ($floatingHeader) data-sui-floating-header @endif>
-                <a class="ui-topbar__brand" href="/">
-                    <span class="ui-topbar__mark" aria-hidden="true">{{ $resolvedMark }}</span>
-                    <span>{{ $title }}</span>
-                </a>
-                @isset($controls)
-                    <div class="ui-cluster">{{ $controls }}</div>
-                @endisset
+                @if ($showBar)
+                    <span class="ui-topbar__brand">{{ $title }}</span>
+                @else
+                    <a class="ui-topbar__brand" href="/">
+                        <span class="ui-topbar__mark" aria-hidden="true">{{ $resolvedMark }}</span>
+                        <span>{{ $title }}</span>
+                    </a>
+                @endif
+                @if (isset($controls) || $themeToggle || $accountLinks)
+                    <div class="ui-cluster">
+                        @if ($accountLinks)
+                            <x-sui::account-links />
+                        @endif
+                        @if ($themeToggle)
+                            <x-sui::theme-toggle />
+                        @endif
+                        {{ $controls ?? '' }}
+                    </div>
+                @endif
             </header>
 
             <{{ $landmark }} class="ui-app-shell__main" @if ($mainId) id="{{ $mainId }}" tabindex="-1" @endif>
+                @isset($alertsSlot)
+                    @include('laravel-simplest-ui::partials.alerts')
+                @endisset
                 {{ $slot }}
             </{{ $landmark }}>
 
             @isset($footer)
-                <footer>{{ $footer }}</footer>
+                <x-sui::footer>{{ $footer }}</x-sui::footer>
             @endisset
         </div>
     </div>

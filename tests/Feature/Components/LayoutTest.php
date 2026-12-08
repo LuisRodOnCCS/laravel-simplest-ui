@@ -23,6 +23,154 @@ it('renders a document with a linked main landmark and customizable slots', func
         ->and(substr_count($html, '<main'))->toBe(1);
 });
 
+it('renders the app shell bar with the brand by default', function () {
+    $html = (string) $this->blade('<x-sui::layout title="Accounts" brand="Acme">Content</x-sui::layout>');
+
+    expect($html)
+        ->toContain('class="ui-app-shell__bar"')
+        ->toContain('>Acme</span>')
+        ->not->toContain('class="ui-app-shell__brand"')
+        ->toContain('<span class="ui-topbar__brand">Accounts</span>');
+});
+
+it('can disable the app shell bar and restore the previous composition', function () {
+    $html = (string) $this->blade('<x-sui::layout title="Accounts" brand="Acme" :show-bar="false">Content</x-sui::layout>');
+
+    expect($html)
+        ->not->toContain('ui-app-shell__bar')
+        ->toContain('class="ui-app-shell__brand"')
+        ->toContain('<a class="ui-topbar__brand" href="/">');
+});
+
+it('lets a custom bar slot replace the default brand', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-sui::layout title="Accounts" brand="Acme">
+            <x-slot:bar><strong>Workspace</strong></x-slot:bar>
+            Content
+        </x-sui::layout>
+        BLADE);
+
+    expect($html)
+        ->toContain('class="ui-app-shell__bar"')
+        ->toContain('<strong>Workspace</strong>')
+        ->not->toContain('<span>Acme</span>');
+});
+
+it('renders the footer inside the padded shell component', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-sui::layout>
+            <x-slot:footer>Footer content</x-slot:footer>
+            Content
+        </x-sui::layout>
+        BLADE);
+
+    expect($html)
+        ->toContain('ui-app-shell__footer')
+        ->toContain('ui-grid ui-grid--auto')
+        ->toContain('Footer content')
+        ->not->toContain('ui-app-shell__footer--plain');
+});
+
+it('renders the auth footer without a border', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-sui::layout variant="auth">
+            <x-slot:footer>Footer content</x-slot:footer>
+            Sign in
+        </x-sui::layout>
+        BLADE);
+
+    expect($html)
+        ->toContain('ui-app-shell__footer--plain')
+        ->toContain('Footer content');
+});
+
+it('renders shell-wide alerts at the top of the main content', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-sui::layout>
+            <x-slot:alerts><x-sui::alert variant="warning" title="Maintenance">Tonight</x-sui::alert></x-slot:alerts>
+            Content
+        </x-sui::layout>
+        BLADE);
+
+    expect($html)
+        ->toContain('ui-app-shell__alerts')
+        ->toContain('ui-grid ui-grid--auto ui-app-shell__alerts-panel')
+        ->toContain('Tonight')
+        ->and(strpos($html, 'ui-app-shell__main'))->toBeLessThan((int) strpos($html, 'ui-app-shell__alerts'))
+        ->and(strpos($html, 'ui-app-shell__alerts'))->toBeLessThan((int) strpos($html, 'Content'));
+});
+
+it('renders the alerts collapse control and its pre-paint state script', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-sui::layout>
+            <x-slot:alerts><x-sui::alert variant="info" title="Deploy">Queued</x-sui::alert></x-slot:alerts>
+            Content
+        </x-sui::layout>
+        BLADE);
+
+    expect($html)
+        ->toContain('data-sui-alerts-toggle')
+        ->toContain('aria-expanded="true"')
+        ->toContain('aria-controls="sui-alerts-')
+        ->toContain('data-sui-alerts-label="hide"', 'data-sui-alerts-label="show"')
+        ->toContain('Hide alerts', 'Show alerts')
+        ->toContain("localStorage.getItem('sui-alerts')")
+        ->toContain('data-sui-alerts-collapsible');
+});
+
+it('omits the alerts collapse control when the region is locked', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-sui::layout :alerts-collapsible="false">
+            <x-slot:alerts><x-sui::alert variant="danger" title="Legal">Cannot hide</x-sui::alert></x-slot:alerts>
+            Content
+        </x-sui::layout>
+        BLADE);
+
+    expect($html)
+        ->toContain('ui-app-shell__alerts-panel')
+        ->toContain('Cannot hide')
+        ->not->toContain('data-sui-alerts-toggle')
+        ->not->toContain('data-sui-alerts-collapsible')
+        ->not->toContain("localStorage.getItem('sui-alerts')");
+});
+
+it('lays out several alerts as grid items', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-sui::layout>
+            <x-slot:alerts>
+                <x-sui::alert variant="info" title="Deploy">Queued</x-sui::alert>
+                <x-sui::alert variant="warning" title="Maintenance">Tonight</x-sui::alert>
+            </x-slot:alerts>
+            Content
+        </x-sui::layout>
+        BLADE);
+
+    expect($html)
+        ->toContain('ui-grid ui-grid--auto ui-app-shell__alerts-panel')
+        ->toContain('Queued', 'Tonight')
+        ->and(substr_count($html, 'class="ui-alert '))->toBe(2);
+});
+
+it('lays out auth alerts with the same grid and control', function () {
+    $html = (string) $this->blade(<<<'BLADE'
+        <x-sui::layout variant="auth">
+            <x-slot:alerts><x-sui::alert variant="danger" title="Blocked">Contact support</x-sui::alert></x-slot:alerts>
+            Sign in
+        </x-sui::layout>
+        BLADE);
+
+    expect($html)
+        ->toContain('ui-grid ui-grid--auto ui-app-shell__alerts-panel')
+        ->toContain('data-sui-alerts-toggle')
+        ->toContain('Contact support');
+});
+
+it('omits the alerts region when no slot is passed', function () {
+    $html = (string) $this->blade('<x-sui::layout>Content</x-sui::layout>');
+
+    expect($html)->not->toContain('ui-app-shell__alerts');
+});
+
 it('derives language and direction from the application locale', function () {
     app()->setLocale('ar_SA');
 

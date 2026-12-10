@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- The floating header is now the default on `x-sui::app-shell` and
+  `x-sui::layout`. Pass `header-floating="false"` for the previous static header,
+  or `header-sticky` with it off for sticky positioning without the floating
+  effect.
+- With Livewire installed, package links (`x-sui::nav-item`,
+  `x-sui::account-links`, `x-sui::brand`) add `wire:navigate` automatically.
+  Configure `laravel-simplest-ui.navigation.navigate` (`auto`, `always`,
+  `never`) or pass the `navigate` prop to opt out per component.
 - Package-owned strings now resolve through
   `laravel-simplest-ui::components.*` and ship in English and Spanish. Component
   props still override them. Add other locales under

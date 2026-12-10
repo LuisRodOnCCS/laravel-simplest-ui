@@ -4,10 +4,10 @@
         <x-sui::alert variant="info" title="Fixture alerts">Navigation keeps the alerts preference.</x-sui::alert>
     </x-slot:alerts>
     <x-slot:sidebar>
-        <nav aria-label="Fixture navigation">
-            <a href="/first" wire:navigate>First</a>
-            <a href="/second" wire:navigate>Second</a>
-        </nav>
+        <x-sui::nav label="Fixture navigation">
+            <x-sui::nav-item href="/first">First</x-sui::nav-item>
+            <x-sui::nav-item href="/second">Second</x-sui::nav-item>
+        </x-sui::nav>
     </x-slot:sidebar>
     <h1>{{ $page }}</h1>
     <livewire:fixture-form />

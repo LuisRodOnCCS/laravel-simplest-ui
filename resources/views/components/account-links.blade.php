@@ -1,12 +1,15 @@
 @props([
     'links' => null,
     'label' => null,
+    'navigate' => null,
 ])
 
 @php
     $label ??= __('laravel-simplest-ui::components.layout.account');
     $items = $links ?? config('laravel-simplest-ui.account.links', []);
     $resolved = [];
+    $navigate = $navigate === null ? null : (bool) filter_var($navigate, FILTER_VALIDATE_BOOLEAN);
+    $wireNavigate = \LaravelSimplestUi\LaravelSimplestUi\Facades\LaravelSimplestUi::navigatesWithLivewire($navigate);
 
     foreach ($items as $key => $item) {
         $route = is_string($item) ? $item : ($item['route'] ?? null);
@@ -28,7 +31,8 @@
     <nav {{ $attributes->class('ui-cluster') }} aria-label="{{ $label }}">
         @foreach ($resolved as $item)
             <a class="ui-button ui-button--ghost ui-button--sm" href="{{ $item['url'] }}"
-                @if ($item['active']) aria-current="page" @endif>{{ __($item['label']) }}</a>
+                @if ($item['active']) aria-current="page" @endif
+                @if ($wireNavigate) wire:navigate @endif>{{ __($item['label']) }}</a>
         @endforeach
     </nav>
 @endif

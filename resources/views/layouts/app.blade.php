@@ -7,7 +7,7 @@
     :sidebar-mode="$suiLayout['sidebarMode'] ?? 'sticky'"
     :mobile-navigation="$suiLayout['mobileNavigation'] ?? false"
     :header-sticky="$suiLayout['headerSticky'] ?? false"
-    :header-floating="$suiLayout['headerFloating'] ?? false"
+    :header-floating="$suiLayout['headerFloating'] ?? true"
     :navigation-label="$suiLayout['navigationLabel'] ?? null"
     :open-navigation-label="$suiLayout['openNavigationLabel'] ?? null"
     :close-navigation-label="$suiLayout['closeNavigationLabel'] ?? null"

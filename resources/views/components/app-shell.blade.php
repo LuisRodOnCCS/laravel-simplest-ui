@@ -7,7 +7,7 @@
     'mobileNavigation' => false,
     'sidebarMode' => 'sticky',
     'headerSticky' => false,
-    'headerFloating' => false,
+    'headerFloating' => true,
     'navigationLabel' => null,
     'openNavigationLabel' => null,
     'closeNavigationLabel' => null,

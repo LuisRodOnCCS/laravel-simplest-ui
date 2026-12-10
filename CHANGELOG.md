@@ -47,6 +47,13 @@
   `@suiTheme` pre-paint script.
 - Add `x-sui::account-links`, which renders only routes that exist and stays
   opt-in.
+- Float the shell header by default on `x-sui::app-shell` and `x-sui::layout`;
+  `header-floating="false"` restores the static header and `header-sticky`
+  keeps only the sticky positioning.
+- When Livewire is installed, `x-sui::nav-item`, `x-sui::account-links` and
+  `x-sui::brand` add `wire:navigate` to their links. Control it with
+  `navigation.navigate` (`auto`, `always`, `never`) or the per-component
+  `navigate` prop.
 - Add `x-sui::brand`, a standard brand link that accepts an image, a label, an
   initial or a slot, and ship the package logo as a theme-safe internal SVG.
 - Add `x-sui::footer`, which wraps the layout footer with padding, a border and a

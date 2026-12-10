@@ -130,9 +130,15 @@ components may intentionally override individual package components:
   mode includes
   these assets. Translate `navigation-label`, `open-navigation-label` and
   `close-navigation-label` as needed.
-- `header-sticky` enables the core sticky header; `header-floating` also
-  enables its floating-on-document-scroll state. Host mode needs the adapter
+- The header floats by default: `header-floating` is on, so it is sticky and
+  toggles the core `--scrolled` state with document scroll. Pass
+  `header-floating="false"` for a static header, or `header-sticky` with it off
+  for sticky positioning without the float. Host mode needs the adapter
   JavaScript import above. These options do not make the global bar sticky.
+- With Livewire installed, `x-sui::nav-item`, `x-sui::account-links` and
+  `x-sui::brand` add `wire:navigate` to their links. Configure
+  `laravel-simplest-ui.navigation.navigate` (`auto`, `always`, `never`) or pass
+  the `navigate` prop per component; without Livewire nothing is emitted.
 - The shell renders `ui-app-shell__bar` by default with the brand; the header
   then carries the page title and the sidebar only navigation. Pass
   `show-bar="false"` to omit the bar and restore the brand in the sidebar and

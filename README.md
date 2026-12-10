@@ -268,13 +268,19 @@ to omit it. The `variant="auth"` shell omits the sidebar and topbar and accepts
 `logo` and `footer` slots. The `title`, `brand` and `mark` attributes customize
 the app variant.
 
-Use `header-sticky` on `x-sui::app-shell` or `x-sui::layout` for the core sticky
-header style. `header-floating` also enables sticky positioning and toggles the
-core `--scrolled` state when the document scrolls, producing the optional floating
-appearance. The host-mode adapter JavaScript import described below is required
-for the scroll state; package mode includes it. This tracks document scrolling,
-not a separately scrolling container. The optional global `bar` is independent
-and is not made sticky by these options.
+When Livewire is installed, `x-sui::nav-item`, `x-sui::account-links` and
+`x-sui::brand` add `wire:navigate` to their links, so package navigation stays in
+the SPA and the shell keep its state. Set `navigation.navigate` to `always` or
+`never`, or pass `:navigate="false"` to one component, to change it.
+
+Use `header-floating` (the default) on `x-sui::app-shell` or `x-sui::layout` for
+the sticky header with the floating scroll effect, which toggles the core
+`--scrolled` state as the document scrolls. Pass `header-floating="false"` for a
+static header, or `header-sticky` with it off for sticky positioning without the
+floating effect. The host-mode adapter JavaScript import described below is
+required for the scroll state; package mode includes it. This tracks document
+scrolling, not a separately scrolling container. The optional global `bar` is
+independent and is not made sticky by these options.
 
 The sidebar defaults to `sidebar-mode="sticky"`: on desktop it remains visible
 and a long menu scrolls inside it. Choose `sidebar-mode="scroll"` for the core

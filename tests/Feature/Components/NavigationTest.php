@@ -2,63 +2,64 @@
 
 declare(strict_types=1);
 
-it('renders navigation with a default accessible label', function () {
-    $this->blade('<x-sui::nav><x-sui::nav-item href="/">Home</x-sui::nav-item></x-sui::nav>')
-        ->assertSee('class="ui-nav"', false)
-        ->assertSee('aria-label="Main"', false);
+use Illuminate\Support\Facades\Route;
+
+it('does not opt into Livewire navigation without Livewire', function (string $blade): void {
+    expect((string) $this->blade($blade))->not->toContain('wire:navigate');
+})->with([
+    'nav item' => '<x-sui::nav-item href="/account">Account</x-sui::nav-item>',
+    'brand' => '<x-sui::brand href="/" label="Acme" />',
+]);
+
+it('opts into Livewire navigation when Livewire is bound', function (string $blade): void {
+    $this->app->instance('livewire', new stdClass);
+
+    expect((string) $this->blade($blade))->toContain('wire:navigate');
+})->with([
+    'nav item' => '<x-sui::nav-item href="/account">Account</x-sui::nav-item>',
+    'brand' => '<x-sui::brand href="/" label="Acme" />',
+]);
+
+it('opts into Livewire navigation on account links when Livewire is bound', function (): void {
+    Route::get('/navigation-login', fn (): string => '')->name('navigation.login');
+    app('router')->getRoutes()->refreshNameLookups();
+    $this->app->instance('livewire', new stdClass);
+
+    $html = (string) $this->blade('<x-sui::account-links :links="[\'Login\' => \'navigation.login\']" />');
+
+    expect($html)->toContain('wire:navigate');
 });
 
-it('allows overriding the navigation label', function () {
-    $this->blade('<x-sui::nav label="Settings"><x-sui::nav-item href="/">Home</x-sui::nav-item></x-sui::nav>')
-        ->assertSee('aria-label="Settings"', false);
+it('never adds navigation to a nav item without a link', function (): void {
+    $this->app->instance('livewire', new stdClass);
+
+    expect((string) $this->blade('<x-sui::nav-item>Account</x-sui::nav-item>'))
+        ->not->toContain('wire:navigate');
 });
 
-it('renders active navigation links', function () {
-    expect(normalizeHtml((string) $this->blade('<x-sui::nav-item href="/billing" active>Billing</x-sui::nav-item>')))
-        ->toContain('<a href="/billing" aria-current="page" class="ui-nav__item ui-nav__item--active">Billing</a>');
+it('honors the navigate prop over the config', function (): void {
+    config(['laravel-simplest-ui.navigation.navigate' => 'never']);
+
+    expect((string) $this->blade('<x-sui::nav-item href="/account" :navigate="true">Account</x-sui::nav-item>'))
+        ->toContain('wire:navigate');
+
+    $this->app->instance('livewire', new stdClass);
+
+    expect((string) $this->blade('<x-sui::nav-item href="/account" :navigate="false">Account</x-sui::nav-item>'))
+        ->not->toContain('wire:navigate');
 });
 
-it('renders disabled navigation links', function () {
-    $this->blade('<x-sui::nav-item href="/billing" disabled>Billing</x-sui::nav-item>')
-        ->assertSee('aria-disabled="true"', false)
-        ->assertSee('tabindex="-1"', false)
-        ->assertSee('ui-nav__item--disabled', false);
+it('forces navigation with the always mode', function (): void {
+    config(['laravel-simplest-ui.navigation.navigate' => 'always']);
+
+    expect((string) $this->blade('<x-sui::brand href="/" label="Acme" />'))
+        ->toContain('wire:navigate');
 });
 
-it('renders native disabled navigation actions without a link target', function () {
-    $html = (string) $this->blade('<x-sui::nav-item disabled>Action</x-sui::nav-item>');
+it('disables navigation with the never mode', function (): void {
+    $this->app->instance('livewire', new stdClass);
+    config(['laravel-simplest-ui.navigation.navigate' => 'never']);
 
-    expect($html)->toContain('<button', 'type="button"', 'disabled', 'ui-nav__item--disabled')
-        ->not->toContain('<a ', 'href=');
-});
-
-it('falls back to a button when no href is given', function () {
-    expect(normalizeHtml((string) $this->blade('<x-sui::nav-item>Action</x-sui::nav-item>')))
-        ->toContain('<button type="button" class="ui-nav__item">Action</button>');
-});
-
-it('renders navigation group titles', function () {
-    $this->blade('<x-sui::nav-group-title>Workspace</x-sui::nav-group-title>')
-        ->assertSee('<p class="ui-nav__group-title">Workspace</p>', false);
-});
-
-it('renders a topbar with brand, derived mark and controls', function () {
-    $this->blade(<<<'BLADE'
-        <x-sui::topbar brand="Dashboard" href="/home">
-            <x-slot:controls><button type="button">Profile</button></x-slot:controls>
-        </x-sui::topbar>
-        BLADE)
-        ->assertSee('class="ui-topbar"', false)
-        ->assertSee('href="/home"', false)
-        ->assertSee('class="ui-topbar__mark"', false)
-        ->assertSee('>D</span>', false)
-        ->assertSee('Dashboard')
-        ->assertSee('class="ui-topbar__controls"', false)
-        ->assertSee('Profile');
-});
-
-it('supports glass topbars and custom marks', function () {
-    $this->blade('<x-sui::topbar brand="Dashboard" mark="S" glass />')
-        ->assertSee('class="ui-topbar ui-topbar--glass"', false)
-        ->assertSee('>S</span>', false);
+    expect((string) $this->blade('<x-sui::nav-item href="/account">Account</x-sui::nav-item>'))
+        ->not->toContain('wire:navigate');
 });

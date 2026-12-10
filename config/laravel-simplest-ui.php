@@ -36,6 +36,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Navigation
+    |--------------------------------------------------------------------------
+    |
+    | `auto` adds `wire:navigate` to the package's internal links only when
+    | Livewire is installed (app()->bound('livewire')). `always` forces the
+    | attribute and `never` disables it. Components accept a `navigate` prop to
+    | override this per instance.
+    |
+    */
+
+    'navigation' => [
+        'navigate' => 'auto',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Account links
     |--------------------------------------------------------------------------
     |

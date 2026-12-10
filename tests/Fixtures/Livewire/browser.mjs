@@ -54,9 +54,13 @@ try {
     const trigger = page.locator('[data-sui-navigation-trigger]');
     await trigger.click();
     await page.locator('[data-sui-navigation-drawer][open]').waitFor({ state: 'attached' });
-    await page.getByRole('link', { name: 'Second' }).click();
+    const secondLink = page.getByRole('link', { name: 'Second' });
+    assert.notEqual(await secondLink.getAttribute('wire:navigate'), null, 'nav items opt into Livewire navigation');
+    await page.evaluate(() => { window.__spaNavigation = true; });
+    await secondLink.click();
     await page.waitForURL('**/second');
     await page.getByRole('heading', { name: 'second' }).waitFor();
+    assert.equal(await page.evaluate(() => window.__spaNavigation), true, 'nav items navigate without a full reload');
     await page.getByRole('button', { name: 'Open drawer' }).click();
     await page.waitForFunction(() => document.getElementById('fixture-drawer').open);
     await page.keyboard.press('Escape');

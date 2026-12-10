@@ -48,6 +48,33 @@ class LaravelSimplestUi
         return $mode;
     }
 
+    /**
+     * Whether package-rendered links opt into Livewire's SPA navigation.
+     *
+     * `null` follows `laravel-simplest-ui.navigation.navigate`: `auto` enables
+     * the attribute only when Livewire is bound in the container, `always`
+     * forces it and `never` disables it. Components pass their own `navigate`
+     * prop as the override.
+     */
+    public function navigatesWithLivewire(?bool $override = null): bool
+    {
+        if ($override !== null) {
+            return $override;
+        }
+
+        $mode = config('laravel-simplest-ui.navigation.navigate', 'auto');
+
+        if ($mode === true || $mode === 'always') {
+            return true;
+        }
+
+        if ($mode === false || $mode === 'never') {
+            return false;
+        }
+
+        return app()->bound('livewire');
+    }
+
     public function bundledVersion(): string
     {
         $path = dirname(__DIR__).'/public/build/sui.version';

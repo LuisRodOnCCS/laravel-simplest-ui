@@ -14,7 +14,7 @@ it('renders an embeddable app shell without document tags or assets', function (
 it('uses a dedicated shell header without combining topbar and shell header on the same element', function () {
     $html = (string) $this->blade('<x-sui::app-shell title="Dashboard" mark="D">Content</x-sui::app-shell>');
 
-    expect($html)->toContain('<header class="ui-app-shell__header"', '>D</span>', 'Dashboard')
+    expect($html)->toContain('class="ui-app-shell__header ui-app-shell__header--sticky ui-app-shell__header--floating"', '>D</span>', 'Dashboard')
         ->not->toContain('class="ui-app-shell__header ui-topbar"', 'class="ui-topbar ui-app-shell__header"');
 });
 
@@ -136,9 +136,9 @@ it('allows localized navigation labels', function () {
     expect($html)->toContain('label="Menú"', 'aria-label="Abrir menú"', 'aria-label="Cerrar menú"');
 });
 
-it('renders the optional floating sticky header without altering the global bar', function () {
+it('floats the header by default without altering the global bar', function () {
     $html = (string) $this->blade(<<<'BLADE'
-        <x-sui::app-shell header-floating>
+        <x-sui::app-shell>
             <x-slot:bar>Global bar</x-slot:bar>
             Content
         </x-sui::app-shell>
@@ -149,8 +149,15 @@ it('renders the optional floating sticky header without altering the global bar'
         ->not->toContain('ui-app-shell__header--scrolled');
 });
 
+it('opts out of the floating header', function () {
+    $html = (string) $this->blade('<x-sui::app-shell header-floating="false">Content</x-sui::app-shell>');
+
+    expect($html)
+        ->not->toContain('ui-app-shell__header--floating', 'ui-app-shell__header--sticky', 'data-sui-floating-header');
+});
+
 it('supports a sticky header without the floating scroll effect', function () {
-    $html = (string) $this->blade('<x-sui::app-shell header-sticky>Content</x-sui::app-shell>');
+    $html = (string) $this->blade('<x-sui::app-shell header-floating="false" header-sticky>Content</x-sui::app-shell>');
 
     expect($html)->toContain('ui-app-shell__header--sticky')
         ->not->toContain('ui-app-shell__header--floating', 'data-sui-floating-header');

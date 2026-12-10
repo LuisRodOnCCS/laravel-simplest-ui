@@ -156,6 +156,8 @@ Windows; the remote CI job has not run.
 | D20 | `x-sui::footer` lays out consumer blocks with `ui-grid--auto`, bordered by default | Consistent footer spacing; the auth variant turns the border off |
 | D21 | Alerts are contextual, toasts are transient, and the shell exposes an opt-in `alerts` slot | In-flow alerts belong to their region; global banners need one consistent seat; the slot reuses `ui-grid--auto` to place several |
 | D22 | The alerts region collapses from a persisted control; the state lives on `<html>`, never in the morphed DOM | Users must reclaim the space without losing the way back; layout chrome must survive Livewire updates |
+| D23 | The floating header is the shell default | It is the composition the design expects; consumers opt out with `header-floating="false"` |
+| D24 | Package links opt into `wire:navigate` only when Livewire is bound | Practical SPA navigation without making Livewire a hard dependency |
 
 ## Deferred
 

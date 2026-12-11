@@ -72,6 +72,9 @@ jobs:
           node-version: '22'
           cache: npm
 
+      - name: Install Node dependencies
+        run: npm ci
+
       - name: Install the fixture lane
         working-directory: tests/Fixtures/Livewire
         run: |
@@ -95,7 +98,6 @@ jobs:
       - name: Prepare host-mode assets
         if: matrix.asset_mode == 'host'
         run: |
-          npm ci
           npm run build
           node tests/Fixtures/Livewire/copy-host-build.mjs
 

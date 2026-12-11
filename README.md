@@ -99,7 +99,7 @@ composer require luisrodonccs/laravel-simplest-ui
 ```
 
 The service provider is auto-discovered. It merges the package configuration,
-loads the package views, translations and routes, and registers the Blade
+loads the package views and translations, and registers the Blade
 component catalog under the `sui` prefix:
 
 ```php
@@ -956,7 +956,7 @@ Please review [our security policy](.github/SECURITY.md) on how to report securi
 ## Credits
 
 - [Luis Alberto Rodríguez Arellano](https://github.com/luisrodonccs)
-- [All Contributors](../../contributors)
+- [All Contributors](https://github.com/LuisRodOnCCS/laravel-simplest-ui/graphs/contributors)
 
 ## License
 

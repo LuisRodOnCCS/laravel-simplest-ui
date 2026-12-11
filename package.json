@@ -1,0 +1,15 @@
+{
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:package": "vite build --config vite.config.package.js",
+    "test:browser": "node --test --test-concurrency=1 tests/browser/*.test.js"
+  },
+  "devDependencies": {
+    "@luisrodonccs/simplest-ui": "0.4.0",
+    "laravel-vite-plugin": "^3.2.1",
+    "playwright": "1.65.1",
+    "vite": "^8.3.8"
+  }
+}

@@ -1,0 +1,90 @@
+name: livewire-matrix
+
+on:
+  workflow_call:
+    inputs:
+      php:
+        description: PHP version
+        required: false
+        type: string
+        default: '8.4'
+      laravel:
+        description: Laravel constraint (for example 12.* or 13.*)
+        required: false
+        type: string
+        default: '13.*'
+      livewire:
+        description: Livewire constraint (for example 3.8.* or 4.4.*)
+        required: false
+        type: string
+        default: '4.4.*'
+      test-command:
+        description: Command that runs the consumer test suite
+        required: false
+        type: string
+        default: composer test
+      working-directory:
+        description: Directory that holds composer.json
+        required: false
+        type: string
+        default: '.'
+      node:
+        description: Node version used by the optional browser command
+        required: false
+        type: string
+        default: '22'
+      browser-command:
+        description: Optional browser command; leave empty to skip Node and Playwright
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  lane:
+    name: P${{ inputs.php }} - L${{ inputs.laravel }} - LW${{ inputs.livewire }}
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ inputs.php }}
+          extensions: dom, curl, libxml, mbstring, zip, fileinfo, sqlite, pdo_sqlite, bcmath, intl
+          ini-values: error_reporting=E_ALL
+          tools: composer:v2
+          coverage: none
+
+      - name: Install the lane
+        run: |
+          composer require "laravel/framework:${{ inputs.laravel }}" "livewire/livewire:${{ inputs.livewire }}" --no-interaction --no-update
+          composer update --prefer-dist --no-interaction --no-progress
+        env:
+          COMPOSER_NO_INTERACTION: 1
+
+      - name: Test
+        run: ${{ inputs.test-command }}
+
+      - name: Setup Node
+        if: inputs.browser-command != ''
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: ${{ inputs.node }}
+          cache: npm
+          cache-dependency-path: ${{ inputs.working-directory }}/package-lock.json
+
+      - name: Browser check
+        if: inputs.browser-command != ''
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox webkit
+          ${{ inputs.browser-command }}

@@ -1,0 +1,142 @@
+name: livewire
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 4 * * 1'
+  pull_request:
+    paths:
+      - 'resources/**'
+      - 'src/**'
+      - 'lang/**'
+      - 'public/build/**'
+      - 'tests/Fixtures/Livewire/**'
+      - 'composer.json'
+      - 'package.json'
+      - '.github/workflows/livewire.yml'
+      - '.github/workflows/livewire-matrix.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fixture:
+    name: LW${{ matrix.livewire }} - L${{ matrix.laravel }} - ${{ matrix.asset_mode }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - laravel: '12.*'
+            testbench: '10.*'
+            livewire: '3.8.12'
+            asset_mode: package
+          - laravel: '12.*'
+            testbench: '10.*'
+            livewire: '4.4.10'
+            asset_mode: package
+          - laravel: '13.*'
+            testbench: '11.*'
+            livewire: '3.8.12'
+            asset_mode: package
+          - laravel: '13.*'
+            testbench: '11.*'
+            livewire: '4.4.10'
+            asset_mode: package
+          - laravel: '13.*'
+            testbench: '11.*'
+            livewire: '4.4.10'
+            asset_mode: host
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          extensions: dom, curl, libxml, mbstring, zip, fileinfo, sqlite, pdo_sqlite, bcmath, intl
+          ini-values: error_reporting=E_ALL
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Install the fixture lane
+        working-directory: tests/Fixtures/Livewire
+        run: |
+          composer require --no-interaction --no-update \
+            "laravel/framework:${{ matrix.laravel }}" \
+            "orchestra/testbench:${{ matrix.testbench }}" \
+            "livewire/livewire:${{ matrix.livewire }}"
+          composer update --prefer-dist --no-interaction --no-progress --no-scripts
+          composer dump-autoload --no-scripts
+          php vendor/bin/testbench package:discover --ansi
+
+      - name: Publish package assets
+        if: matrix.asset_mode == 'package'
+        working-directory: tests/Fixtures/Livewire
+        run: php vendor/bin/testbench vendor:publish --tag=laravel-simplest-ui-assets --force
+
+      - name: Install root dependencies
+        if: matrix.asset_mode == 'host'
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare host-mode assets
+        if: matrix.asset_mode == 'host'
+        run: |
+          npm run build
+          node tests/Fixtures/Livewire/copy-host-build.mjs
+
+      - name: Fixture tests
+        working-directory: tests/Fixtures/Livewire
+        run: php vendor/bin/phpunit -c phpunit.xml
+
+      - name: Serve the fixture
+        working-directory: tests/Fixtures/Livewire
+        env:
+          SUI_FIXTURE_ASSET_MODE: ${{ matrix.asset_mode }}
+        run: |
+          php vendor/bin/testbench serve --host=127.0.0.1 --port=8129 > fixture.log 2>&1 &
+          echo $! > fixture.pid
+          for attempt in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:8129/first > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat fixture.log
+          exit 1
+
+      - name: Install Playwright
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Browser probe
+        env:
+          SUI_LIVEWIRE_BASE_URL: http://127.0.0.1:8129
+          SUI_FIXTURE_ASSET_MODE: ${{ matrix.asset_mode }}
+        run: |
+          node tests/Fixtures/Livewire/browser.mjs
+          node tests/Fixtures/Livewire/lifecycle.mjs
+          node tests/Fixtures/Livewire/tabs.mjs
+
+      - name: Stop the fixture server
+        if: always()
+        working-directory: tests/Fixtures/Livewire
+        run: |
+          if [ -f fixture.pid ]; then
+            kill "$(cat fixture.pid)" || true
+          fi

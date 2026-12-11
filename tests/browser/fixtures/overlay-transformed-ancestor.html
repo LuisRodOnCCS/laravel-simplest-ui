@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Simplest UI overlays inside a transformed ancestor</title>
+    <link rel="stylesheet" href="/node_modules/@luisrodonccs/simplest-ui/dist/tokens.css">
+    <link rel="stylesheet" href="/node_modules/@luisrodonccs/simplest-ui/dist/styles.css">
+    <script type="module" src="/node_modules/@luisrodonccs/simplest-ui/dist/components.js"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: system-ui, sans-serif;
+        }
+
+        .repro-header {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            height: 64px;
+            padding: 0 1rem;
+            background: #fff;
+            border-bottom: 1px solid #d4d4d8;
+        }
+
+        .repro-main {
+            display: grid;
+            gap: 1rem;
+            padding: 1rem;
+        }
+
+        /* The only variable under test: a transformed ancestor. */
+        .is-transformed {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <header class="repro-header">Reproduction header (sticky, z-index 1)</header>
+
+    <main class="repro-main">
+        <article class="ui-card is-transformed" id="drawer-card">
+            <div class="ui-card__body">
+                <h2>Drawer inside a transformed card</h2>
+                <p>The overlay is a descendant of an ancestor with <code>transform</code>.</p>
+                <button class="ui-button" type="button" data-open="drawer-transform">Open drawer</button>
+                <sui-drawer id="drawer-transform" label="Transform drawer" close-label="Close transform drawer">
+                    <p>Drawer content rendered inside the transformed ancestor.</p>
+                </sui-drawer>
+            </div>
+        </article>
+
+        <article class="ui-card is-transformed" id="modal-card">
+            <div class="ui-card__body">
+                <h2>Modal inside a transformed card</h2>
+                <p>Same composition for <code>sui-modal</code>.</p>
+                <button class="ui-button" type="button" data-open="modal-transform">Open modal</button>
+                <sui-modal id="modal-transform" label="Transform modal" close-label="Close transform modal">
+                    <p>Modal content rendered inside the transformed ancestor.</p>
+                </sui-modal>
+            </div>
+        </article>
+
+        <section aria-label="Control">
+            <h2>Control</h2>
+            <p>The same overlay outside any transformed ancestor.</p>
+            <button class="ui-button" type="button" data-open="drawer-control">Open control drawer</button>
+            <sui-drawer id="drawer-control" label="Control drawer" close-label="Close control drawer">
+                <p>Drawer content with no transformed ancestor.</p>
+            </sui-drawer>
+        </section>
+    </main>
+
+    <script type="module">
+        document.addEventListener('click', (event) => {
+            const trigger = event.target.closest('[data-open]');
+            if (!trigger) return;
+
+            document.getElementById(trigger.dataset.open).open = true;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+    "name": "tests/published-components",
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    }
+}

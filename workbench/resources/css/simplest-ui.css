@@ -1,0 +1,16 @@
+/*
+ * Local workbench-only asset entrypoint. It allows package authors to exercise
+ * the same public npm imports used by a host Laravel application.
+ */
+@import "@luisrodonccs/simplest-ui/tokens.css";
+@import "@luisrodonccs/simplest-ui/styles.css";
+@import "../../../resources/css/mobile-navigation.css";
+@import "../../../resources/css/app-shell.css";
+
+/* These rules size the workbench examples, not the package's auth shell. */
+.workbench-auth-example {
+    width: 100%;
+    max-width: var(--sui-container-sm);
+    margin-inline: auto;
+    padding-block: var(--sui-space-6);
+}

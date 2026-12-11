@@ -1,0 +1,11 @@
+laravel: '@testbench'
+
+providers:
+  - LaravelSimplestUi\LaravelSimplestUi\LaravelSimplestUiServiceProvider
+  - Livewire\LivewireServiceProvider
+  - LivewireFixture\FixtureServiceProvider
+
+workbench:
+  discovers:
+    web: true
+    views: true

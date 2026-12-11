@@ -1,0 +1,69 @@
+.ui-app-shell__footer {
+    padding: var(--sui-space-3-5) var(--sui-space-4-5);
+    border-top: 1px solid var(--sui-color-border);
+    color: var(--sui-color-text-muted);
+    font-size: var(--sui-font-size-sm);
+}
+
+.ui-app-shell__footer > * {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.ui-app-shell__footer--plain {
+    padding: var(--sui-space-3-5) 0 0;
+    border-top: 0;
+}
+
+.ui-app-shell__alerts {
+    display: grid;
+    gap: var(--sui-space-2);
+}
+
+.ui-app-shell__alerts-toolbar {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.ui-app-shell__alerts-panel {
+    --ui-grid-gap: var(--sui-space-3);
+}
+
+[data-sui-alerts-chevron] {
+    transition: transform var(--sui-duration-fast) var(--sui-easing-standard);
+}
+
+/* The collapsed state lives on <html>, so no Livewire morph can overwrite it. */
+[data-sui-alerts-label='show'] {
+    display: none;
+}
+
+html[data-sui-alerts='hidden'] [data-sui-alerts-label='hide'] {
+    display: none;
+}
+
+html[data-sui-alerts='hidden'] [data-sui-alerts-label='show'] {
+    display: inline;
+}
+
+html[data-sui-alerts='hidden'] [data-sui-alerts-collapsible] [data-sui-alerts-panel] {
+    display: none;
+}
+
+html[data-sui-alerts='hidden'] [data-sui-alerts-chevron] {
+    transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-sui-alerts-chevron] {
+        transition: none;
+    }
+}
+
+/* A theme switch is instant: the floating header and bar must not fade between
+   palettes. The attribute is set for one painted frame by theme.js. */
+html[data-sui-theme-switching] *,
+html[data-sui-theme-switching] *::before,
+html[data-sui-theme-switching] *::after {
+    transition: none !important;
+}

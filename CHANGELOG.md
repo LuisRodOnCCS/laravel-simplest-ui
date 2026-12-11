@@ -1,6 +1,6 @@
 # Release Notes
 
-## [Unreleased](https://github.com/luisrodonccs/laravel-simplest-ui/compare/v0.1.0...1.x)
+## [Unreleased](https://github.com/luisrodonccs/laravel-simplest-ui/commits/main)
 
 ### Breaking changes
 
@@ -31,6 +31,10 @@
   compatibility, RTL/CSP/Livewire limitations and the single asset-load rule.
 - Tests for a fake consumer package, published overrides and both asset modes.
 - Add the `x-sui::tag` wrapper for the Simplest UI ribbon tag.
+- Add `x-sui::*` components for the documented Simplest UI CSS components, layout
+  helpers and Web Components.
+- Add a workbench demo with a Vite entrypoint that loads the public Simplest UI
+  CSS and JavaScript exports.
 
 ### Changed
 
@@ -79,9 +83,13 @@
 - Use a dedicated app shell header and align switch and radio group semantics
   with the Simplest UI component contracts.
 
-- Make scrollable table regions keyboard-focusable and label them from their caption.
-- Add `x-sui::*` components for the documented Simplest UI CSS components, layouts helpers and Web Components.
-- Add a workbench demo with a Vite entrypoint that loads the public Simplest UI CSS and JavaScript exports.
-## [v0.1.0](https://github.com/luisrodonccs/laravel-simplest-ui/compare/...v0.1.0) - 202x-xx-xx
+### Removed
 
-Initial pre-release.
+- Remove the scaffold placeholder migration, route, translation stub, view and
+  Artisan command. The package ships no migrations or commands, and the tests
+  assert their absence.
+
+### Fixed
+
+- Make scrollable table regions keyboard-focusable and label them from their
+  caption.

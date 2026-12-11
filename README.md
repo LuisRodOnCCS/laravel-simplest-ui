@@ -23,11 +23,11 @@ published CSS and JavaScript.
 - [Asset ownership](#asset-ownership)
 - [Usage](#usage)
 - [Using the layout from another package](#using-the-layout-from-another-package)
+- [Package-author reference](README-sui.md)
 - [Blade components](#blade-components)
 - [Publishing resources](#publishing-resources)
 - [Upgrading](#upgrading)
 - [Known limitations](#known-limitations)
-- [Artisan command](#artisan-command)
 - [Local development](#local-development)
 - [Testing](#testing)
 - [Changelog](#changelog)
@@ -370,6 +370,9 @@ assets; avoid loading Simplest UI twice.
 An intermediate Laravel package can require this package and reuse the same
 shell. The rule is simple: **one document owner and one asset source per
 response.** Decide which layer owns the HTML document, then compose accordingly.
+
+For a condensed component map, layout entrypoint table and asset contract, see
+the [package-author reference](README-sui.md).
 
 ### The host owns the document
 
@@ -716,12 +719,6 @@ php artisan vendor:publish --tag="laravel-simplest-ui-lang"
 The package ships English and Spanish. Publishing copies both; add another
 locale under `lang/vendor/laravel-simplest-ui/<locale>/components.php`.
 
-### Migrations
-
-No database migration is needed to use the UI. The currently shipped
-`laravel-simplest-ui-migrations` tag contains only a placeholder migration;
-do not publish or run it.
-
 ### Publishing the public assets
 
 ```bash
@@ -826,14 +823,6 @@ host application's npm assets. Existing missing/invalid asset errors still apply
   stays held. Explicit close controls work. Tracked as `SUI-AUDIT-020` in
   [`audits/UPSTREAM-ISSUES.md`](audits/UPSTREAM-ISSUES.md) until upstream fixes
   it.
-
-## Artisan command
-
-The package ships a placeholder command that verifies the provider booted:
-
-```bash
-php artisan laravel-simplest-ui:placeholder
-```
 
 ## Local development
 

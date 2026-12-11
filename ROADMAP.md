@@ -36,6 +36,7 @@ git history.
 | Host application | Laravel 13.44.1 sandbox in host mode, published 0.4.0 core |
 | Host embedding | `otbclients::clients` inside the sandbox in host and package modes: one `<main>`, host or published assets, Livewire client selector |
 | Published upgrade | `0.0.9` → `0.1.1`: `outdated` before republishing, `current` after, old hashed files kept |
+| Scaffold | No placeholder view, route, migration or command; asserted in `tests/Feature/ServiceProviderTest.php` |
 | Livewire matrix recipe | Adapter fixture lane Laravel 13.46 / Livewire 3.8.12 in package mode passed phpunit, `browser.mjs`, `lifecycle.mjs` and `tabs.mjs` on Chromium, Firefox and WebKit; `otbclients` passed `composer test` on Livewire 3.8.14 and 4.4.12 |
 
 Current counts, static analysis and formatting come from `composer test`, and the
@@ -89,14 +90,13 @@ Delivered:
     `livewire:navigated` and after Livewire morphs; `alerts-collapsible="false"`
     opts out for mandatory banners. Decision: D22.
 
-### 1. Scaffold review — on hold
+### 1. Scaffold review — delivered
 
-The placeholder migration, route, translation stub, view, command and the empty
-`resources/views/examples` directory stay in place until the package surface is
-decided. Nothing is deleted without an explicit decision; §0 informs that review.
-When it resumes: remove the provider wiring for the retired resources, replace
-the placeholder tests with negative assertions, document the change and
-re-validate the distribution artifact.
+The placeholder migration, route, translation stub, view and command are gone,
+and the provider no longer wires them. The tests assert that none of those
+resources or the retired Artisan command are registered, the README documents
+that the package ships no migrations or commands, and the distribution artifact
+was re-validated without them.
 
 ### 2. Consumer validation
 
@@ -137,7 +137,7 @@ Windows; the remote CI job has not run.
 
 - Create the remote repository, push, and run the assets rebuild check in CI.
 - Exercise `.github/workflows/livewire.yml` and the reusable matrix on the remote;
-  consumers reference `@main` until the first tag exists, then pin `@v1`.
+  consumers reference `@main` until the first tag exists, then pin `@v0.1.0`.
 - Validate a clean checkout of a committed revision, not only the working tree.
 - Decide the first tag once the placeholders are gone and the gates above pass.
 

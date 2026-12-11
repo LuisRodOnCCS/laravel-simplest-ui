@@ -7,7 +7,6 @@ namespace LaravelSimplestUi\LaravelSimplestUi;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
-use LaravelSimplestUi\LaravelSimplestUi\Console\Commands\LaravelSimplestUiCommand;
 
 class LaravelSimplestUiServiceProvider extends ServiceProvider
 {
@@ -26,8 +25,6 @@ class LaravelSimplestUiServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $this->loadRoutesFrom(__DIR__.'/../routes/laravel-simplest-ui.php');
-
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'laravel-simplest-ui');
 
         $this->loadTranslationsFrom(__DIR__.'/../lang', 'laravel-simplest-ui');
@@ -57,14 +54,6 @@ class LaravelSimplestUiServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../public' => public_path('vendor/laravel-simplest-ui'),
         ], ['laravel-simplest-ui', 'laravel-simplest-ui-assets']);
-
-        $this->publishesMigrations([
-            __DIR__.'/../database/migrations' => database_path('migrations'),
-        ], ['laravel-simplest-ui', 'laravel-simplest-ui-migrations']);
-
-        $this->commands([
-            LaravelSimplestUiCommand::class,
-        ]);
     }
 
     /**

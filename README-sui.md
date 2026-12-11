@@ -2,6 +2,7 @@
 
 > This is the package-author reference for the asset contract, layout and
 > component catalog. The main installation and usage guide is [README.md](README.md).
+> Keep both documents in sync when the catalog or asset contract changes.
 
 Blade components, a shared layout and a workbench demo for
 [`@luisrodonccs/simplest-ui`](https://www.npmjs.com/package/@luisrodonccs/simplest-ui).
@@ -71,9 +72,10 @@ Published component views take precedence over the package catalog; components
 that are not published continue to resolve from the package.
 The shell renders the full-width `bar` with the brand by default; the header
 shows the page title and the sidebar only navigation. Pass `show-bar="false"` to
-omit it, or provide a `bar` slot to replace the default brand. `header-sticky`
-enables the sticky header and `header-floating` adds its document-scroll state;
-host mode must import the adapter JavaScript.
+omit it, or provide a `bar` slot to replace the default brand. The header floats
+on document scroll by default; `header-floating="false"` restores the static
+header and `header-sticky` keeps only the sticky positioning. Host mode must
+import the adapter JavaScript.
 Opt in to responsive navigation with `mobile-navigation` and a sidebar
 slot; the same navigation node moves into a drawer below 768px. See the main
 README for markup, translated labels and host-mode adapter imports.

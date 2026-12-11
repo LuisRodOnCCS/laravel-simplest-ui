@@ -6,6 +6,7 @@ on:
       - main
       - '*.x'
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -93,3 +94,16 @@ jobs:
       - name: Test Suite (Windows)
         if: runner.os == 'Windows'
         run: vendor/bin/pest
+
+  # Stable check name for the main branch ruleset; the matrix job names vary.
+  ci:
+    name: ci
+    needs: [assets, tests]
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify the required jobs
+        run: |
+          test "${{ needs.assets.result }}" = "success"
+          test "${{ needs.tests.result }}" = "success"

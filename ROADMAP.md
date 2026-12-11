@@ -34,6 +34,9 @@ git history.
 | Browsers | Playwright 1.65.1: Chromium 159, Firefox 159, WebKit 27.2 |
 | Distribution | `git archive` export installed through a Composer `artifact` repository |
 | Host application | Laravel 13.44.1 sandbox in host mode, published 0.4.0 core |
+| Host embedding | `otbclients::clients` inside the sandbox in host and package modes: one `<main>`, host or published assets, Livewire client selector |
+| Published upgrade | `0.0.9` → `0.1.1`: `outdated` before republishing, `current` after, old hashed files kept |
+| Livewire matrix recipe | Adapter fixture lane Laravel 13.46 / Livewire 3.8.12 in package mode passed phpunit, `browser.mjs`, `lifecycle.mjs` and `tabs.mjs` on Chromium, Firefox and WebKit; `otbclients` passed `composer test` on Livewire 3.8.14 and 4.4.12 |
 
 Current counts, static analysis and formatting come from `composer test`, and the
 browser contract from `npm run test:browser`. Do not restate those numbers here.
@@ -97,13 +100,19 @@ re-validate the distribution artifact.
 
 ### 2. Consumer validation
 
-- Install a **real intermediate package** that renders `x-sui::app-shell` inside a
-  host, in both asset modes: no document tags, no independent asset load, one
-  `<main>` in the host.
-- Exercise a **published upgrade** in a real host: publish one build, install the
-  next, republish with `--force`, and confirm old hashed files are kept,
-  `publishedStatus()` transitions from `outdated` to `current`, and the rendered
-  HTML points at the new file.
+- The intermediate-package contract is validated with `otbclients::clients` inside
+  the sandbox in host and package modes: the host owns the document and assets,
+  the package renders `x-sui::app-shell`, and there is one `<main>` and one asset
+  load.
+- The published upgrade is validated from `0.0.9` to `0.1.1` in the sandbox:
+  `publishedStatus()` is `outdated` before republishing and `current` after, the
+  rendered HTML switches to the new hashed files, and the old files stay on disk.
+- The Livewire matrix is split by ownership: the adapter runs its fixture lanes
+  in `.github/workflows/livewire.yml` and publishes the reusable
+  `.github/workflows/livewire-matrix.yml`; consumers call it with their own test
+  command. The lane recipe, embedding checklist and Pest/Playwright templates
+  live in the Boost skill (`references/testing.md`) and the README.
+  `otbclients` is the first consumer caller.
 - Phase 7: integrate `R:\Laragon\www\laravel-folios` — require the package, audit
   its CSS/build/layout, adopt `x-sui::*` where useful, keep `ui.layout` as the
   host override, reconcile `ui.assets.*` with `assets.mode`, preserve navigation,
@@ -127,6 +136,8 @@ Windows; the remote CI job has not run.
 ### 5. Release gates
 
 - Create the remote repository, push, and run the assets rebuild check in CI.
+- Exercise `.github/workflows/livewire.yml` and the reusable matrix on the remote;
+  consumers reference `@main` until the first tag exists, then pin `@v1`.
 - Validate a clean checkout of a committed revision, not only the working tree.
 - Decide the first tag once the placeholders are gone and the gates above pass.
 
@@ -158,6 +169,7 @@ Windows; the remote CI job has not run.
 | D22 | The alerts region collapses from a persisted control; the state lives on `<html>`, never in the morphed DOM | Users must reclaim the space without losing the way back; layout chrome must survive Livewire updates |
 | D23 | The floating header is the shell default | It is the composition the design expects; consumers opt out with `header-floating="false"` |
 | D24 | Package links opt into `wire:navigate` only when Livewire is bound | Practical SPA navigation without making Livewire a hard dependency |
+| D25 | Each layer owns its Livewire matrix; the adapter ships a reusable workflow and a consumer recipe | The adapter cannot run consumer suites; consumers must not claim lanes they do not test |
 
 ## Deferred
 

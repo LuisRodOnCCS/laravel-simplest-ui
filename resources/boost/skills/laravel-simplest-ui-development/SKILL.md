@@ -204,6 +204,52 @@ republishing. This does not inspect host npm assets.
   `workbench/resources/css/simplest-ui.css` and
   `workbench/resources/js/simplest-ui.js` through Vite.
 
+## Testing and the Livewire matrix
+
+Livewire 3.8 and 4.4 are both maintained, and the adapter supports both. The
+adapter owns its own matrix; each consumer owns the matrix for its range.
+
+Adapter:
+
+- `tests/Fixtures/Livewire` installs Livewire separately and runs the browser
+  probe across Livewire 3.8.12 and 4.4.10, Laravel 12/13, both asset modes and
+  three engines. See its README for the commands.
+- `.github/workflows/livewire.yml` runs those fixture lanes, and
+  `.github/workflows/livewire-matrix.yml` is the reusable workflow consumers
+  call with their own test command.
+
+Consumer (package or host application):
+
+1. Pin the lane and refresh the lock:
+   ```bash
+   composer require --no-update livewire/livewire:3.8.*
+   composer update --prefer-dist --no-interaction
+   composer test
+   ```
+   Repeat with `4.4.*`. Do it in a disposable copy or restore the lock afterwards.
+2. Or call the reusable workflow:
+   ```yaml
+   jobs:
+     livewire:
+       strategy:
+         matrix:
+           livewire: ['3.8.*', '4.4.*']
+           laravel: ['12.*', '13.*']
+       uses: luisrodonccs/laravel-simplest-ui/.github/workflows/livewire-matrix.yml@main
+       with:
+         livewire: ${{ matrix.livewire }}
+         laravel: ${{ matrix.laravel }}
+         test-command: composer test
+   ```
+3. Assert the integration contract: one document, one asset load, one `<main>`,
+   no document tags in the package body view, and theme/alert state preserved
+   across `wire:navigate`.
+4. If a consumer cannot run both lanes, narrow its constraint to the lane it
+   tests. Do not declare `^3.8 || ^4.4` without running both.
+
+`references/testing.md` carries the Pest and Playwright templates and the full
+lane recipe.
+
 ## Examples
 
 - A settings page using `x-sui::card`, `x-sui::input`, `x-sui::select`,

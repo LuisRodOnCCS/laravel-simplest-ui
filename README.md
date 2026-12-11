@@ -902,6 +902,56 @@ with `npx playwright install-deps chromium firefox webkit`.
 It exercises the workbench's host assets in Chromium, Firefox and WebKit; it
 does not test published package-mode assets or replace screen-reader testing.
 
+## Testing your integration
+
+Livewire 3.8 and 4.4 are both maintained, and the adapter supports both. Each
+layer owns its own matrix:
+
+- **This package** proves its adapter, components, directives and assets on
+  Livewire 3.8/4.4, Laravel 12/13, both asset modes and three engines. The
+  isolated fixture in `tests/Fixtures/Livewire` is the evidence; see
+  [`.github/workflows/livewire.yml`](.github/workflows/livewire.yml).
+- **Consumers** prove their own views on the lanes they declare.
+
+If your package or host app declares `^3.8 || ^4.4`, run your suite on both. Do
+not claim both lanes without testing both; narrow the constraint instead.
+
+Local, per lane:
+
+```bash
+composer require --no-update livewire/livewire:3.8.*
+composer update --prefer-dist --no-interaction
+composer test
+# repeat with 4.4.*
+```
+
+Or call the reusable workflow from your CI:
+
+```yaml
+jobs:
+  livewire:
+    strategy:
+      fail-fast: false
+      matrix:
+        livewire: ['3.8.*', '4.4.*']
+        laravel: ['12.*', '13.*']
+    uses: luisrodonccs/laravel-simplest-ui/.github/workflows/livewire-matrix.yml@main
+    with:
+      livewire: ${{ matrix.livewire }}
+      laravel: ${{ matrix.laravel }}
+      test-command: composer test
+```
+
+The integration contract to assert:
+
+- one `<html>` and one `<main>` per response;
+- one Simplest UI stylesheet and one script per document;
+- the package body view emits no document tags and no assets;
+- theme tabs and collapsed alerts survive `wire:navigate`.
+
+The Boost skill ships a fuller reference with Pest and Playwright templates in
+`resources/boost/skills/laravel-simplest-ui-development/references/testing.md`.
+
 ## Changelog
 
 Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed recently.

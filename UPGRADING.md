@@ -1,6 +1,6 @@
 # Upgrading
 
-## Unreleased
+## v0.1.0
 
 - The floating header is now the default on `x-sui::app-shell` and
   `x-sui::layout`. Pass `header-floating="false"` for the previous static header,

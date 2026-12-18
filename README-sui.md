@@ -130,12 +130,14 @@ directory into `public/` and do not use `asset('vendor/simplest-ui/...')`.
 ## Version alignment
 
 The committed build records its upstream version; read it with
-`LaravelSimplestUi::bundledVersion()`. In `host` mode, install a compatible
-`@luisrodonccs/simplest-ui` version and upgrade both sides together. In `package`
-mode, the published build is the source of truth. The package does not enforce
-the match at runtime. `app(\LaravelSimplestUi\LaravelSimplestUi\Assets::class)
-->publishedStatus()` explicitly checks the published CSS and JS against the
-installed build; see the main README for status values and republishing.
+`LaravelSimplestUi::bundledVersion()`. This repository pins `0.4.1` in
+`package.json`, `package-lock.json` and `public/build/sui.version`. In `host`
+mode, install a compatible `@luisrodonccs/simplest-ui` version and upgrade both
+sides together. In `package` mode, the published build is the source of truth.
+The package does not enforce the match at runtime.
+`app(\LaravelSimplestUi\LaravelSimplestUi\Assets::class)->publishedStatus()`
+explicitly checks the published CSS and JS against the installed build; see
+the main README for status values and republishing.
 
 ## Workbench demo
 

@@ -35,7 +35,9 @@ directory is deleted.
 
 Only the registry remains. The transformed-ancestor positioning defect was
 closed with `SUI-AUDIT-021`; its reproduction now runs as
-`tests/browser/overlay-transformed-ancestor.test.js`. `SUI-AUDIT-020` is still
-open, and its evidence is
+`tests/browser/overlay-transformed-ancestor.test.js`. The mobile app-shell row
+stretch was fixed upstream in 0.4.1 and is closed with `SUI-AUDIT-022`; its
+reproduction now runs as `tests/browser/app-shell-mobile.test.js`.
+`SUI-AUDIT-020` is still open, and its evidence is
 `tests/browser/overlay-motion.test.js` with the Firefox case excluded by
 identifier.

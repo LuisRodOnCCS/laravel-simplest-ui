@@ -1,10 +1,9 @@
 # ROADMAP — Laravel Simplest UI
 
-Status: the package pins `@luisrodonccs/simplest-ui` **0.4.0**, and the local
+Status: the package pins `@luisrodonccs/simplest-ui` **0.4.1**, and the local
 implementation is validated: source suite, committed distribution build, an
 installed distribution artifact, the Livewire compatibility lanes, the workbench
-and an independent Laravel sandbox in host mode. What remains is release
-infrastructure, consumer validation and the scaffold cleanup listed below.
+and an independent Laravel sandbox in host mode. Open work is tracked below.
 
 This file describes current and future work only. Release history lives in
 [`CHANGELOG.md`](CHANGELOG.md), migrations in [`UPGRADING.md`](UPGRADING.md),
@@ -27,11 +26,12 @@ git history.
 
 | Area | Verified |
 | --- | --- |
-| Core | 0.4.0 pinned in `package.json`, `package-lock.json` and `public/build/sui.version` |
+| Core | 0.4.1 pinned in `package.json`, `package-lock.json` and `public/build/sui.version` |
 | PHP | 8.4.27 (constraint `^8.3`) |
 | Laravel / Testbench | 12.74.0 / 10.12.0 and 13.44.1 / 11.3.0 |
 | Livewire | 3.8.12 and 4.4.10, both asset modes, three engines |
 | Browsers | Playwright 1.65.1: Chromium 159, Firefox 159, WebKit 27.2 |
+| Mobile app shell | 375×800 bar-only and bar-plus-sidebar rows stay content-sized in three engines (`tests/browser/app-shell-mobile.test.js`; closes `SUI-AUDIT-022`) |
 | Distribution | `git archive` export installed through a Composer `artifact` repository |
 | Host application | Laravel 13.44.1 sandbox in host mode, published 0.4.0 core |
 | Host embedding | `otbclients::clients` inside the sandbox in host and package modes: one `<main>`, host or published assets, Livewire client selector |
@@ -170,6 +170,7 @@ Windows; the remote CI job has not run.
 | D23 | The floating header is the shell default | It is the composition the design expects; consumers opt out with `header-floating="false"` |
 | D24 | Package links opt into `wire:navigate` only when Livewire is bound | Practical SPA navigation without making Livewire a hard dependency |
 | D25 | Each layer owns its Livewire matrix; the adapter ships a reusable workflow and a consumer recipe | The adapter cannot run consumer suites; consumers must not claim lanes they do not test |
+| D26 | Pin core `0.4.1` and ship it in the next Laravel package patch | The mobile app-shell stretch is fixed upstream; the adapter must not carry a workaround |
 
 ## Deferred
 

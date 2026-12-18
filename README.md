@@ -50,7 +50,7 @@ build. Read it at runtime without inspecting the build files:
 ```php
 use LaravelSimplestUi\LaravelSimplestUi\Facades\LaravelSimplestUi;
 
-LaravelSimplestUi::bundledVersion(); // e.g. "0.4.0"
+LaravelSimplestUi::bundledVersion(); // e.g. "0.4.1"
 ```
 
 - **`package` asset mode** always serves that bundled version, so the CSS,
@@ -118,6 +118,51 @@ For the default host asset mode, install the front-end package in your applicati
 ```bash
 npm install @luisrodonccs/simplest-ui
 ```
+
+### Clean Laravel application (host mode)
+
+A new Laravel application with Vite needs the two package entrypoints in its
+build. Create them and register them in `vite.config.js`:
+
+```css
+/* resources/css/simplest-ui.css */
+@import "../../vendor/luisrodonccs/laravel-simplest-ui/resources/css/simplest-ui.css";
+```
+
+```js
+// resources/js/simplest-ui.js
+import "../../vendor/luisrodonccs/laravel-simplest-ui/resources/js/simplest-ui.js";
+```
+
+```js
+// vite.config.js
+import laravel from 'laravel-vite-plugin';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+    plugins: [
+        laravel({
+            input: ['resources/css/simplest-ui.css', 'resources/js/simplest-ui.js'],
+            refresh: true,
+        }),
+    ],
+});
+```
+
+Run `npm run build` once and render pages with `x-sui::layout` (or the
+section-based layout); its `@suiStyles` directive emits the Vite tags for those
+configured entries. Do not add a second `@vite` call for the same entries.
+
+If the application already has `resources/css/app.css` and `resources/js/app.js`,
+import the two package entrypoints there instead and point
+`laravel-simplest-ui.assets.vite` at those existing entries, so the document
+still loads one stylesheet and one script. If a custom host layout already calls
+`@vite`, set `laravel-simplest-ui.assets.vite` to `[]` and keep that layout's
+single asset call.
+
+Laravel Boost discovers the package-owned `laravel-simplest-ui-development`
+skill from `resources/boost/skills`; use it as the adoption guide in host
+applications.
 
 ## Asset ownership
 
@@ -817,10 +862,10 @@ host application's npm assets. Existing missing/invalid asset errors still apply
 - **Asset duplication:** the package cannot detect a second Simplest UI load
   caused by another package or a custom layout. Verify one stylesheet and one
   module script per document in integration tests.
-- **Overlay Escape in Firefox:** in Simplest UI 0.4.0, after a page has opened
-  and closed a drawer and a modal once, Escape may stop closing a stacked
-  overlay in Firefox. The topmost overlay remains open and its scroll lock
-  stays held. Explicit close controls work. Tracked as `SUI-AUDIT-020` in
+- **Overlay Escape in Firefox:** in Simplest UI 0.4.0 and 0.4.1, after a page
+  has opened and closed a drawer and a modal once, Escape may stop closing a
+  stacked overlay in Firefox. The topmost overlay remains open and its scroll
+  lock stays held. Explicit close controls work. Tracked as `SUI-AUDIT-020` in
   [`audits/UPSTREAM-ISSUES.md`](audits/UPSTREAM-ISSUES.md) until upstream fixes
   it.
 
@@ -833,7 +878,7 @@ workbench application at `workbench/`. Vite builds the workbench entrypoints
 `public/build` directory.
 
 The development dependency is pinned to the published
-`@luisrodonccs/simplest-ui` 0.4.0 release. The separate
+`@luisrodonccs/simplest-ui` 0.4.1 release. The separate
 `@luisrodonccs/create-simplest-ui` generator is not needed to build this package.
 
 ```bash

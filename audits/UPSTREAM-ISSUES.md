@@ -7,7 +7,7 @@ upstream later without reconstructing context.
 
 IDs continue the upstream `SUI-AUDIT-*` sequence. `SUI-AUDIT-001` to
 `SUI-AUDIT-019` were recorded against 0.3.0 in the upstream `DEBUGGING.md`; this
-file tracks their status against 0.4.0 and owns every newer finding. A defect
+file tracks their status against 0.4.1 and owns every newer finding. A defect
 that was found before this registry existed still receives an identifier when
 its evidence is retired, so it can be cited (see `SUI-AUDIT-021`).
 
@@ -16,7 +16,7 @@ its evidence is retired, so it can be cited (see `SUI-AUDIT-021`).
 - **Status values:** `open` (reproduced and unfixed), `needs-recheck` (affected
   area changed or never verified against the pinned version), `fixed` (verified
   fixed in the pinned version), `superseded` (replaced by another entry).
-- **Pinned version:** 0.4.0 (`package.json` and `public/build/sui.version`).
+- **Pinned version:** 0.4.1 (`package.json` and `public/build/sui.version`).
 - **Evidence:** every entry links to a committed reproduction or states that the
   evidence was a temporary probe. A temporary probe is not a regression test.
 - **Filing:** one registry entry becomes one upstream issue. Do not add prose to
@@ -30,7 +30,7 @@ its evidence is retired, so it can be cited (see `SUI-AUDIT-021`).
 | --- | --- |
 | Severity | Medium. Keyboard users cannot dismiss an open overlay; the page stays scroll-locked. |
 | Status | `open` |
-| Affected | `sui-drawer` and `sui-modal`, Simplest UI 0.4.0 |
+| Affected | `sui-drawer` and `sui-modal`, Simplest UI 0.4.0; overlay JavaScript is unchanged in 0.4.1. |
 | Environment | Firefox (Playwright 1.65.1). Not reproduced in Chromium 159 or WebKit 27.2. |
 | Reproducible | Yes, deterministically, with the sequence below. |
 
@@ -96,12 +96,38 @@ the browser top layer. Regression coverage:
 [`../tests/browser/overlay-transformed-ancestor.test.js`](../tests/browser/overlay-transformed-ancestor.test.js)
 with its fixture, six cases per engine plus the untransformed control.
 
+### SUI-AUDIT-022 — Mobile app-shell auto rows stretched on short pages
+
+| Field | Value |
+| --- | --- |
+| Severity | Medium. The bar, sidebar and content rows expanded to fill the viewport, leaving large empty blocks and pushing the page content down on short mobile pages. |
+| Status | `fixed` in 0.4.1 |
+| Affected | `ui-app-shell` on mobile widths, Simplest UI 0.4.0 |
+| Environment | Chromium, Firefox and WebKit at 375×800 |
+| Reproducible | Yes, deterministically, with a short shell page at a mobile viewport. |
+
+Observed on 0.4.0: `.ui-app-shell` keeps `min-height: 100vh` while the mobile
+media query switches it to `auto` rows; the default `align-content: stretch`
+distributes the remaining height across those rows. The bar grew from its
+content height to roughly a third of the viewport, and the header or sidebar no
+longer sat directly against its predecessor.
+
+Expected: `auto` rows stay content-sized on mobile, with the leftover viewport
+height below the content.
+
+Fixed in 0.4.1 by adding `align-content: start` to the mobile `.ui-app-shell`
+rule in the core stylesheet. Regression coverage:
+[`../tests/browser/app-shell-mobile.test.js`](../tests/browser/app-shell-mobile.test.js),
+which checks short bar-only and bar-plus-sidebar shells in all three engines.
+
 
 ## 0.3.0-era findings against 0.4.0
 
-Status as of 0.4.0. Checked by inspecting the published manifest, the published
-JavaScript and this package's probes; entries marked `needs-recheck` were not
-re-run in a browser against 0.4.0 and must not be reported as fixed.
+Status as of 0.4.0. Simplest UI 0.4.1 changes only the mobile `.ui-app-shell`
+alignment plus version metadata, so these component statuses still apply.
+Checked by inspecting the published manifest, the published JavaScript and
+this package's probes; entries marked `needs-recheck` were not re-run in a
+browser against 0.4.0 and must not be reported as fixed.
 
 | ID | Finding | Status | Basis |
 | --- | --- | --- | --- |

@@ -1,6 +1,20 @@
 # Release Notes
 
-## [Unreleased](https://github.com/luisrodonccs/laravel-simplest-ui/compare/v0.1.0...main)
+## [Unreleased](https://github.com/luisrodonccs/laravel-simplest-ui/compare/v0.1.1...main)
+
+## [v0.1.1](https://github.com/luisrodonccs/laravel-simplest-ui/compare/v0.1.0...v0.1.1) - 2026-12-18
+
+### Changed
+
+- Pin and bundle `@luisrodonccs/simplest-ui` 0.4.1.
+- Document the clean Laravel application Vite setup and the Laravel Boost skill,
+  including existing `app.css`/`app.js` entrypoints and the single asset load.
+
+### Fixed
+
+- Close `SUI-AUDIT-022`: mobile app-shell rows stay content-sized on short
+  pages with Simplest UI 0.4.1, covered by
+  `tests/browser/app-shell-mobile.test.js` in three engines.
 
 ## [v0.1.0](https://github.com/luisrodonccs/laravel-simplest-ui/compare/...v0.1.0) - 2026-12-11
 

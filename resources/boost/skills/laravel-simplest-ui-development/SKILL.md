@@ -25,10 +25,10 @@ Use this skill when a Laravel application needs to integrate the Laravel Simples
 
 ### 2. Install and load Simplest UI
 
-In the default `host` mode, install `@luisrodonccs/simplest-ui` and import the
-package entrypoint once through the configured host Vite entrypoints. It pulls
-in the core tokens and styles plus the package-owned shell, theme and alert
-assets:
+Run `composer require luisrodonccs/laravel-simplest-ui`. In the default `host`
+mode, also install `@luisrodonccs/simplest-ui` with npm and import the package
+entrypoint once through the configured host Vite entrypoints. It pulls in the
+core tokens and styles plus the package-owned shell, theme and alert assets:
 
 ```css
 /* resources/css/simplest-ui.css */
@@ -39,6 +39,14 @@ assets:
 // resources/js/simplest-ui.js
 import "../../vendor/luisrodonccs/laravel-simplest-ui/resources/js/simplest-ui.js";
 ```
+
+In a clean Laravel application, register those two files in `vite.config.js`
+under `laravel({ input: [...] })`. If the application already has
+`resources/css/app.css` and `resources/js/app.js`, import the package entrypoints
+there instead and set `laravel-simplest-ui.assets.vite` to those existing
+entries. `x-sui::layout` emits the Vite tags through `@suiStyles`; do not add a
+second `@vite` call for the same entries. If a custom host layout already calls
+`@vite`, set `laravel-simplest-ui.assets.vite` to `[]`.
 
 Importing the core pieces directly still works, but then the host owns
 `resources/css/app-shell.css`, `resources/js/theme.js` and
@@ -161,9 +169,10 @@ one module script and one `<main>` in the rendered HTML.
 ### 5. Align versions
 
 Read `LaravelSimplestUi::bundledVersion()` and keep a `host`-mode
-`@luisrodonccs/simplest-ui` dependency compatible with it. In `package` mode the
-published build is authoritative. The package does not compare versions at
-runtime.
+`@luisrodonccs/simplest-ui` dependency compatible with it. The package pins and
+bundles `0.4.1`, which keeps mobile app-shell auto rows content-sized on short
+pages; use `0.4.1` or newer in host mode. In `package` mode the published build
+is authoritative. The package does not compare versions at runtime.
 For an explicit non-blocking package-mode publication check, call
 `app(\LaravelSimplestUi\LaravelSimplestUi\Assets::class)->publishedStatus()`;
 `missing`, `invalid` or `outdated` means the assets need investigation or

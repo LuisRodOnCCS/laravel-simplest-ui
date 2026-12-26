@@ -148,7 +148,9 @@ try {
 
     // Sample every frame: Livewire copies the server-rendered <html>
     // attributes, and the adapter must restore the client state before paint.
-    await page.evaluate(() => {
+    // Seed one frame before navigating and wait for two more after navigation
+    // so the contract does not depend on navigation outlasting one frame.
+    const baselineFrames = await page.evaluate(() => new Promise((resolve) => {
         window.__rootFrames = [];
         window.__rootSampling = true;
         const tick = () => {
@@ -159,20 +161,25 @@ try {
             ]);
             requestAnimationFrame(tick);
         };
-        requestAnimationFrame(tick);
-    });
+        requestAnimationFrame(() => {
+            tick();
+            resolve(window.__rootFrames.length);
+        });
+    }));
+    assert.ok(baselineFrames > 0, 'the frame sampler started before navigation');
 
     await page.evaluate(() => window.Livewire.navigate('/second'));
     await page.waitForURL('**/second');
     await page.getByRole('heading', { name: 'second' }).waitFor();
     await page.waitForFunction(() => document.querySelector('[data-sui-theme-tabs]')?.getAttribute('value') === 'dark');
+    await page.waitForFunction((minimum) => window.__rootFrames.length >= minimum, baselineFrames + 2);
 
     const frames = await page.evaluate(() => {
         window.__rootSampling = false;
         return window.__rootFrames;
     });
 
-    assert.ok(frames.length > 1, 'frames were sampled during navigation');
+    assert.ok(frames.length > baselineFrames + 1, 'frames were sampled after navigation');
     assert.ok(
         frames.every(([theme]) => theme === 'dark'),
         'the theme never reverted to the server default during navigation',

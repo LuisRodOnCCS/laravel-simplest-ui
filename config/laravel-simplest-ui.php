@@ -55,10 +55,11 @@ return [
     | Account links
     |--------------------------------------------------------------------------
     |
-    | Opt-in links for `x-sui::account-links`. Each entry maps a label to a
-    | route name; missing routes are skipped. Labels pass through `__()`, so a
-    | translation key works too. Enable the component with the layout's
-    | `account-links` option.
+    | Opt-in links for `x-sui::account-links`. Entries can be a label/route
+    | string, an array with a route, or a list entry with label, route,
+    | optional method, guard and when (auth|guest). Missing routes, guards or
+    | visibility conditions are skipped. Enable the component with the
+    | layout's `account-links` option.
     |
     */
 

@@ -122,6 +122,41 @@ assert.equal(await page.evaluate(() => window.__spaMarker), 'kept');
 assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
 ```
 
+## Playwright: Livewire tabs and overlay flows
+
+For `sui-tabs` inside a Livewire surface, test selection after a switch and after
+a separate Livewire action while a non-default tab is active. Assert exactly one
+panel is visible and the selected tab matches the visible panel; exercise the
+host/panel `wire:ignore.self`, stable `wire:key` and server `hidden` pattern, and
+check reopening restores the server-requested tab.
+
+For overlay flows, test parent open, parent close, child open, child close and
+parent restoration with the saved tab/selection. Wait for `sui-close` (or the
+closed dialog) before asserting restoration, and verify no overlay markup is
+removed before the close completes.
+
+## Boolean attribute regressions
+
+When adding or editing a component with boolean props or native boolean
+attributes, cover the value contract, not only attribute presence:
+
+```php
+it('clears disabled state for false bindings', function (): void {
+    $html = (string) $this->blade('<x-sui::checkbox label="Access" :disabled="$disabled" />', ['disabled' => false]);
+
+    expect($html)
+        ->not->toContain('ui-checkbox--disabled')
+        ->not->toMatch('/<input[^>]*\sdisabled(?:\s|=|>)/');
+});
+```
+
+Test false, true and string equivalents (`false`/`"false"`, `true`/`"true"`,
+`1`/`0`, `on`/`off`, `yes`/`no`) where the component consumes the value, plus
+the static bare attribute. For wrapper state, assert both the native attribute
+and the component class; for pass-through HTML attributes, use bound booleans
+and assert that false is omitted. Keep presence contracts such as
+`wire:navigate` covered separately.
+
 ## Checklist
 
 - One `<html>` per response; the package body view has none.

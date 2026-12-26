@@ -268,6 +268,15 @@ Components render standard `sui-*` markup and forward unknown attributes, so
 and tooltip components render a trigger from their `label` prop; use the raw
 `sui-*` markup when you need a custom trigger element.
 
+Boolean props use value semantics: bind booleans when the value is dynamic
+(`:disabled="$enabled"`, `:open="$showFilters"`). The package normalizes bound
+and string boolean values for its props and wrapper state, so false-like values
+do not leave stale `disabled`, `open` or `multiple` classes or attributes. For
+native HTML boolean attributes forwarded to plain elements, bind the value when
+it is conditional (`:disabled="false"`, `:required="$required"`); a constant
+bare attribute means present/true. `wire:navigate` remains a presence contract:
+adding it explicitly opts a package link out of automatic Livewire navigation.
+
 Layout classes are plain Simplest UI CSS, so they are used directly in Blade:
 
 `ui-app-shell`, `ui-container`, `ui-grid`, `ui-stack`, `ui-cluster`,
@@ -486,6 +495,9 @@ because the `sui` prefix resolves the published directory first.
 | `x-sui::theme-toggle`, `x-sui::account-links` | Package helpers |
 | `x-sui::brand`, `x-sui::footer` | Package helpers |
 
+`x-sui::modal` and `x-sui::drawer` remain stackable, but prefer one active
+overlay per flow; see [Overlays and nested flows](#overlays-and-nested-flows).
+
 `x-sui::fieldset` and `x-sui::interactive-avatar-group` require Simplest UI
 0.4.0 or newer, which ships `ui-fieldset` and `sui-avatar-group`. The existing
 `x-sui::avatar-group` remains a static CSS group; use the interactive wrapper
@@ -557,20 +569,38 @@ the component, so a stored Light/Dark choice never flashes System. Like
 
 `x-sui::account-links` renders only the routes that exist, checked with
 `app('router')->has()`. Pass `links` or configure them globally; labels pass
-through `__()`.
+through `__()`. Entries can be short label/route pairs, route arrays, or session-aware
+entries with a method, guard and visibility condition:
 
 ```php
 // config/laravel-simplest-ui.php
 'account' => [
-    'links' => ['Login' => 'login', 'Register' => 'register'],
+    'links' => [
+        ['label' => 'Staff login', 'route' => 'login', 'guard' => 'web', 'when' => 'guest'],
+        ['label' => 'Staff logout', 'route' => 'logout', 'method' => 'post', 'guard' => 'web', 'when' => 'auth'],
+        ['label' => 'Contact login', 'route' => 'portal.login', 'guard' => 'contacts', 'when' => 'guest'],
+        ['label' => 'Contact logout', 'route' => 'portal.logout', 'method' => 'post', 'guard' => 'contacts', 'when' => 'auth'],
+    ],
 ],
 ```
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `label` | array key | Text passed through `__()`. |
+| `route` | required | Named route to generate the URL. |
+| `method` | `GET` | Non-`GET` entries render a POST form with CSRF and method spoofing. |
+| `guard` | default guard | Guard checked for `when`. |
+| `when` | always | `auth`, `guest` or unset. |
+
+Missing routes, missing guards and unmet conditions skip the entry. GET entries
+keep `aria-current` and `wire:navigate` behavior; form entries use full-page
+submissions and never receive `wire:navigate`.
 
 ```blade
 <x-sui::layout account-links>...</x-sui::layout>
 
 {{-- or compose it yourself --}}
-<x-sui::account-links :links="['Profile' => 'profile', 'Logout' => 'logout']" />
+<x-sui::account-links :links="['Profile' => 'profile', 'Logout' => ['route' => 'logout', 'method' => 'post']]" />
 ```
 
 Enable it with the layout's `account-links` option, or place the component in the
@@ -676,6 +706,99 @@ For session flash, render a toast where the layout loads its scripts:
     <x-sui::toast :title="session('status')" variant="success" :duration="4000" />
 @endif
 ```
+
+### Tabs with Livewire
+
+`sui-tabs` owns the active tab and applies visibility to its panels. In a
+Livewire component, avoid triggering a request just to record the selected tab:
+a plain `$wire.set()` roundtrip can morph the tabs while the Web Component is
+mid-selection, and panels can disappear.
+
+Keep selection client-owned and sync a server property without a request when
+the value is needed for context restoration:
+
+```blade
+<div
+    wire:key="modal-tabs"
+    x-on:sui-change="$wire.set('activeTab', $event.detail.value, false)"
+>
+    <x-sui::tabs
+        wire:key="modal-tabs-host"
+        wire:ignore.self
+        :value="$activeTab"
+    >
+        <x-sui::tab
+            wire:key="details-tab"
+            wire:ignore.self
+            name="details"
+            label="Details"
+            :hidden="$activeTab !== 'details'"
+        >
+            ...
+        </x-sui::tab>
+        <x-sui::tab
+            wire:key="activity-tab"
+            wire:ignore.self
+            name="activity"
+            label="Activity"
+            :hidden="$activeTab !== 'activity'"
+        >
+            ...
+        </x-sui::tab>
+    </x-sui::tabs>
+</div>
+```
+
+- Use server `value` only when mounting or reopening the surface; let
+  `sui-tabs` own selection while it is open.
+- Keep `wire:ignore.self` on the host and panels, use stable `wire:key` values,
+  and render inactive panel `hidden` attributes from the server so Livewire
+  morphs cannot remove the Web Component's panel references.
+- Keep `x-on:sui-change` on a stable wrapper. Use `$wire.set('activeTab',
+  $event.detail.value, false)` when the property is needed without a request; a
+  plain `$wire.set()` performs a morph and is intentionally not the default.
+- If a lazy-loading request is required, avoid morphing the `sui-tabs` host
+  during the response or re-apply selection after the morph. Do not use a tab
+  switch as a content-fetching mechanism by itself.
+
+### Overlays and nested flows
+
+Simplest UI supports stacked overlays, but prefer **one active overlay per
+flow**. Native top-layer dialogs make nested flows fragile: focus, scroll lock
+and restoration become harder to reason about, and `SUI-AUDIT-020` still affects
+stacked Escape handling in Firefox.
+
+When a flow needs a second overlay:
+
+1. Remember the parent context (active tab, selected record, scroll or return
+   target).
+2. Close the parent overlay and wait for `sui-close` before opening the child.
+3. When the child closes or is cancelled, reopen the parent and restore the
+   remembered context.
+4. After a successful mutation, reopen the parent with updated data or fall
+   back to a known-safe list/tab. Prefer inline detail inside the current
+   overlay instead of a third overlay, and make password confirmation the only
+   active overlay.
+
+Keep flash ownership on the surface that triggered the action: page-level flash
+for page actions and overlay-local flash for actions inside a modal or drawer.
+Do not move the same message between regions or duplicate its live region. Use
+`x-sui::toast` / `SuiToast.show()` for transient feedback that should outlive a
+closing overlay.
+
+```php
+public function requestDelete(string $clientId): void
+{
+    $this->rememberClientModalContext(); // tab, selected record, scroll/return target
+    $this->dispatch('sui:overlay-close', id: 'client-modal');
+    $this->pendingChild = 'confirm-delete';
+    $this->pendingClient = $clientId;
+}
+```
+
+Open the child only from the parent's `sui-close` handler, not in the same
+server response that requests closure; keep overlay markup mounted until the
+close event completes.
 
 Table wrappers are keyboard-focusable. A table's `caption` also labels its
 scrollable region; pass `aria-label` or `aria-labelledby` to name the region
@@ -890,9 +1013,11 @@ composer serve
 `npm run dev` starts the Vite dev server for the workbench entrypoints, with the
 `hotFile` pointing at the Testbench skeleton. The workbench serves two entry
 points: `/` renders `workbench/resources/views/layout-preview.blade.php`, a
-minimal consumer-style page built on `x-sui::layout`, and `/demo` renders
+minimal consumer-style page built on `x-sui::layout`, `/demo` renders
 `workbench/resources/views/demo.blade.php`, which exercises the CSS components
-and every registered Web Component. The navigation links both ways.
+and every registered Web Component, and `/demo/nested-flow` renders the
+single-active-overlay flow that remembers the parent tab and restores it after
+the child closes. The navigation links them.
 
 Set `SUI_WORKBENCH_LOCALE` to inspect the workbench in another shipped locale,
 for example `SUI_WORKBENCH_LOCALE=es composer serve`; without it the workbench

@@ -20,6 +20,8 @@ class FixtureServiceProvider extends ServiceProvider
         ]);
         Livewire::component('fixture-form', FixtureForm::class);
         Livewire::component('fixture-overlay', FixtureOverlay::class);
+        Livewire::component('fixture-tabs', FixtureTabs::class);
+        Livewire::component('fixture-flow', FixtureFlow::class);
         $this->loadViewsFrom(__DIR__.'/../views', 'livewire-fixture');
     }
 }

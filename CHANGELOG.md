@@ -2,6 +2,29 @@
 
 ## [Unreleased](https://github.com/luisrodonccs/laravel-simplest-ui/compare/v0.1.1...main)
 
+### Added
+
+- `x-sui::account-links` session-aware entries: `method` (POST forms with CSRF
+  and method spoofing), per-entry `guard` and `when` (`auth`/`guest`) visibility,
+  while legacy string/array entries keep working and forms stay full-page
+  submissions.
+
+### Changed
+
+- Standardize boolean props and attributes across the component catalog with
+  value-based boolean normalization; document the convention for consumers and
+  package authors, including when to use presence checks.
+- Document Livewire tab-selection and single-overlay flow guidance, with
+  workbench and Livewire fixture coverage and a dedicated browser probe.
+- Stabilize the Livewire root-state browser probe by seeding and waiting for
+  sampled frames around navigation instead of relying on navigation timing.
+
+### Fixed
+
+- Checkbox, radio and other boolean-driven component state now clear stale
+  disabled/open/styling state for false-like values such as `:disabled="false"`
+  or `"false"`, with regression coverage across the catalog.
+
 ## [v0.1.1](https://github.com/luisrodonccs/laravel-simplest-ui/compare/v0.1.0...v0.1.1) - 2026-12-18
 
 ### Changed

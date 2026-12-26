@@ -58,6 +58,48 @@ Layout classes (`ui-app-shell`, `ui-grid`, `ui-stack`, `ui-cluster`,
 `ui-container`, `ui-skip-link`) are used directly in Blade, as shown in the
 workbench demo.
 
+## Boolean attributes and dynamic bindings
+
+Boolean component props use value semantics: pass a real boolean when the value
+is dynamic (`:disabled="$portalAccessEnabled"`, `:open="$isOpen"`). The adapter
+normalizes bound and string values consistently for `true`, `1`, `on`, `yes`
+and their false equivalents; false-like values do not leave state classes,
+`open`, `multiple`, `hidden` or ARIA state behind.
+
+Components that derive wrapper state from a native boolean attribute read it
+with `$attributes->boolean(...)`, not `$attributes->has(...)`. `has()` is
+reserved for presence contracts: an explicit `wire:navigate` attribute opts a
+link out of the automatic Livewire navigation directive even when its value is
+false. Native boolean attributes forwarded to plain HTML elements follow
+Laravel's attribute-bag behavior, so bind dynamic values with `:disabled="..."`,
+`:required="..."`, `:readonly="..."`, `:multiple="..."` and similar syntax when
+the value is not a constant `true` or omitted.
+
+## Account links and session controls
+
+`x-sui::account-links` can render GET navigation links and non-GET actions
+(POST forms with CSRF and method spoofing) from one configurable list. Entries
+may declare `guard` and `when` (`auth` or `guest`) so multiple guards can expose
+independent login/logout controls; missing routes, guards and unmet conditions
+skip the entry. Forms are full-page submissions and never receive
+`wire:navigate`; see the main README for the complete entry schema.
+
+## Livewire consumer patterns
+
+For `sui-tabs` inside Livewire, keep selection client-owned while the surface is
+open. Sync the property without a request (`$wire.set('activeTab',
+$event.detail.value, false)`), keep `wire:ignore.self` on the host and panels,
+use stable `wire:key` values, keep the listener on a stable wrapper and render
+inactive `hidden` attributes from the server. Use server `value` when mounting
+or reopening.
+
+For overlays, prefer one active overlay per flow: close the parent and wait for
+`sui-close`, open the child, then reopen the parent and restore its tab or
+selection when the child closes. Keep page flash on the page, overlay flash in
+the overlay, and use toasts for transient feedback that outlives the overlay.
+Stacked overlays remain supported but are discouraged; see `SUI-AUDIT-020` for
+the Firefox Escape limitation. The main README contains the full examples.
+
 ## Choosing a layout entrypoint
 
 | Entrypoint | Emits a document | Emits assets | Use when |

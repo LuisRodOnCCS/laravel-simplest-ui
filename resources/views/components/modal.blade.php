@@ -7,13 +7,15 @@
 
 @php
     $closeLabel ??= __('laravel-simplest-ui::components.modal.close');
+    $isOpen = filter_var($open, FILTER_VALIDATE_BOOLEAN);
+    $isBackdropDisabled = filter_var($disableBackdropClose, FILTER_VALIDATE_BOOLEAN);
 @endphp
 
 <sui-modal
     label="{{ $label }}"
     close-label="{{ $closeLabel }}"
-    @if ($open) open @endif
-    @if ($disableBackdropClose) disable-backdrop-close @endif
+    @if ($isOpen) open @endif
+    @if ($isBackdropDisabled) disable-backdrop-close @endif
     {{ $attributes }}
 >
     @isset($title)

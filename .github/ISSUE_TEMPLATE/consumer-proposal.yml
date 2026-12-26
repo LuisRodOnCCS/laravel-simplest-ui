@@ -1,0 +1,108 @@
+name: Consumer Proposal
+description: Report a Simplest UI defect, missing adapter capability or component contract gap found while integrating the package.
+title: "[Proposal]: "
+labels: ["proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form when the issue is Simplest UI's responsibility (component markup, behavior, Blade contract, assets, adapter or documentation). Confirm it is not an application misuse first, search existing proposals and issues, and remove secrets, tokens, `.env` values and personal data before submitting.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What is failing or missing, and which consumer/component is affected?
+    validations:
+      required: true
+
+  - type: input
+    id: package-version
+    attributes:
+      label: Simplest UI Version
+      description: Composer package version (and bundled asset version when relevant).
+      placeholder: 0.4.1
+    validations:
+      required: true
+
+  - type: input
+    id: laravel-version
+    attributes:
+      label: Laravel Version
+      placeholder: 12.0.0 / 13.0.0
+    validations:
+      required: true
+
+  - type: input
+    id: php-version
+    attributes:
+      label: PHP Version
+      placeholder: 8.3.0
+    validations:
+      required: true
+
+  - type: input
+    id: livewire-version
+    attributes:
+      label: Livewire Version
+      description: Required when the issue involves Livewire morphing, bindings or events.
+      placeholder: 3.8.12 / 4.4.10
+    validations:
+      required: false
+
+  - type: input
+    id: affected-component
+    attributes:
+      label: Affected Component or API
+      description: Component tag, directive, config key or JavaScript API.
+      placeholder: x-sui::checkbox, x-sui::tabs, @suiStyles
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal Reproduction
+      description: Smallest Blade/Livewire/PHP snippet and steps that reproduce the issue.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: consumer-workaround
+    attributes:
+      label: Consumer Workaround
+      description: Temporary workaround applied in the consuming package/app, affected files and tests that guard it.
+    validations:
+      required: false
+
+  - type: textarea
+    id: cleanup
+    attributes:
+      label: Cleanup Criteria
+      description: What the consumer should remove or simplify once Simplest UI ships the fix.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Before Submitting
+      options:
+        - label: I searched existing proposals and issues for duplicates.
+          required: true
+        - label: I removed secrets, tokens, `.env` values and sensitive application data.
+          required: true

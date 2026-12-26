@@ -268,6 +268,15 @@ Components render standard `sui-*` markup and forward unknown attributes, so
 and tooltip components render a trigger from their `label` prop; use the raw
 `sui-*` markup when you need a custom trigger element.
 
+Boolean props use value semantics: bind booleans when the value is dynamic
+(`:disabled="$enabled"`, `:open="$showFilters"`). The package normalizes bound
+and string boolean values for its props and wrapper state, so false-like values
+do not leave stale `disabled`, `open` or `multiple` classes or attributes. For
+native HTML boolean attributes forwarded to plain elements, bind the value when
+it is conditional (`:disabled="false"`, `:required="$required"`); a constant
+bare attribute means present/true. `wire:navigate` remains a presence contract:
+adding it explicitly opts a package link out of automatic Livewire navigation.
+
 Layout classes are plain Simplest UI CSS, so they are used directly in Blade:
 
 `ui-app-shell`, `ui-container`, `ui-grid`, `ui-stack`, `ui-cluster`,

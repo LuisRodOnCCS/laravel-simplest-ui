@@ -2,6 +2,18 @@
 
 ## [Unreleased](https://github.com/luisrodonccs/laravel-simplest-ui/compare/v0.1.1...main)
 
+### Changed
+
+- Standardize boolean props and attributes across the component catalog with
+  value-based boolean normalization; document the convention for consumers and
+  package authors, including when to use presence checks.
+
+### Fixed
+
+- Checkbox, radio and other boolean-driven component state now clear stale
+  disabled/open/styling state for false-like values such as `:disabled="false"`
+  or `"false"`, with regression coverage across the catalog.
+
 ## [v0.1.1](https://github.com/luisrodonccs/laravel-simplest-ui/compare/v0.1.0...v0.1.1) - 2026-12-18
 
 ### Changed

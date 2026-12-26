@@ -58,6 +58,23 @@ Layout classes (`ui-app-shell`, `ui-grid`, `ui-stack`, `ui-cluster`,
 `ui-container`, `ui-skip-link`) are used directly in Blade, as shown in the
 workbench demo.
 
+## Boolean attributes and dynamic bindings
+
+Boolean component props use value semantics: pass a real boolean when the value
+is dynamic (`:disabled="$portalAccessEnabled"`, `:open="$isOpen"`). The adapter
+normalizes bound and string values consistently for `true`, `1`, `on`, `yes`
+and their false equivalents; false-like values do not leave state classes,
+`open`, `multiple`, `hidden` or ARIA state behind.
+
+Components that derive wrapper state from a native boolean attribute read it
+with `$attributes->boolean(...)`, not `$attributes->has(...)`. `has()` is
+reserved for presence contracts: an explicit `wire:navigate` attribute opts a
+link out of the automatic Livewire navigation directive even when its value is
+false. Native boolean attributes forwarded to plain HTML elements follow
+Laravel's attribute-bag behavior, so bind dynamic values with `:disabled="..."`,
+`:required="..."`, `:readonly="..."`, `:multiple="..."` and similar syntax when
+the value is not a constant `true` or omitted.
+
 ## Choosing a layout entrypoint
 
 | Entrypoint | Emits a document | Emits assets | Use when |

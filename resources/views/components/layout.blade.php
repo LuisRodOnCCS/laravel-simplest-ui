@@ -29,7 +29,14 @@
     $closeNavigationLabel ??= __('laravel-simplest-ui::components.layout.close_navigation');
     $skipLabel ??= __('laravel-simplest-ui::components.layout.skip_link');
     $brandText = $attributes->get('brand', config('app.name'));
-    $showSidebar = $attributes->get('sidebar', true);
+    $showSidebar = $attributes->boolean('sidebar', true);
+    $mobileNavigation = filter_var($mobileNavigation, FILTER_VALIDATE_BOOLEAN);
+    $headerSticky = filter_var($headerSticky, FILTER_VALIDATE_BOOLEAN);
+    $headerFloating = filter_var($headerFloating, FILTER_VALIDATE_BOOLEAN);
+    $themeToggle = filter_var($themeToggle, FILTER_VALIDATE_BOOLEAN);
+    $accountLinks = filter_var($accountLinks, FILTER_VALIDATE_BOOLEAN);
+    $showBar = filter_var($showBar, FILTER_VALIDATE_BOOLEAN);
+    $alertsCollapsible = filter_var($alertsCollapsible, FILTER_VALIDATE_BOOLEAN);
     $brandSlot = $__laravel_slots['brand'] ?? null;
     $sidebarSlot = $__laravel_slots['sidebar'] ?? null;
     $barSlot = $__laravel_slots['bar'] ?? null;

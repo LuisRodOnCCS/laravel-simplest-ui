@@ -75,6 +75,14 @@ components may intentionally override individual package components:
 
 - `x-sui::*` components cover the documented Simplest UI CSS components and Web Components.
 - Unknown attributes are forwarded, so `wire:model`, `id`, `data-*` and layout classes work.
+- Boolean props and wrapper state use value semantics. Pass a real boolean when
+  the value is dynamic (`:disabled="$enabled"`, `:open="$visible"`); the package
+  accepts `true`, `1`, `on`, `yes` and their false equivalents without leaving
+  stale classes or attributes behind. Bind native HTML boolean attributes
+  (`:disabled="false"`, `:required="$required"`) on plain elements rather than
+  using a string like `disabled="false"`. `wire:navigate` is a presence
+  contract: an explicit attribute opts a link out of automatic Livewire
+  navigation.
 - `x-sui::table` makes its scrollable wrapper keyboard-focusable; set `caption`
   for the table caption and default accessible region label. `aria-label` or
   `aria-labelledby` names the region, not the table itself.
@@ -178,8 +186,51 @@ For an explicit non-blocking package-mode publication check, call
 `missing`, `invalid` or `outdated` means the assets need investigation or
 republishing. This does not inspect host npm assets.
 
+### 6. Report Simplest UI incidents and proposals
+
+When a consumer package or application finds a defect, misleading contract or missing adapter capability that belongs to Simplest UI, follow this flow instead of silently working around it forever:
+
+1. **Confirm responsibility and minimize** the reproduction first.
+   - Separate Simplest UI behavior from Laravel, Livewire, asset configuration or application misuse.
+   - Collect Simplest UI, Laravel, PHP and Livewire versions, asset mode, the affected component/directive/API, a minimal snippet, expected behavior and actual behavior.
+   - Keep a failing consumer test or browser reproduction when practical.
+
+2. **Search for duplicates before creating anything.**
+   - Check maintainer `PROPOSAL-*.md` files in a local Simplest UI checkout.
+   - External consumers search issues:
+     ```bash
+     gh issue list --repo luisrodonccs/laravel-simplest-ui --state all \
+       --search "<component> <keywords>" --limit 20
+     ```
+   - Link the existing proposal/issue instead of opening a duplicate.
+
+3. **Apply and document a consumer workaround.**
+   - Keep the consumer unblocked with the smallest local workaround.
+   - Record it in the consumer's workaround inventory (for example `SUI-WORKAROUNDS.md` in OTBClients) with affected files, reason, guarding tests, SUI issue/proposal link and cleanup criteria.
+
+4. **Create the proposal or issue.**
+   - Use `references/proposal-issue-template.md` as the canonical body.
+   - **Local maintainer checkout:** save it as `PROPOSAL-<slug>.md` in the Simplest UI repo. Do not commit unless explicitly asked.
+   - **External consumer (no Simplest UI checkout):** prepare the issue draft and create an issue only after explicit user confirmation:
+     ```bash
+     gh issue create --repo luisrodonccs/laravel-simplest-ui \
+       --title "[Proposal]: <short title>" \
+       --body-file /tmp/sui-proposal.md \
+       --label proposal
+     ```
+     If `gh` is unavailable or unauthenticated, leave the draft ready and point the user to:
+     `https://github.com/luisrodonccs/laravel-simplest-ui/issues/new?template=consumer-proposal.yml`
+   - Never publish secrets, tokens, `.env` values, personal data or sensitive logs in a proposal/issue. Do not open an issue without confirmation.
+
+5. **Close the loop when the fix ships.**
+   - Link the released Simplest UI version/fix in the proposal/issue.
+   - Update the consumer's workaround inventory and remove/reduce the workaround and its docs when the new release is adopted.
+
+The repository issue form lives at `.github/ISSUE_TEMPLATE/consumer-proposal.yml`.
+
 ## Rules, References, and Templates
 
+- Use `references/proposal-issue-template.md` for consumer proposals/issues and `references/testing.md` for test templates.
 - Load Simplest UI once per document. Do not combine host and package assets.
   For externally managed tags, use host mode with `assets.vite = []`.
 - Do not copy files from the Simplest UI `dist` directory into `public/`.
@@ -187,6 +238,10 @@ republishing. This does not inspect host npm assets.
 - Do not add new `<sui-*>` elements locally; the catalog is owned by Simplest UI.
 - Use `--sui-*` tokens and `ui-*` classes instead of parallel color, spacing or radius values.
 - Keep native semantics: `<button>`, `<a>`, `<label>`, `<table>`, `<table>` captions and accessible names.
+- Use `$attributes->boolean(...)` for native boolean attributes that drive
+  wrapper state or server-side logic; reserve `has()` for presence contracts
+  such as an explicit `wire:navigate` opt-out. Normalize component boolean props
+  with the same value semantics and test false/true toggles.
 - Override a component by publishing views and editing only the file under
   `resources/views/vendor/laravel-simplest-ui/components`; missing files fall
   back to the package catalog. Use `laravel-simplest-ui.layout` for a custom
@@ -275,3 +330,5 @@ lane recipe.
 - do not load both asset modes, load assets twice, or wrap an embedded `app-shell` in another `@suiStyles`/`@suiScripts`
 - do not mix an incompatible `@luisrodonccs/simplest-ui` version with the package's bundled version in host mode
 - do not claim complete RTL support or CSP compatibility without verifying the specific component
+- do not open Simplest UI issues without searching duplicates, removing sensitive data and confirming with the user
+- do not leave a consumer workaround undocumented; record it with the proposal/issue link and cleanup criteria

@@ -9,10 +9,11 @@
     $maximum = max((int) $max, 1);
     $current = max(0, min((int) $value, $maximum));
     $percent = round($current / $maximum * 100, 2);
+    $isIndeterminate = filter_var($indeterminate, FILTER_VALIDATE_BOOLEAN);
 
     $classes = ['ui-progress'];
 
-    if ((bool) $indeterminate) {
+    if ($isIndeterminate) {
         $classes[] = 'ui-progress--indeterminate';
     }
 @endphp
@@ -23,8 +24,8 @@
         'aria-label' => $label,
         'aria-valuemin' => '0',
         'aria-valuemax' => (string) $maximum,
-        'aria-valuenow' => (bool) $indeterminate ? null : (string) $current,
+        'aria-valuenow' => $isIndeterminate ? null : (string) $current,
     ]) }}
 >
-    <div class="ui-progress__bar" @unless ((bool) $indeterminate) style="width: {{ $percent }}%" @endunless></div>
+    <div class="ui-progress__bar" @unless ($isIndeterminate) style="width: {{ $percent }}%" @endunless></div>
 </div>

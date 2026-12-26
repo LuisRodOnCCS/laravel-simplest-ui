@@ -32,6 +32,7 @@ git history.
 | Livewire | 3.8.12 and 4.4.10, both asset modes, three engines |
 | Browsers | Playwright 1.65.1: Chromium 159, Firefox 159, WebKit 27.2 |
 | Mobile app shell | 375×800 bar-only and bar-plus-sidebar rows stay content-sized in three engines (`tests/browser/app-shell-mobile.test.js`; closes `SUI-AUDIT-022`) |
+| Boolean attributes | Value semantics audited across the component catalog (`tests/Feature/Components/BooleanAttributesTest.php`; D27) |
 | Distribution | `git archive` export installed through a Composer `artifact` repository |
 | Host application | Laravel 13.44.1 sandbox in host mode, published 0.4.0 core |
 | Host embedding | `otbclients::clients` inside the sandbox in host and package modes: one `<main>`, host or published assets, Livewire client selector |
@@ -141,6 +142,19 @@ Windows; the remote CI job has not run.
 - Validate a clean checkout of a committed revision, not only the working tree.
 - Decide the first tag once the placeholders are gone and the gates above pass.
 
+### 6. Proposal queue
+
+The remaining consumer proposals follow this order:
+
+1. **Session-aware account links** — POST logout/forms, guards, `when`
+   visibility and backward-compatible config; see
+   `PROPOSAL-account-links.md`.
+2. **Livewire consumer guidance** — tabs and single-overlay flow guidance,
+   fixtures and docs; see `PROPOSAL-livewire-tabs.md` and
+   `PROPOSAL-overlay-stacking.md`.
+3. **Per-package assets** — on hold pending decisions A1–A8 and a review of
+   D4/D10; see `PROPOSAL-package-assets.md`.
+
 ## Decisions still binding
 
 | # | Decision | Why |
@@ -171,6 +185,7 @@ Windows; the remote CI job has not run.
 | D24 | Package links opt into `wire:navigate` only when Livewire is bound | Practical SPA navigation without making Livewire a hard dependency |
 | D25 | Each layer owns its Livewire matrix; the adapter ships a reusable workflow and a consumer recipe | The adapter cannot run consumer suites; consumers must not claim lanes they do not test |
 | D26 | Pin core `0.4.1` and ship it in the next Laravel package patch | The mobile app-shell stretch is fixed upstream; the adapter must not carry a workaround |
+| D27 | Use value-based boolean checks for boolean props and HTML attributes; reserve `has()` for presence contracts | Dynamic `:disabled="false"` and similar bindings must not leave stale state classes or attributes |
 
 ## Deferred
 

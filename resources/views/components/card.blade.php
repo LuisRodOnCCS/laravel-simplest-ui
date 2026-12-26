@@ -4,11 +4,16 @@
     'title' => null,
 ])
 
+@php
+    $isRaised = filter_var($raised, FILTER_VALIDATE_BOOLEAN);
+    $isGlass = filter_var($glass, FILTER_VALIDATE_BOOLEAN);
+@endphp
+
 <article
     {{ $attributes->class([
         'ui-card',
-        'ui-card--raised' => (bool) $raised,
-        'ui-card--glass' => (bool) $glass,
+        'ui-card--raised' => $isRaised,
+        'ui-card--glass' => $isGlass,
     ]) }}
 >
     @if (isset($header))

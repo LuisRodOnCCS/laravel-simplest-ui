@@ -75,6 +75,15 @@ Laravel's attribute-bag behavior, so bind dynamic values with `:disabled="..."`,
 `:required="..."`, `:readonly="..."`, `:multiple="..."` and similar syntax when
 the value is not a constant `true` or omitted.
 
+## Account links and session controls
+
+`x-sui::account-links` can render GET navigation links and non-GET actions
+(POST forms with CSRF and method spoofing) from one configurable list. Entries
+may declare `guard` and `when` (`auth` or `guest`) so multiple guards can expose
+independent login/logout controls; missing routes, guards and unmet conditions
+skip the entry. Forms are full-page submissions and never receive
+`wire:navigate`; see the main README for the complete entry schema.
+
 ## Choosing a layout entrypoint
 
 | Entrypoint | Emits a document | Emits assets | Use when |

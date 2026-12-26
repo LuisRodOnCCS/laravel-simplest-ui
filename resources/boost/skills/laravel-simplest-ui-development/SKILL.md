@@ -111,9 +111,12 @@ components may intentionally override individual package components:
   `{ theme, choice }` and re-syncs after `livewire:navigated`. The switch is
   instant: transitions are disabled for one frame, so the floating header does
   not fade palettes. A strict CSP needs a nonce for both inline scripts.
-- `x-sui::account-links` renders only configured routes that exist. Enable it
-  with the layout's `account-links` option or place the component yourself; it
-  never invents URLs.
+- `x-sui::account-links` renders only configured routes that exist and accepts
+  session-aware entries with `method` (POST forms with CSRF/spoofing), `guard`
+  and `when` (`auth`/`guest`); missing routes, guards or conditions skip the
+  entry. Enable it with the layout's `account-links` option or place the
+  component yourself; it never invents URLs. See the main README for the entry
+  schema.
 - `x-sui::brand` renders the standard brand link from an image, a label, an
   initial or a slot. Use it in the `brand` slot; the package logo itself is an
   internal theme-safe SVG, not the consumer's brand.

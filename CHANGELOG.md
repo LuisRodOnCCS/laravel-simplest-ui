@@ -2,6 +2,13 @@
 
 ## [Unreleased](https://github.com/luisrodonccs/laravel-simplest-ui/compare/v0.1.1...main)
 
+### Added
+
+- `x-sui::account-links` session-aware entries: `method` (POST forms with CSRF
+  and method spoofing), per-entry `guard` and `when` (`auth`/`guest`) visibility,
+  while legacy string/array entries keep working and forms stay full-page
+  submissions.
+
 ### Changed
 
 - Standardize boolean props and attributes across the component catalog with

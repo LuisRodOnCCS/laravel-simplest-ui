@@ -566,20 +566,38 @@ the component, so a stored Light/Dark choice never flashes System. Like
 
 `x-sui::account-links` renders only the routes that exist, checked with
 `app('router')->has()`. Pass `links` or configure them globally; labels pass
-through `__()`.
+through `__()`. Entries can be short label/route pairs, route arrays, or session-aware
+entries with a method, guard and visibility condition:
 
 ```php
 // config/laravel-simplest-ui.php
 'account' => [
-    'links' => ['Login' => 'login', 'Register' => 'register'],
+    'links' => [
+        ['label' => 'Staff login', 'route' => 'login', 'guard' => 'web', 'when' => 'guest'],
+        ['label' => 'Staff logout', 'route' => 'logout', 'method' => 'post', 'guard' => 'web', 'when' => 'auth'],
+        ['label' => 'Contact login', 'route' => 'portal.login', 'guard' => 'contacts', 'when' => 'guest'],
+        ['label' => 'Contact logout', 'route' => 'portal.logout', 'method' => 'post', 'guard' => 'contacts', 'when' => 'auth'],
+    ],
 ],
 ```
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `label` | array key | Text passed through `__()`. |
+| `route` | required | Named route to generate the URL. |
+| `method` | `GET` | Non-`GET` entries render a POST form with CSRF and method spoofing. |
+| `guard` | default guard | Guard checked for `when`. |
+| `when` | always | `auth`, `guest` or unset. |
+
+Missing routes, missing guards and unmet conditions skip the entry. GET entries
+keep `aria-current` and `wire:navigate` behavior; form entries use full-page
+submissions and never receive `wire:navigate`.
 
 ```blade
 <x-sui::layout account-links>...</x-sui::layout>
 
 {{-- or compose it yourself --}}
-<x-sui::account-links :links="['Profile' => 'profile', 'Logout' => 'logout']" />
+<x-sui::account-links :links="['Profile' => 'profile', 'Logout' => ['route' => 'logout', 'method' => 'post']]" />
 ```
 
 Enable it with the layout's `account-links` option, or place the component in the

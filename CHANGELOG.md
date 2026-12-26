@@ -16,6 +16,8 @@
   package authors, including when to use presence checks.
 - Document Livewire tab-selection and single-overlay flow guidance, with
   workbench and Livewire fixture coverage and a dedicated browser probe.
+- Stabilize the Livewire root-state browser probe by seeding and waiting for
+  sampled frames around navigation instead of relying on navigation timing.
 
 ### Fixed
 

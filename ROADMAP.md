@@ -35,6 +35,7 @@ git history.
 | Boolean attributes | Value semantics audited across the component catalog (`tests/Feature/Components/BooleanAttributesTest.php`; D27) |
 | Account links | Session-aware GET/POST entries, guards and visibility covered (`tests/Feature/Components/AccountLinksTest.php`; D28) |
 | Livewire guidance | Workbench single-overlay flow and Livewire fixture tabs/overlay probes pass in three engines (`tests/browser/overlay-flow.test.js`, `tests/Fixtures/Livewire/guidance.mjs`; D29/D30) |
+| Livewire root-state probe | Frame sampler seeded before navigation and waits for post-navigation frames (`tests/Fixtures/Livewire/browser.mjs`) |
 | Distribution | `git archive` export installed through a Composer `artifact` repository |
 | Host application | Laravel 13.44.1 sandbox in host mode, published 0.4.0 core |
 | Host embedding | `otbclients::clients` inside the sandbox in host and package modes: one `<main>`, host or published assets, Livewire client selector |

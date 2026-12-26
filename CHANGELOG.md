@@ -1,6 +1,8 @@
 # Release Notes
 
-## [Unreleased](https://github.com/luisrodonccs/laravel-simplest-ui/compare/v0.1.1...main)
+## [Unreleased](https://github.com/luisrodonccs/laravel-simplest-ui/compare/v0.2.0...main)
+
+## [v0.2.0](https://github.com/luisrodonccs/laravel-simplest-ui/compare/v0.1.1...v0.2.0) - 2026-12-26
 
 ### Added
 

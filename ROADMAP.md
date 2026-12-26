@@ -34,6 +34,7 @@ git history.
 | Mobile app shell | 375×800 bar-only and bar-plus-sidebar rows stay content-sized in three engines (`tests/browser/app-shell-mobile.test.js`; closes `SUI-AUDIT-022`) |
 | Boolean attributes | Value semantics audited across the component catalog (`tests/Feature/Components/BooleanAttributesTest.php`; D27) |
 | Account links | Session-aware GET/POST entries, guards and visibility covered (`tests/Feature/Components/AccountLinksTest.php`; D28) |
+| Livewire guidance | Workbench single-overlay flow and Livewire fixture tabs/overlay probes pass in three engines (`tests/browser/overlay-flow.test.js`, `tests/Fixtures/Livewire/guidance.mjs`; D29/D30) |
 | Distribution | `git archive` export installed through a Composer `artifact` repository |
 | Host application | Laravel 13.44.1 sandbox in host mode, published 0.4.0 core |
 | Host embedding | `otbclients::clients` inside the sandbox in host and package modes: one `<main>`, host or published assets, Livewire client selector |
@@ -145,12 +146,9 @@ Windows; the remote CI job has not run.
 
 ### 6. Proposal queue
 
-The remaining consumer proposals follow this order:
+The remaining consumer proposal is on hold pending design decisions:
 
-1. **Livewire consumer guidance** — tabs and single-overlay flow guidance,
-   fixtures and docs; see `PROPOSAL-livewire-tabs.md` and
-   `PROPOSAL-overlay-stacking.md`.
-2. **Per-package assets** — on hold pending decisions A1–A8 and a review of
+1. **Per-package assets** — on hold pending decisions A1–A8 and a review of
    D4/D10; see `PROPOSAL-package-assets.md`.
 
 ## Decisions still binding
@@ -185,6 +183,8 @@ The remaining consumer proposals follow this order:
 | D26 | Pin core `0.4.1` and ship it in the next Laravel package patch | The mobile app-shell stretch is fixed upstream; the adapter must not carry a workaround |
 | D27 | Use value-based boolean checks for boolean props and HTML attributes; reserve `has()` for presence contracts | Dynamic `:disabled="false"` and similar bindings must not leave stale state classes or attributes |
 | D28 | Account links are session-aware entries with optional `guard`, `when`, and non-GET `method` | One configurable list covers independent guards, guest/auth visibility and safe POST logout without consumer markup |
+| D29 | Livewire tabs use client-owned selection and stable DOM hosts; server `value` applies on mount/reopen | Livewire morphs must not race the Web Component or hide both panels |
+| D30 | Prefer one active overlay per flow, restoring parent context; stacked overlays remain supported but discouraged | Native top-layer flows are fragile when nested, and `SUI-AUDIT-020` still affects Firefox |
 
 ## Deferred
 

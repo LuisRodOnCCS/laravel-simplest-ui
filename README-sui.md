@@ -84,6 +84,22 @@ independent login/logout controls; missing routes, guards and unmet conditions
 skip the entry. Forms are full-page submissions and never receive
 `wire:navigate`; see the main README for the complete entry schema.
 
+## Livewire consumer patterns
+
+For `sui-tabs` inside Livewire, keep selection client-owned while the surface is
+open. Sync the property without a request (`$wire.set('activeTab',
+$event.detail.value, false)`), keep `wire:ignore.self` on the host and panels,
+use stable `wire:key` values, keep the listener on a stable wrapper and render
+inactive `hidden` attributes from the server. Use server `value` when mounting
+or reopening.
+
+For overlays, prefer one active overlay per flow: close the parent and wait for
+`sui-close`, open the child, then reopen the parent and restore its tab or
+selection when the child closes. Keep page flash on the page, overlay flash in
+the overlay, and use toasts for transient feedback that outlives the overlay.
+Stacked overlays remain supported but are discouraged; see `SUI-AUDIT-020` for
+the Firefox Escape limitation. The main README contains the full examples.
+
 ## Choosing a layout entrypoint
 
 | Entrypoint | Emits a document | Emits assets | Use when |

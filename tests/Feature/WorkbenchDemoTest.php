@@ -58,8 +58,26 @@ it('renders the minimal consumer layout preview at the workbench root', function
         ->toContain('ui-app-shell__footer')
         ->toContain('data-sui-theme-tabs')
         ->toContain('href="/demo"')
+        ->toContain('href="/demo/nested-flow"')
         ->and(substr_count($rendered, '<html'))->toBe(1)
         ->and(substr_count($rendered, '<main'))->toBe(1);
 
     expect($rendered)->not->toContain('<sui-drawer', 'data-open="filters"', 'ui-table-wrap');
+});
+
+it('renders the single-overlay workbench example', function () {
+    $this->withoutVite();
+
+    $rendered = view()->file(__DIR__.'/../../workbench/resources/views/nested-flow.blade.php')->render();
+
+    expect($rendered)
+        ->toContain('data-overlay-flow')
+        ->toContain('data-flow-open="flow-client"')
+        ->toContain('id="flow-client"')
+        ->toContain('id="flow-confirm"')
+        ->toContain('data-flow-tabs')
+        ->toContain('data-flow-child="flow-confirm"')
+        ->toContain('data-flow-cancel', 'data-flow-confirm')
+        ->and(substr_count($rendered, '<html'))->toBe(1)
+        ->and(substr_count($rendered, '<main'))->toBe(1);
 });

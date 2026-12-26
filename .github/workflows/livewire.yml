@@ -132,6 +132,7 @@ jobs:
           node tests/Fixtures/Livewire/browser.mjs
           node tests/Fixtures/Livewire/lifecycle.mjs
           node tests/Fixtures/Livewire/tabs.mjs
+          node tests/Fixtures/Livewire/guidance.mjs
 
       - name: Stop the fixture server
         if: always()

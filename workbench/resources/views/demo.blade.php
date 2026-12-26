@@ -24,6 +24,7 @@
             <x-sui::nav-item href="/demo/auth/sign-in">Sign in</x-sui::nav-item>
             <x-sui::nav-item href="/demo/auth/register">Create account</x-sui::nav-item>
             <x-sui::nav-item href="/demo/no-sidebar">No sidebar</x-sui::nav-item>
+            <x-sui::nav-item href="/demo/nested-flow">Nested overlay flow</x-sui::nav-item>
 
             <x-sui::nav-group-title>Disabled</x-sui::nav-group-title>
             <x-sui::nav-item href="#billing" disabled>Billing</x-sui::nav-item>

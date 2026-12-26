@@ -122,6 +122,19 @@ assert.equal(await page.evaluate(() => window.__spaMarker), 'kept');
 assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
 ```
 
+## Playwright: Livewire tabs and overlay flows
+
+For `sui-tabs` inside a Livewire surface, test selection after a switch and after
+a separate Livewire action while a non-default tab is active. Assert exactly one
+panel is visible and the selected tab matches the visible panel; exercise the
+host/panel `wire:ignore.self`, stable `wire:key` and server `hidden` pattern, and
+check reopening restores the server-requested tab.
+
+For overlay flows, test parent open, parent close, child open, child close and
+parent restoration with the saved tab/selection. Wait for `sui-close` (or the
+closed dialog) before asserting restoration, and verify no overlay markup is
+removed before the close completes.
+
 ## Boolean attribute regressions
 
 When adding or editing a component with boolean props or native boolean

@@ -134,6 +134,17 @@ components may intentionally override individual package components:
 - A disabled `x-sui::nav-item` with `href` retains an actionable link;
   `aria-disabled` alone does not prevent navigation. Omit the link or prevent
   activation in the application. Without `href`, it is a native disabled button.
+- `x-sui::tabs` / `x-sui::tab` with Livewire: keep tab selection client-owned,
+  sync properties with `$wire.set('activeTab', $event.detail.value, false)` when
+  needed, and preserve the host/panels with `wire:ignore.self`, stable
+  `wire:key` values, a stable event wrapper and server-rendered `hidden`
+  attributes. Use server `value` when mounting or reopening the surface.
+- For modal/drawer flows, prefer one active overlay per flow. Remember parent
+  context, close the parent and wait for `sui-close` before opening a child,
+  restore the parent with its tab/selection when the child closes, and keep
+  flash ownership on the surface that triggered the action; use toasts for
+  transient feedback that outlives the overlay. Stacked overlays remain
+  supported but are discouraged (see `SUI-AUDIT-020` in the README).
 - `x-sui::tag` wraps the informational ribbon-shaped `sui-tag`; it requires the
   Simplest UI tag CSS and JavaScript, included in the full bundles.
 - Use the layout classes directly: `ui-app-shell`, `ui-container`, `ui-stack`, `ui-cluster`, `ui-grid`, `ui-skip-link`.

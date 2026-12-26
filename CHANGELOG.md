@@ -14,6 +14,8 @@
 - Standardize boolean props and attributes across the component catalog with
   value-based boolean normalization; document the convention for consumers and
   package authors, including when to use presence checks.
+- Document Livewire tab-selection and single-overlay flow guidance, with
+  workbench and Livewire fixture coverage and a dedicated browser probe.
 
 ### Fixed
 

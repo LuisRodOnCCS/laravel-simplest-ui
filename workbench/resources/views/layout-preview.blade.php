@@ -9,6 +9,7 @@
             <x-sui::nav-item href="/demo">Component demo</x-sui::nav-item>
             <x-sui::nav-item href="/demo/auth/sign-in">Sign in example</x-sui::nav-item>
             <x-sui::nav-item href="/demo/no-sidebar">Without sidebar</x-sui::nav-item>
+            <x-sui::nav-item href="/demo/nested-flow">Nested overlay flow</x-sui::nav-item>
         </x-sui::nav>
     </x-slot:sidebar>
 

@@ -52,7 +52,9 @@ between a shell and a page without one, counting the bridge, scroll and
 responsive media-query listeners. This checks the observed registrations and
 removals in that scenario, not garbage collection or all possible listeners.
 Run `node tests/Fixtures/Livewire/tabs.mjs` for the focused dynamic-tab check
-in Chromium, Firefox and WebKit.
+in Chromium, Firefox and WebKit, and `node tests/Fixtures/Livewire/guidance.mjs`
+for the Livewire tabs guidance modes and the single-active-overlay parent/child
+flow that restores the parent tab.
 
 For `host` mode, first run `npm run build` and
 `node tests/Fixtures/Livewire/copy-host-build.mjs` at the repository root.
@@ -65,6 +67,8 @@ drawer and modal updates with `wire:ignore.self` and Livewire event-driven
 opening and closing, navigation between two pages,
 mobile menu/header reinitialization, programmatic navigation while overlays
 are open, collapsed alerts that stay collapsed across navigation, and adding a
-tab through a Livewire update. They
+tab through a Livewire update. The guidance probe adds client-owned tab
+selection with plain, no-request and local-only sync modes, and a parent/child
+overlay flow that waits for `sui-close` and restores the remembered tab. They
 do not yet validate every Web Component or the complete Laravel/Livewire
 compatibility matrix.
